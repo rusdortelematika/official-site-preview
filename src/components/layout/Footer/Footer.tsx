@@ -39,12 +39,14 @@ const copy = {
     copyright: "© 2026 ООО «РДТ». Все права защищены.",
     navigation: "Навигация в подвале",
     vk: "ВКонтакте",
+    cookies: "Настройки cookie",
   },
   en: {
     brand: "RUSDOR TELEMATIKA",
     copyright: "© 2026 RusDor Telematika LLC. All rights reserved.",
     navigation: "Footer navigation",
     vk: "VK",
+    cookies: "Cookie settings",
   },
 };
 
@@ -69,6 +71,7 @@ export function Footer({ locale = "ru", links }: FooterProps) {
           <span>{labels.brand}</span>
         </a>
         <p class={styles.copyright}>{labels.copyright}</p>
+        <a class={styles.cookieLink} href={`${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}cookie/#cookie-settings`}>{labels.cookies}</a>
       </div>
 
       <nav class={styles.navigation} aria-label={labels.navigation}>

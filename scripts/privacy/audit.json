@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-30",
+  "scope": "Local production build and source audit; remote hosting logs are outside this audit.",
+  "before_choice": {
+    "document_cookie": "",
+    "local_storage": {},
+    "session_storage": [],
+    "observed_external_resource_requests": [],
+    "map_status": "consent-required"
+  },
+  "after_decline_and_reload": {
+    "document_cookie": "",
+    "local_storage_keys": [
+      "rdt:cookie-consent:v1"
+    ],
+    "choice": "rejected",
+    "session_storage": [],
+    "observed_external_resource_requests": [],
+    "map_status": "consent-required"
+  },
+  "after_accept": {
+    "document_cookie": "",
+    "local_storage_keys": [
+      "rdt:cookie-consent:v1"
+    ],
+    "choice": "accepted",
+    "session_storage": [],
+    "observed_external_resource_hosts": [
+      "tiles.openfreemap.org"
+    ],
+    "map_status": "ready"
+  },
+  "after_withdrawal_and_reload": {
+    "document_cookie": "",
+    "choice": "rejected",
+    "observed_external_resource_requests": [],
+    "map_status": "consent-required"
+  },
+  "source_findings": {
+    "analytics_or_advertising_trackers": false,
+    "geolocation_requests": false,
+    "form_submission_api": false,
+    "font_and_video_assets": "same-origin",
+    "external_map": "Blocked before explicit acceptance; requests omit credentials and referrer.",
+    "map_preview": "Static local WebP images before consent; no map markers, controls or map-server requests."
+  },
+  "unit_tests": {
+    "command": "npm run test:privacy",
+    "passed": 7
+  },
+  "manual_checks": [
+    "Desktop banner",
+    "390px mobile banner and policy: no horizontal overflow",
+    "Close means decline",
+    "Refusal persists after reload",
+    "Open settings from map",
+    "Explicit acceptance loads map",
+    "Withdraw consent on /cookie",
+    "Footer link to settings",
+    "Without acceptance, banner returns on page reload or navigation; decline still blocks the map."
+  ],
+  "provider_policy": "https://openfreemap.org/privacy/",
+  "limitations": [
+    "Browser resource timing is not a packet capture. Map worker code and source request guards were also inspected.",
+    "Hosting receives technical request data when serving the site. Its production logs, headers and retention require separate hosting access.",
+    "No guarantee about third-party pages opened by explicit external links."
+  ]
+}

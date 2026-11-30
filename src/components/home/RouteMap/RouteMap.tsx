@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { openConsentSettings, readConsent } from "../../../lib/privacy/consent";
+import { useCookieConsent } from "../../../lib/privacy/useCookieConsent";
 import type { AddLayerObject, GeoJSONSource, Map as MapLibreMap, Popup, StyleSpecification } from "maplibre-gl";
 import type { FeatureCollection, LineString, MultiLineString, Point, Position } from "geojson";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import routeIcon from "../../../assets/icons/home/route.svg?url";
 import gantryIcon from "../../../assets/pages/home/map/gantry.svg?url";
+import previewDesktopRu from "../../../assets/pages/home/map/route-preview-desktop-ru.webp?url";
+import previewMobileRu from "../../../assets/pages/home/map/route-preview-mobile-ru.webp?url";
+import previewDesktopEn from "../../../assets/pages/home/map/route-preview-desktop-en.webp?url";
+import previewMobileEn from "../../../assets/pages/home/map/route-preview-mobile-en.webp?url";
 import styles from "./RouteMap.module.css";
 
 type Locale = "ru" | "en";
@@ -40,6 +46,9 @@ const copy = {
     controls: "Масштаб карты",
     zoomIn: "Увеличить масштаб",
     zoomOut: "Уменьшить масштаб",
+    consentTitle: "Интерактивная карта",
+    consentDescription: "Чтобы пользоваться интерактивной картой, приближать маршрут и смотреть информацию о дороге, примите cookie.",
+    consentButton: "Настройки cookie",
     loading: "Загружаем карту…",
     error: "Не удалось загрузить карту.",
     retry: "Попробовать снова",
@@ -63,6 +72,9 @@ const copy = {
     controls: "Map zoom",
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
+    consentTitle: "Interactive map",
+    consentDescription: "Accept cookies to use the interactive map, zoom in on the route and view road information.",
+    consentButton: "Cookie settings",
     loading: "Loading the map…",
     error: "Unable to load the map.",
     retry: "Try again",
@@ -211,6 +223,8 @@ function getSelectedTariffRoute(tariffPath: ReturnType<typeof buildTariffPath>, 
 }
 
 export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.env.BASE_URL}data/map` }: RouteMapProps) {
+  const consent = useCookieConsent();
+  const allowed = consent === "accepted";
   const containerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -232,7 +246,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container || !allowed || readConsent() !== "accepted") return;
 
     const controller = new AbortController();
     const { signal } = controller;
@@ -274,7 +288,8 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
     void (async () => {
       try {
         const readJson = async (url: string) => {
-          const response = await fetch(url, { signal, cache: url.startsWith(dataBaseUrl) ? "no-store" : "default" });
+          if (readConsent() !== "accepted") throw new Error("Map consent required");
+          const response = await fetch(url, { signal, cache: url.startsWith(dataBaseUrl) ? "no-store" : "default", credentials: "omit", referrerPolicy: "no-referrer" });
           if (!response.ok) throw new Error(`Map request failed (${response.status})`);
           return response.json();
         };
@@ -349,6 +364,10 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
           fitBoundsOptions: { padding: padding(), maxZoom: 11 },
           minZoom,
           maxZoom,
+          transformRequest: (url) => {
+            if (readConsent() !== "accepted") throw new Error("Map consent required");
+            return { url, credentials: "omit", referrerPolicy: "no-referrer" };
+          },
           cooperativeGestures: true,
           dragRotate: false,
           pitchWithRotate: false,
@@ -575,7 +594,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
       fitRef.current = undefined;
       updateSelectedRef.current = undefined;
     };
-  }, [locale, dataBaseUrl, attempt]);
+  }, [locale, dataBaseUrl, attempt, allowed]);
 
   const selectRoute = (includeAlternatives: boolean) => {
     const map = mapRef.current;
@@ -602,44 +621,66 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
   };
 
   return (
-    <section class={styles.section} id="road-map" aria-labelledby="road-map-title" data-map-status={status}>
+    <section class={styles.section} id="road-map" aria-labelledby="road-map-title" data-map-status={allowed ? status : "consent-required"}>
       <h2 id="road-map-title" class="sr-only">{text.title}</h2>
       <div class={styles.frame}>
-        <div ref={containerRef} class={styles.canvas} data-ready={status === "ready" ? "" : undefined} />
-        {status !== "ready" && (
+        <div ref={containerRef} class={styles.canvas} data-ready={allowed && status === "ready" ? "" : undefined} />
+        {!allowed && (
+          <>
+            <picture class={styles.preview}>
+              <source media="(max-width: 767px)" srcSet={locale === "ru" ? previewMobileRu : previewMobileEn} />
+              <img src={locale === "ru" ? previewDesktopRu : previewDesktopEn} width="1904" height="840" alt={text.title} loading="lazy" decoding="async" />
+            </picture>
+            <div class={styles.consent}>
+              <div class={styles.consentHeading}>
+                <img src={routeIcon} width="32" height="32" alt="" />
+                <h3>{text.consentTitle}</h3>
+              </div>
+              <p>{text.consentDescription}</p>
+              <button type="button" onClick={openConsentSettings}>{text.consentButton}</button>
+            </div>
+          </>
+        )}
+        {allowed && status !== "ready" && (
           <div class={styles.status} role={status === "error" ? "alert" : "status"}>
             <p>{status === "error" ? text.error : text.loading}</p>
             {status === "error" && <button type="button" onClick={() => setAttempt(value => value + 1)}>{text.retry}</button>}
           </div>
         )}
-        <div ref={panelRef} class={styles.panel}>
-          <button type="button" class={styles.roadButton} disabled={status !== "ready"} aria-pressed={!showAlternatives} onClick={() => selectRoute(false)}>
-            {text.road}
-          </button>
-          <p class={styles.distance}>{text.distance}</p>
-          <button type="button" class={styles.alternativeButton} disabled={status !== "ready"} aria-pressed={showAlternatives} onClick={() => selectRoute(!showAlternatives)}>
-            {text.alternatives}
-          </button>
-          <span class={styles.routeIcon} aria-hidden="true"><img src={routeIcon} width="61.2503" height="64.2946" alt="" /></span>
-          <button
-            type="button"
-            class={styles.selectedButton}
-            disabled={status !== "ready" || !routeAvailable}
-            aria-pressed={showSelected && routeAvailable}
-            onClick={toggleSelectedRoute}
-          >
-            <span>{text.selected}</span>
-            <span class={styles.selectedStops}>{routeAvailable && selectedRoute ? `${selectedRoute.fromLabel} → ${selectedRoute.toLabel}` : text.chooseRoute}</span>
-          </button>
-        </div>
-        <div class={styles.zoom} role="group" aria-label={text.controls}>
-          <button class={`${styles.zoomButton} ${styles.zoomIn}`} type="button" aria-label={text.zoomIn} disabled={status !== "ready" || zoom >= maxZoom} onClick={() => changeZoom(zoom + 1)}>
-            <span aria-hidden="true" />
-          </button>
-          <input class={styles.zoomRange} type="range" min={minZoom} max={maxZoom} step="0.01" value={zoom} disabled={status !== "ready"} aria-label={text.controls} aria-orientation="vertical" onInput={event => changeZoom(Number(event.currentTarget.value))} />
-          <button class={styles.zoomButton} type="button" aria-label={text.zoomOut} disabled={status !== "ready" || zoom <= minZoom} onClick={() => changeZoom(zoom - 1)}><span aria-hidden="true" /></button>
-        </div>
+        {allowed && <>
+          <div ref={panelRef} class={styles.panel}>
+            <button type="button" class={styles.roadButton} disabled={status !== "ready"} aria-pressed={!showAlternatives} onClick={() => selectRoute(false)}>
+              {text.road}
+            </button>
+            <p class={styles.distance}>{text.distance}</p>
+            <button type="button" class={styles.alternativeButton} disabled={status !== "ready"} aria-pressed={showAlternatives} onClick={() => selectRoute(!showAlternatives)}>
+              {text.alternatives}
+            </button>
+            <span class={styles.routeIcon} aria-hidden="true"><img src={routeIcon} width="61.2503" height="64.2946" alt="" /></span>
+            <button
+              type="button"
+              class={styles.selectedButton}
+              disabled={status !== "ready" || !routeAvailable}
+              aria-pressed={showSelected && routeAvailable}
+              onClick={toggleSelectedRoute}
+            >
+              <span>{text.selected}</span>
+              <span class={styles.selectedStops}>{routeAvailable && selectedRoute ? `${selectedRoute.fromLabel} → ${selectedRoute.toLabel}` : text.chooseRoute}</span>
+            </button>
+          </div>
+          <div class={styles.zoom} role="group" aria-label={text.controls}>
+            <button class={`${styles.zoomButton} ${styles.zoomIn}`} type="button" aria-label={text.zoomIn} disabled={status !== "ready" || zoom >= maxZoom} onClick={() => changeZoom(zoom + 1)}>
+              <span aria-hidden="true" />
+            </button>
+            <input class={styles.zoomRange} type="range" min={minZoom} max={maxZoom} step="0.01" value={zoom} disabled={status !== "ready"} aria-label={text.controls} aria-orientation="vertical" onInput={event => changeZoom(Number(event.currentTarget.value))} />
+            <button class={styles.zoomButton} type="button" aria-label={text.zoomOut} disabled={status !== "ready" || zoom <= minZoom} onClick={() => changeZoom(zoom - 1)}><span aria-hidden="true" /></button>
+          </div>
+        </>}
       </div>
+      {!allowed && <p class={styles.previewAttribution}>
+        © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>
+        {" · "}<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>
+      </p>}
     </section>
   );
 }

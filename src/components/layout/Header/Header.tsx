@@ -20,6 +20,14 @@ const roadSections = [
   { id: "asudd", ru: "АСУДД", en: "Traffic control" },
 ] as const;
 
+const companySections = [
+  { id: "company-intro", ru: "Основная информация", en: "General information" },
+  { id: "operator-documents", ru: "Документы операторской деятельности", en: "Road operations documents" },
+  { id: "information-documents", ru: "Информационные документы", en: "Company information documents" },
+] as const;
+
+type DropdownKey = "road" | "company";
+
 const languages = [
   { code: "ru", label: "Русский", key: "russian", href: import.meta.env.BASE_URL },
   { code: "en", label: "English", key: "english", href: `${import.meta.env.BASE_URL}en/` },
@@ -36,6 +44,8 @@ const copy = {
     navigation: "Основная навигация",
     openRoadSections: "Открыть разделы страницы о дороге",
     closeRoadSections: "Закрыть разделы страницы о дороге",
+    openCompanySections: "Открыть разделы страницы о компании",
+    closeCompanySections: "Закрыть разделы страницы о компании",
     languages: "Язык сайта",
     payment: "Оплатить",
   },
@@ -44,6 +54,8 @@ const copy = {
     navigation: "Main navigation",
     openRoadSections: "Open motorway page sections",
     closeRoadSections: "Close motorway page sections",
+    openCompanySections: "Open company page sections",
+    closeCompanySections: "Close company page sections",
     languages: "Site language",
     payment: "Pay",
   },
@@ -52,6 +64,8 @@ const copy = {
   navigation: string;
   openRoadSections: string;
   closeRoadSections: string;
+  openCompanySections: string;
+  closeCompanySections: string;
   languages: string;
   payment: string;
 }>;
@@ -69,23 +83,24 @@ export function Header({ locale = "ru", links = {}, responsive = false, variant 
   const paymentHref = links.payment ?? `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}pay/`;
   const homeHref = locale === "ru" ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}en/`;
   const roadHref = links.road ?? `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}road/`;
-  const [roadOpen, setRoadOpen] = useState(false);
-  const roadItemRef = useRef<HTMLLIElement>(null);
-  const roadToggleRef = useRef<HTMLButtonElement>(null);
+  const companyHref = links.company ?? `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}rdt/`;
+  const [openMenu, setOpenMenu] = useState<DropdownKey | null>(null);
+  const itemRefs = useRef<Partial<Record<DropdownKey, HTMLLIElement | null>>>({});
+  const toggleRefs = useRef<Partial<Record<DropdownKey, HTMLButtonElement | null>>>({});
 
   useEffect(() => {
-    if (!roadOpen) return;
+    if (!openMenu) return;
 
     const closeOutside = (event: Event) => {
-      if (event.target instanceof Node && !roadItemRef.current?.contains(event.target)) {
-        setRoadOpen(false);
+      if (event.target instanceof Node && !itemRefs.current[openMenu]?.contains(event.target)) {
+        setOpenMenu(null);
       }
     };
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
-      setRoadOpen(false);
-      roadToggleRef.current?.focus();
+      setOpenMenu(null);
+      toggleRefs.current[openMenu]?.focus({ preventScroll: true });
     };
 
     document.addEventListener("pointerdown", closeOutside);
@@ -96,7 +111,7 @@ export function Header({ locale = "ru", links = {}, responsive = false, variant 
       document.removeEventListener("focusin", closeOutside);
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [roadOpen]);
+  }, [openMenu]);
 
   return (
     <header class={[styles.header, responsive && styles.responsive, isPaymentHeader && styles.paymentHeader].filter(Boolean).join(" ")} lang={locale}>
@@ -112,25 +127,31 @@ export function Header({ locale = "ru", links = {}, responsive = false, variant 
       {!isPaymentHeader && <nav class={styles.navigation} aria-label={labels.navigation}>
         <ul class={styles.navigationList}>
           {navigation.map((item) => {
-            if (item.key === "road") {
+            if (item.key === "road" || item.key === "company") {
+              const key = item.key;
+              const isOpen = openMenu === key;
+              const href = key === "road" ? roadHref : companyHref;
+              const sections = key === "road" ? roadSections : companySections;
+              const openLabel = key === "road" ? labels.openRoadSections : labels.openCompanySections;
+              const closeLabel = key === "road" ? labels.closeRoadSections : labels.closeCompanySections;
               return (
                 <li
                   key={item.key}
-                  ref={roadItemRef}
-                  class={styles.roadItem}
+                  ref={(element) => { itemRefs.current[key] = element; }}
+                  class={styles.sectionItem}
                   onPointerEnter={(event) => {
-                    if (event.pointerType === "mouse") setRoadOpen(true);
+                    if (event.pointerType === "mouse") setOpenMenu(key);
                   }}
                   onPointerLeave={(event) => {
-                    if (event.pointerType === "mouse") setRoadOpen(false);
+                    if (event.pointerType === "mouse") setOpenMenu(null);
                   }}
                 >
-                  <div class={styles.roadTrigger}>
+                  <div class={styles.sectionTrigger}>
                     <a
-                      class={styles.roadLink}
-                      href={roadHref}
-                      onFocus={() => setRoadOpen(true)}
-                      onClick={() => setRoadOpen(false)}
+                      class={styles.sectionLink}
+                      href={href}
+                      onFocus={() => setOpenMenu(key)}
+                      onClick={() => setOpenMenu(null)}
                     >
                       {responsive ? (
                         <>
@@ -140,13 +161,13 @@ export function Header({ locale = "ru", links = {}, responsive = false, variant 
                       ) : item[locale]}
                     </a>
                     <button
-                      ref={roadToggleRef}
-                      class={styles.roadToggle}
+                      ref={(element) => { toggleRefs.current[key] = element; }}
+                      class={styles.sectionToggle}
                       type="button"
-                      aria-label={roadOpen ? labels.closeRoadSections : labels.openRoadSections}
-                      aria-expanded={roadOpen}
-                      aria-controls="header-road-sections"
-                      onClick={() => setRoadOpen((value) => !value)}
+                      aria-label={isOpen ? closeLabel : openLabel}
+                      aria-expanded={isOpen}
+                      aria-controls={`header-${key}-sections`}
+                      onClick={() => setOpenMenu((value) => value === key ? null : key)}
                     >
                       <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
                         <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
@@ -154,17 +175,17 @@ export function Header({ locale = "ru", links = {}, responsive = false, variant 
                     </button>
                   </div>
                   <div
-                    id="header-road-sections"
-                    class={`${styles.roadMenu}${roadOpen ? ` ${styles.roadMenuOpen}` : ""}`}
-                    aria-hidden={!roadOpen}
+                    id={`header-${key}-sections`}
+                    class={`${styles.sectionMenu}${isOpen ? ` ${styles.sectionMenuOpen}` : ""}`}
+                    aria-hidden={!isOpen}
                   >
-                    <ul class={styles.roadLinks}>
-                      {roadSections.map((section) => (
+                    <ul class={styles.sectionLinks}>
+                      {sections.map((section) => (
                         <li key={section.id}>
                           <a
-                            href={`${roadHref}#${section.id}`}
-                            tabIndex={roadOpen ? undefined : -1}
-                            onClick={() => setRoadOpen(false)}
+                            href={`${href}#${section.id}`}
+                            tabIndex={isOpen ? undefined : -1}
+                            onClick={() => setOpenMenu(null)}
                           >
                             {section[locale]}
                           </a>
@@ -176,9 +197,7 @@ export function Header({ locale = "ru", links = {}, responsive = false, variant 
               );
             }
 
-            const href = links[item.key] ?? (item.key === "company"
-              ? `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}rdt/`
-              : `${homeHref}#${item.sectionId}`);
+            const href = links[item.key] ?? `${homeHref}#${item.sectionId}`;
 
             return (
               <li key={item.key}>

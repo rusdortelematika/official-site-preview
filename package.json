@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "model:company": "node scripts/company-logo/build-model.mjs"
+    "model:company": "node scripts/company-logo/build-model.mjs",
+    "test:privacy": "node --experimental-strip-types --test scripts/privacy/consent.test.mjs"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.4",

@@ -43,41 +43,22 @@
 .company {
   --card-title-size: 34px;
   --card-title-line-height: 40px;
-  --art-width: max(100%, min(135.09%, 510px));
-  --art-right: -15px;
-  --art-bottom: 7.51px;
-  --art-ratio: 792 / 327.24;
 }
 
-.roadScene {
-  rotate: -3deg;
-}
-
-.roadScene > img {
+.companyArtwork {
   position: absolute;
-  block-size: auto;
+  inset-block: -6px;
+  inset-inline-start: calc(12% - 6px);
+  inset-inline-end: calc(-12% - 6px);
+  display: block;
 }
 
-.roadScene > .roadway {
-  inset-block-start: 33.128%;
-}
-
-.roadScene > .roadCar {
-  inset-inline-start: 53.422%;
-  inset-block-start: 69.94%;
-  inline-size: 13.942%;
-}
-
-.roadScene > .guardrail {
-  inset-inline-start: 37.135%;
-  inset-block-start: 64.265%;
-  inline-size: 62.865%;
-}
-
-.roadScene > .gantry {
-  inset-inline-start: 54.563%;
-  inset-block-start: 4.602%;
-  inline-size: 20.659%;
+.companyArtwork > img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  mask-image: linear-gradient(to right, transparent, #000 22%);
 }
 
 .documents {
@@ -113,9 +94,6 @@
   .company {
     --card-title-size: 40px;
     --card-title-line-height: 48px;
-    --art-width: min(140.8%, 580px);
-    --art-right: -22.7px;
-    --art-bottom: 8.4px;
   }
 
   .documents {
@@ -154,9 +132,6 @@
     --card-top: 41px;
     --card-title-size: var(--text-rdt-title);
     --card-title-line-height: var(--text-rdt-title--line-height);
-    --art-width: 100%;
-    --art-right: -23px;
-    --art-bottom: -10.74px;
   }
 
   .documents {

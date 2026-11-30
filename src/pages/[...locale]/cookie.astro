@@ -1,0 +1,88 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import CookieConsent from "../../components/common/CookieConsent/CookieConsent";
+
+export function getStaticPaths() {
+  return [{ params: { locale: undefined } }, { params: { locale: "en" } }];
+}
+const locale = Astro.params.locale === "en" ? "en" : "ru";
+const ru = locale === "ru";
+const title = ru ? "Cookie и конфиденциальность" : "Cookies and privacy";
+---
+
+<SiteLayout page="cookie" locale={locale} title={`${title} — РусДор Телематика`}
+  headerLinks={{ russian: `${import.meta.env.BASE_URL}cookie/`, english: `${import.meta.env.BASE_URL}en/cookie/` }}>
+  <article class="cookie-page">
+    <header class="intro">
+      <h1>{ru ? "Согласие на использование cookie и сторонних ресурсов" : "Consent to cookies and external resources"}</h1>
+      <p class="lead">{ru ? "Как сайт ООО «РДТ» использует локальное хранилище и загружает интерактивную карту." : "How the RDT LLC website uses local storage and loads the interactive map."}</p>
+      <p class="updated">{ru ? "Редакция от 30 ноября 2026 года" : "Updated on 30 November 2026"}</p>
+    </header>
+    <div class="policy-content">
+      {ru ? <>
+        <section>
+          <h2>Что такое cookie и локальное хранилище</h2>
+          <p>Cookie — небольшие текстовые записи, которые браузер может сохранять по запросу сайта и передавать при последующих обращениях. Локальное хранилище (localStorage) также сохраняет данные на устройстве, но автоматически не отправляет их серверу.</p>
+          <p>В текущей версии сайта собственные cookie, рекламные трекеры и системы веб-аналитики не используются. Для запоминания вашего решения применяется только локальное хранилище.</p>
+        </section>
+        <section>
+          <h2>Что происходит до вашего согласия</h2>
+          <p>До вашего действия в уведомлении сайт не записывает выбор в хранилище. Интерактивная карта не загружается без явного разрешения. Вместо неё показывается статичное изображение дороги, которое хранится на самом сайте. Просмотр страниц, изображений, видео и 3D-анимации доступен без согласия на сторонние ресурсы. Эти материалы и шрифты загружаются с адреса самого сайта.</p>
+          <p>При открытии любого сайта браузер передаёт серверу хостинга IP-адрес и технические сведения, необходимые для ответа на запрос. Хостинг может вести технические журналы по своим правилам. Это не равнозначно работе аналитических или рекламных счётчиков; полностью исключить такие обращения при загрузке сайта невозможно.</p>
+        </section>
+        <section>
+          <h2>На что вы даёте согласие</h2>
+          <p>Нажимая «Принять» или «Разрешить стороннюю карту», вы разрешаете загрузку интерактивной карты OpenFreeMap и связанных картографических ресурсов с tiles.openfreemap.org. Это позволяет показывать дорогу, маршруты и рамки на карте.</p>
+          <p>При загрузке поставщик карты получает ваш IP-адрес, сведения браузера и адреса запрашиваемых картографических ресурсов. По <a href="https://openfreemap.org/privacy/" target="_blank" rel="noopener noreferrer">политике OpenFreeMap</a>, сервис не использует cookie или технологии отслеживания, но обрабатывает технические журналы. Обработка на стороне поставщика регулируется его политикой.</p>
+          <p>Сайт не запрашивает геолокацию устройства. Выбор маршрута в калькуляторе обрабатывается в браузере и не отправляется в отдельную систему аналитики. Согласие не включает отправку обращений, госномеров или телефонов: такие сервисы в текущей версии не подключены.</p>
+        </section>
+        <section>
+          <h2>Что сохраняется на устройстве</h2>
+          <div class="storage-table"><table>
+            <caption class="sr-only">Данные локального хранилища</caption>
+            <thead><tr><th scope="col">Запись</th><th scope="col">Назначение</th><th scope="col">Срок</th></tr></thead>
+            <tbody><tr><td><code>rdt:cookie-consent:v1</code></td><td>Принятие или отказ, версия соглашения и срок действия решения. Без имени, контактов и уникального идентификатора посетителя.</td><td>180 дней</td></tr></tbody>
+          </table></div>
+          <p>Запись создаётся только после вашего действия, в том числе при отказе. При недоступном хранилище решение действует в памяти текущего просмотра и может потребоваться повторно после перезагрузки. Если запись отсутствует, повреждена или устарела, сторонняя карта остаётся отключённой.</p>
+        </section>
+        <section>
+          <h2>Как отказаться или изменить решение</h2>
+          <p>Закройте уведомление крестиком, чтобы продолжить без сторонней карты. Закрытие уведомления не считается согласием. Если согласие не дано, уведомление снова появляется при следующем открытии или перезагрузке страницы. Изменить выбор или отозвать согласие можно ниже, а также через ссылку «Настройки cookie» в подвале сайта.</p>
+          <p>После отзыва карта отключается, её загрузки прекращаются. Уже выполненные запросы отозвать невозможно. Сохранённый выбор можно также удалить в настройках браузера вместе с данными сайта.</p>
+        </section>
+        <section>
+          <h2>Контакты</h2>
+          <p>По вопросам использования сайта и обработки данных: ООО «РДТ», <a href="mailto:reception@rusdor-telematika.ru">reception@rusdor-telematika.ru</a>.</p>
+        </section>
+      </> : <>
+        <section><h2>Cookies and local storage</h2><p>Cookies are small records that a browser may save and send with subsequent requests. Local storage also saves data on your device, but does not automatically send it to a server.</p><p>This version of the website does not use its own cookies, advertising trackers or web analytics. Local storage is used only to remember your privacy choice.</p></section>
+        <section><h2>Before you consent</h2><p>No choice is written to storage until you make a choice. The interactive map stays disabled without explicit acceptance; a static road image is served from the website itself instead. Pages, images, videos, fonts and 3D animation are served from the website’s own origin and remain available without optional resources.</p><p>Loading any website necessarily sends your IP address and technical request information to its hosting server. The host may keep technical logs under its own rules. This is separate from analytics or advertising tracking and cannot be entirely prevented when loading a website.</p></section>
+        <section><h2>What you agree to</h2><p>Clicking “Accept” or “Allow the external map” permits the OpenFreeMap interactive map and related map resources to load from tiles.openfreemap.org, showing the road, routes and gantries.</p><p>The map provider receives your IP address, browser information and requested map resource addresses. According to the <a href="https://openfreemap.org/privacy/" target="_blank" rel="noopener noreferrer">OpenFreeMap privacy policy</a>, it does not use cookies or tracking technologies, but processes technical logs. The provider’s own policy governs this processing.</p><p>The website does not request device geolocation. Route selections are processed in your browser and are not sent to a separate analytics service. This consent does not cover submitting enquiries, registration numbers or phone numbers; these services are not connected in this version.</p></section>
+        <section><h2>What is saved</h2><div class="storage-table"><table><caption class="sr-only">Local storage data</caption><thead><tr><th scope="col">Key</th><th scope="col">Purpose</th><th scope="col">Lifetime</th></tr></thead><tbody><tr><td><code>rdt:cookie-consent:v1</code></td><td>Acceptance or refusal, policy version and expiry. No name, contact information or unique visitor identifier.</td><td>180 days</td></tr></tbody></table></div><p>This record is created only after your action, including refusal. If storage is blocked, the choice is held in memory for the current visit and may need to be made again after reloading. Missing, invalid or expired choices do not allow the map to load.</p></section>
+        <section><h2>Declining or changing your choice</h2><p>Close the notice to continue without the external map. Closing the notice does not count as consent. Without acceptance, the notice appears again when you open or reload a page. You can change or withdraw your choice below, or use “Cookie settings” in the footer.</p><p>Withdrawing consent disables the map and stops its loading. Requests already completed cannot be undone. You can also clear your choice through your browser’s site-data settings.</p></section>
+        <section><h2>Contact</h2><p>For questions about the website and data processing, contact RDT LLC at <a href="mailto:reception@rusdor-telematika.ru">reception@rusdor-telematika.ru</a>.</p></section>
+      </>}
+      <CookieConsent client:load locale={locale} variant="settings" />
+    </div>
+  </article>
+</SiteLayout>
+
+<style>
+  .cookie-page { inline-size: min(calc(100% - 2 * var(--rdt-gutter)), var(--container-rdt-content)); margin: 48px auto 64px; font-family: var(--font-rdt); color: var(--color-rdt-ink); }
+  .policy-content a { color: var(--color-rdt-primary); text-decoration: underline; text-underline-offset: 3px; }
+  .intro { padding-block-end: 32px; border-block-end: 1px solid var(--color-rdt-border); }
+  h1 { margin: 0; font-size: clamp(32px, 4.2vw, 56px); font-weight: 700; line-height: 1.15; letter-spacing: -.025em; }
+  .lead { margin: 24px 0 0; color: var(--color-rdt-muted); font-size: 20px; line-height: 30px; }
+  .updated { margin-block-start: 16px; color: var(--color-rdt-muted); font-size: 14px; }
+  .policy-content section { margin-block-start: 36px; }
+  h2 { margin: 0 0 16px; font-size: 26px; font-weight: 600; line-height: 34px; }
+  .policy-content p { margin: 0 0 16px; color: var(--color-rdt-muted); font-size: 17px; line-height: 28px; }
+  .storage-table { overflow-x: auto; margin-block: 20px; border: 1px solid var(--color-rdt-border); border-radius: var(--radius-rdt-panel); }
+  table { inline-size: 100%; border-collapse: collapse; font-size: 14px; line-height: 23px; text-align: start; }
+  th, td { padding: 16px; text-align: start; vertical-align: top; }
+  th { background: var(--color-rdt-surface); font-weight: 600; }
+  td { border-block-start: 1px solid var(--color-rdt-border); color: var(--color-rdt-muted); }
+  code { overflow-wrap: anywhere; }
+  a:focus-visible { outline: 2px solid var(--color-rdt-primary); outline-offset: 4px; }
+  @media (max-width: 767px) { .cookie-page { margin-block: 32px 40px; } .lead { font-size: 18px; line-height: 28px; } h2 { font-size: 22px; line-height: 30px; } .policy-content p { font-size: 16px; line-height: 26px; } th, td { padding: 12px; } }
+</style>

@@ -1,4 +1,6 @@
 .button {
+  order: 3;
+  position: relative;
   pointer-events: auto;
   display: grid;
   place-items: center;
@@ -9,19 +11,16 @@
   border-radius: 50%;
   background-color: var(--color-rdt-payment);
   color: var(--color-rdt-white);
-  box-shadow: 0 4px 16px rgb(29 45 77 / 24%);
   cursor: pointer;
 }
 
-.button img {
-  display: block;
-  inline-size: 36px;
-  block-size: 36px;
-}
+.button img { position: absolute; display: block; pointer-events: none; }
+.chatIcon { inline-size: 36px; block-size: 36px; }
+.closeIcon { inline-size: 30px; block-size: auto; filter: brightness(0) invert(1); }
+.iconHidden { opacity: 0; transform: rotate(-45deg) scale(.7); }
 
 .button:hover {
   background-color: color-mix(in srgb, var(--color-rdt-payment) 90%, var(--color-rdt-ink));
-  box-shadow: 0 6px 20px rgb(29 45 77 / 30%);
 }
 
 .button:focus-visible {
@@ -30,12 +29,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .button img { transition: opacity 150ms ease, transform 180ms ease; }
+
   .button {
-    transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    transition: background-color 160ms ease, transform 160ms ease;
   }
 
   .button:hover {
-    transform: translateY(-2px);
+    transform: scale(1.06);
   }
 
   .button:active {
@@ -49,8 +50,6 @@
     block-size: 56px;
   }
 
-  .button img {
-    inline-size: 32px;
-    block-size: 32px;
-  }
+  .chatIcon { inline-size: 32px; block-size: 32px; }
+  .closeIcon { inline-size: 28px; }
 }

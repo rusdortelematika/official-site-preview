@@ -1,51 +1,100 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { FeedbackButton } from "../FeedbackButton/FeedbackButton";
+import maxIcon from "../../../assets/images/brand/max-logo.svg?url";
+import vkIcon from "../../../assets/images/brand/vk-logo.svg?url";
+import formIcon from "../../../assets/components/feedback-button/chat.svg?url";
 import styles from "./FloatingActions.module.css";
 
 export default function FloatingActions({ locale = "ru" }: { locale?: "ru" | "en" }) {
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const scrollTopLabel = locale === "ru" ? "Наверх" : "Back to top";
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const text = locale === "ru"
+    ? { top: "Наверх", channels: "Способы связи", soon: "скоро", vk: "ВКонтакте", form: "Форма обратной связи" }
+    : { top: "Back to top", channels: "Contact options", soon: "coming soon", vk: "VK", form: "Feedback form" };
 
   useEffect(() => {
-    const updateVisibility = () => {
-      setShowScrollTop(window.scrollY > window.innerHeight * 1.5);
-    };
-
+    const updateVisibility = () => setShowScrollTop(window.scrollY > window.innerHeight * 1.5);
+    const pageLoaded = () => { setOpen(false); updateVisibility(); };
     updateVisibility();
     window.addEventListener("scroll", updateVisibility, { passive: true });
     window.addEventListener("resize", updateVisibility);
-    window.addEventListener("pageshow", updateVisibility);
-    document.addEventListener("astro:page-load", updateVisibility);
+    window.addEventListener("pageshow", pageLoaded);
+    document.addEventListener("astro:page-load", pageLoaded);
     return () => {
       window.removeEventListener("scroll", updateVisibility);
       window.removeEventListener("resize", updateVisibility);
-      window.removeEventListener("pageshow", updateVisibility);
-      document.removeEventListener("astro:page-load", updateVisibility);
+      window.removeEventListener("pageshow", pageLoaded);
+      document.removeEventListener("astro:page-load", pageLoaded);
     };
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const pointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const keyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setOpen(false);
+      triggerRef.current?.focus({ preventScroll: true });
+    };
+    document.addEventListener("pointerdown", pointerDown);
+    document.addEventListener("keydown", keyDown);
+    return () => {
+      document.removeEventListener("pointerdown", pointerDown);
+      document.removeEventListener("keydown", keyDown);
+    };
+  }, [open]);
+
   const scrollToTop = () => {
+    setOpen(false);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
   };
 
+  const channels = [
+    { id: "max", label: "Max", icon: maxIcon, width: 100 },
+    { id: "vk", label: text.vk, icon: vkIcon, width: 184 },
+    { id: "form", label: text.form, icon: formIcon, width: 36 },
+  ];
+
   return (
-    <div class={styles.actions} data-floating-actions>
+    <div class={styles.actions} ref={rootRef} data-floating-actions>
       <button
         class={`${styles.scrollTop}${showScrollTop ? ` ${styles.visible}` : ""}`}
-        type="button"
-        aria-label={scrollTopLabel}
-        aria-hidden={!showScrollTop}
-        tabIndex={showScrollTop ? 0 : -1}
-        title={scrollTopLabel}
-        data-scroll-to-top
-        onClick={scrollToTop}
+        type="button" aria-label={text.top} aria-hidden={!showScrollTop}
+        tabIndex={showScrollTop ? 0 : -1} title={text.top}
+        data-scroll-to-top onClick={scrollToTop}
       >
         <svg class={styles.arrow} viewBox="0 0 32 20" width="56" height="36" fill="none" aria-hidden="true">
           <path d="m3 16 13-12 13 12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </button>
-      <FeedbackButton locale={locale} />
+      <FeedbackButton locale={locale} expanded={open} controls="floating-contact-options" buttonRef={triggerRef} onClick={() => setOpen((value) => !value)} />
+      <div
+        id="floating-contact-options" class={`${styles.channels}${open ? ` ${styles.channelsOpen}` : ""}`}
+        role="group" aria-label={text.channels} aria-hidden={!open} inert={!open}
+      >
+        <ul class={styles.channelList}>
+          {channels.map((channel) => (
+            <li class={styles.channelItem} key={channel.id}>
+              <button
+                class={`${styles.channel} ${styles[channel.id]}`} type="button"
+                aria-label={`${channel.label} — ${text.soon}`}
+                aria-disabled="true" tabIndex={open ? 0 : -1}
+              >
+                {channel.id === "form"
+                  ? <img class={styles.formIcon} src={channel.icon} width="36" height="36" alt="" />
+                  : <span class={styles.brandCrop}><img src={channel.icon} width={channel.width} height="32" alt="" /></span>}
+              </button>
+              <span class={styles.channelLabel} aria-hidden="true">{channel.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

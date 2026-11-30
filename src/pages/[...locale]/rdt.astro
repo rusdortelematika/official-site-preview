@@ -2,6 +2,7 @@
 import RoadSideTrack from "../../components/common/RoadSideTrack/RoadSideTrack";
 import companyModel from "../../assets/models/company/rdt-logo.glb?url";
 import companyPoster from "../../assets/models/company/rdt-logo-poster.webp?url";
+import CompanyDocuments from "../../components/company/CompanyDocuments/CompanyDocuments";
 import CompanyHero from "../../components/company/CompanyHero/CompanyHero";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 
@@ -34,4 +35,5 @@ const titles = {
   </Fragment>
   <RoadSideTrack client:load transition:persist="page-road-side-track" transition:persist-props />
   <CompanyHero client:load locale={locale} transition:animate="none" />
+  <CompanyDocuments client:load locale={locale} />
 </SiteLayout>

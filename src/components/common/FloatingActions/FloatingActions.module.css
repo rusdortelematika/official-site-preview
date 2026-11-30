@@ -1,7 +1,10 @@
 .actions {
+  --floating-button-size: 64px;
+  --floating-edge: max(24px, env(safe-area-inset-right, 0px));
+  inline-size: var(--floating-button-size);
   position: fixed;
   z-index: 20;
-  inset-inline-end: max(24px, env(safe-area-inset-right, 0px));
+  inset-inline-end: var(--floating-edge);
   inset-block-end: max(24px, env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
@@ -11,6 +14,7 @@
 }
 
 .scrollTop {
+  order: 1;
   display: grid;
   place-items: end center;
   inline-size: 56px;
@@ -35,6 +39,7 @@
 }
 
 .scrollTop:hover {
+  scale: 1.05;
   color: color-mix(in srgb, var(--color-rdt-payment) 85%, var(--color-rdt-ink));
 }
 
@@ -74,7 +79,9 @@
 
 @media (max-width: 767px) {
   .actions {
-    inset-inline-end: max(16px, env(safe-area-inset-right, 0px));
+    --floating-button-size: 56px;
+    --floating-edge: max(16px, env(safe-area-inset-right, 0px));
+    inset-inline-end: var(--floating-edge);
     inset-block-end: max(16px, env(safe-area-inset-bottom, 0px));
   }
 
@@ -87,4 +94,84 @@
     inline-size: 48px;
     block-size: 32px;
   }
+}
+
+/* This stack grows upward inside the fixed widget; it never changes page width. */
+.channels {
+  order: 2;
+  max-block-size: 0;
+  align-self: flex-end;
+  margin-inline-end: -8px;
+  inline-size: min(360px, calc(100vw - var(--floating-edge) * 2 + 16px));
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+}
+.channelsOpen {
+  max-block-size: min(240px, calc(100svh - var(--floating-button-size) - 88px));
+  visibility: visible;
+  opacity: 1;
+  pointer-events: none;
+  transform: translateY(0);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.channelList { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 0; padding: 4px 8px; list-style: none; }
+.channelItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--floating-button-size);
+  align-items: center;
+  column-gap: 12px;
+}
+.channelLabel {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  max-inline-size: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--color-rdt-border);
+  border-radius: var(--radius-rdt-control);
+  background: var(--color-rdt-white);
+  color: var(--color-rdt-primary);
+  font: 500 14px/20px var(--font-rdt);
+  text-align: start;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(4px);
+  pointer-events: none;
+}
+.channel:hover + .channelLabel,
+.channel:focus-visible + .channelLabel {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+}
+.channel {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid; place-items: center; box-sizing: border-box;
+  inline-size: var(--floating-button-size); block-size: var(--floating-button-size);
+  padding: 0; border: 2px solid var(--color-rdt-white); border-radius: 50%;
+  color: var(--color-rdt-white);
+  pointer-events: auto; cursor: default;
+}
+.max { background: var(--color-rdt-primary); }
+.vk { background: var(--color-rdt-action); }
+.form { background: var(--color-rdt-ink); }
+.brandCrop { display: block; inline-size: 32px; block-size: 32px; overflow: hidden; }
+.brandCrop img { display: block; max-width: none; max-inline-size: none; filter: brightness(0) invert(1); }
+.formIcon { display: block; inline-size: 36px; block-size: 36px; }
+@media (max-width: 767px) {
+  .formIcon { inline-size: 32px; block-size: 32px; }
+}
+.channel:focus-visible { outline: 2px solid var(--color-rdt-primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .channels { transition: max-block-size 220ms ease, opacity 180ms ease, transform 220ms ease, visibility 0s 220ms; }
+  .channelsOpen { transition-delay: 0s; }
+  .channel { transition: transform 160ms ease; }
+  .channelLabel { transition: opacity 160ms ease, transform 160ms ease, visibility 160ms; }
+  .channel:hover, .channel:focus-visible { transform: scale(1.06); }
 }

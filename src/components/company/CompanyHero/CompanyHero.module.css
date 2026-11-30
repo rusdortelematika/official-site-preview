@@ -1,42 +1,81 @@
 .section {
   position: relative;
+  overflow: clip;
   color: var(--color-rdt-ink);
   font-family: var(--font-rdt);
 }
 
 .layout {
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
-  align-items: center;
+  grid-template-columns: minmax(0, 650fr) minmax(0, 640fr);
+  column-gap: 50px;
+  align-items: start;
   inline-size: min(calc(100% - 2 * var(--rdt-gutter)), var(--container-rdt-content));
-  block-size: min(820px, calc(100svh - 100px));
-  min-block-size: 560px;
+  min-block-size: clamp(640px, calc(100svh - 112px), 788px);
   margin-inline: auto;
-  background: radial-gradient(ellipse at 75% 52%, #eef3fc88, transparent 60%);
+  padding-inline-start: 20px;
 }
 
-.content { position: relative; z-index: 1; padding-block: 40px; }
-.eyebrow { margin: 0 0 24px; color: var(--color-rdt-primary); font-size: 16px; font-weight: 500; line-height: 24px; }
-.title { margin: 0; font-size: clamp(44px, 5.2vw, 76px); font-weight: 700; line-height: 1.08; letter-spacing: -.035em; }
-.description { max-inline-size: 380px; margin: 28px 0 0; color: var(--color-rdt-muted); font-size: 20px; line-height: 30px; }
-.scene { position: relative; min-inline-size: 0; block-size: 100%; max-block-size: 720px; }
+.content { position: relative; z-index: 1; padding-block: 124px 64px; }
+.eyebrow { margin: 0 0 24px; color: var(--color-rdt-primary); font-size: 16px; font-weight: 700; line-height: 1.4; }
+.title { margin: 0; font-size: 64px; font-weight: 700; line-height: 1.12; }
+.description { max-inline-size: 610px; margin: 24px 0 0; color: var(--color-rdt-muted); font-size: 22px; line-height: 1.45; }
+.detail { max-inline-size: 580px; margin: 24px 0 0; color: var(--color-rdt-muted); font-size: 20px; line-height: 1.45; }
+
+.directions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 140px));
+  gap: 12px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.directions > li {
+  padding: 11px 8px;
+  border-radius: var(--radius-rdt-control);
+  background: var(--color-rdt-surface);
+  color: var(--color-rdt-primary);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+}
+
+.scene {
+  position: relative;
+  min-inline-size: 0;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  margin-block-start: 0;
+  translate: 40px 0;
+}
 .visual, .scene canvas, .poster { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; }
 .poster { object-fit: contain; }
 .scene canvas { pointer-events: none; opacity: 0; }
 .scene[data-ready="true"] canvas { opacity: 1; }
 .scene[data-ready="true"] .poster { visibility: hidden; }
 
-@media (min-width: 768px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1199px) {
+  .layout { column-gap: 24px; padding-inline-start: 0; min-block-size: 600px; }
+  .content { padding-block-start: 64px; }
   .title { font-size: 44px; }
-  .description { max-inline-size: 300px; font-size: 18px; line-height: 28px; }
-  .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .description { font-size: 18px; line-height: 28px; }
+  .detail { font-size: 16px; line-height: 24px; }
+  .directions { gap: 8px; }
+  .directions > li { padding: 8px 4px; font-size: 14px; line-height: 24px; }
+  .scene { align-self: center; margin-block-start: 0; translate: 16px 0; }
 }
 
 @media (max-width: 767px) {
-  .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(300px, 1fr); block-size: calc(100svh - 136px); min-block-size: 620px; }
+  .layout { grid-template-columns: minmax(0, 1fr); block-size: auto; min-block-size: 0; padding-inline-start: 0; }
   .content { padding-block: 32px 0; }
   .eyebrow { margin-block-end: 16px; font-size: 14px; line-height: 20px; }
   .title { font-size: clamp(36px, 10.2vw, 52px); }
-  .description { max-inline-size: 330px; margin-block-start: 20px; font-size: 16px; line-height: 24px; }
+  .description { max-inline-size: 420px; margin-block-start: 20px; font-size: 16px; line-height: 24px; }
+  .detail { max-inline-size: 420px; margin-block-start: 20px; font-size: 16px; line-height: 24px; }
+  .directions { gap: 8px; margin-block-start: 24px; }
+  .directions > li { padding: 8px 4px; font-size: 14px; line-height: 20px; }
+  .scene { justify-self: end; inline-size: min(100%, 420px); margin-block-start: 16px; translate: 8px 0; }
 }
-
