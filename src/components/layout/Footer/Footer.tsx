@@ -28,10 +28,6 @@ const navigation = [
 
 type FooterDestination = (typeof navigation)[number][number]["key"] | "max" | "vk";
 
-const defaultLinks: Partial<Record<FooterDestination, string>> = {
-  trafficPolice: "https://госавтоинспекция.рф/",
-};
-
 const copy = {
   ru: {
     brand: "РУСДОР ТЕЛЕМАТИКА",
@@ -56,9 +52,20 @@ interface FooterProps {
 
 export function Footer({ locale = "ru", links }: FooterProps) {
   const labels = copy[locale];
-  const destinations = {
-    ...defaultLinks,
-    cookies: `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}cookie/#top`,
+  const homeHref = `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}`;
+  const roadHref = `${homeHref}road/`;
+  const companyHref = `${homeHref}rdt/`;
+  const destinations: Partial<Record<FooterDestination, string>> = {
+    cookies: `${homeHref}cookie/#top`,
+    road: roadHref,
+    map: `${homeHref}#road-map`,
+    tariffs: `${homeHref}#tariffs`,
+    passageRecording: `${roadHref}#passage-recording`,
+    contacts: `${homeHref}#contacts`,
+    company: companyHref,
+    documents: `${companyHref}#company-documents`,
+    trafficPolice: `${roadHref}#gibdd`,
+    trafficManagement: `${roadHref}#asudd`,
     ...links,
   };
 
@@ -67,7 +74,7 @@ export function Footer({ locale = "ru", links }: FooterProps) {
       <img class={styles.divider} src={divider} alt="" width="1360" height="2" />
 
       <div class={styles.identity}>
-        <a class={styles.brand} href={locale === "ru" ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}en/`}>
+        <a class={styles.brand} href={homeHref}>
           <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width="80" height="80" />
           <span>{labels.brand}</span>
         </a>
