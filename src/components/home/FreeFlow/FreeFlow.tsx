@@ -103,6 +103,7 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
       }
 
       stage.dataset.ready = renderer && models ? "models" : "road";
+      if (models && opacity >= 1) stage.dataset.pageReady = "ready";
       if (models && opacity < 1) schedule();
     };
 
@@ -113,6 +114,7 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
 
     const onContextLost = () => {
       disableModels();
+      stage.dataset.pageReady = "error";
       schedule();
     };
     const intersection = new IntersectionObserver(([entry]) => {
@@ -130,7 +132,7 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
       if (!reducedMotion.matches) schedule();
     };
     const onBeforeSwap = (event: TransitionBeforeSwapEvent) => {
-      const homePaths = [import.meta.env.BASE_URL, `${import.meta.env.BASE_URL}en/`];
+      const homePaths = ["/", "/en/"];
       const changingLanguage = event.navigationType !== "traverse"
         && event.from.pathname !== event.to.pathname
         && homePaths.includes(event.from.pathname)
@@ -165,15 +167,17 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
     } catch {
       // The 2D road remains available when WebGL cannot be initialized.
     }
+    if (!renderer) stage.dataset.pageReady = "error";
     if (renderer) {
       renderer.canvas.addEventListener("webglcontextlost", onContextLost);
       void loadRoadModels(signal).then((data) => {
         if (signal.aborted || disposed) return;
         models = data;
-        modelsLoadedAt = performance.now();
-        schedule();
+        // Prepare the complete first frame while the page loader covers the scene.
+        modelsLoadedAt = performance.now() - (document.documentElement.dataset.pageState === "loading" ? 200 : 0);
+        paint(performance.now());
       }).catch(() => {
-        if (!signal.aborted) disableModels();
+        if (!signal.aborted) { disableModels(); stage.dataset.pageReady = "error"; }
       });
     }
 
@@ -207,7 +211,7 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
       </div>
 
       <div class={styles.panel}>
-        <div ref={stageRef} class={styles.stage} role="img" aria-label={text.scene}>
+        <div ref={stageRef} data-page-ready="loading" class={styles.stage} role="img" aria-label={text.scene}>
           <noscript>
             <picture class={styles.still}>
               <source media="(min-width: 1280px) and (min-aspect-ratio: 21/9)" srcSet={wideScene.src} />

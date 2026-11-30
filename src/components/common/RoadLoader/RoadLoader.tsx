@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import carUrl from "../../../assets/components/road-loader/car-top.webp?url";
-import brandMark from "../../../assets/images/brand/rdt-header-mark.svg?url";
+import carUrl from "../../../assets/components/road-loader/car-top.webp?inline";
+import brandMark from "../../../assets/images/brand/rdt-header-mark.svg?inline";
+import firstFrame from "../../../assets/components/road-loader/first-frame.webp?inline";
 import styles from "./RoadLoader.module.css";
-import { mountRoadLoader, roadLoaderLogoWidth } from "./roadScene";
+import { mountRoadLoader } from "./roadScene";
 
 const copy = {
   ru: { loading: "Загрузка", pause: "Пауза", resume: "Продолжить" },
@@ -27,13 +28,14 @@ export default function RoadLoader({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const toggleRef = useRef<(() => void) | null>(null);
   const [paused, setPaused] = useState(false);
+  const [ready, setReady] = useState(false);
   const text = copy[locale];
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const playback = mountRoadLoader(canvas, carUrl, setPaused);
+    const playback = mountRoadLoader(canvas, carUrl, brandMark, setPaused, { onReady: () => setReady(true) });
     if (!playback) return;
 
     toggleRef.current = playback.toggle;
@@ -49,12 +51,11 @@ export default function RoadLoader({
       lang={locale}
       style={{
         "--road-loader-size": typeof size === "number" ? `${size}px` : size,
-        "--road-loader-logo-width": roadLoaderLogoWidth,
       }}
     >
-      <div class={styles.stage}>
-        <canvas ref={canvasRef} aria-hidden="true" />
-        <img class={styles.logo} src={brandMark} width="48" height="48" alt="" />
+      <div class={styles.stage} data-road-loader-stage data-ready={ready ? "true" : undefined}>
+        <img class={styles.poster} src={firstFrame} width="768" height="768" alt="" loading="eager" decoding="sync" data-road-loader-poster />
+        <canvas ref={canvasRef} width="768" height="768" aria-hidden="true" />
       </div>
       <span class={styles.status} role="status">{label ?? text.loading}</span>
       {showControls && (

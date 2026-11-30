@@ -62,7 +62,7 @@ export default function FloatingActions({ locale = "ru" }: { locale?: "ru" | "en
   ];
 
   return (
-    <div class={styles.actions} ref={rootRef} data-floating-actions>
+    <div class={styles.actions} ref={rootRef} data-floating-actions data-open={open ? "true" : undefined}>
       <button
         class={`${styles.scrollTop}${showScrollTop ? ` ${styles.visible}` : ""}`}
         type="button" aria-label={text.top} aria-hidden={!showScrollTop}
@@ -79,8 +79,8 @@ export default function FloatingActions({ locale = "ru" }: { locale?: "ru" | "en
         role="group" aria-label={text.channels} aria-hidden={!open} inert={!open}
       >
         <ul class={styles.channelList}>
-          {channels.map((channel) => (
-            <li class={styles.channelItem} key={channel.id}>
+          {channels.map((channel, index) => (
+            <li class={styles.channelItem} key={channel.id} style={{ "--channel-step": channels.length - index }}>
               <button
                 class={`${styles.channel} ${styles[channel.id]}`} type="button"
                 aria-label={`${channel.label} — ${text.soon}`}

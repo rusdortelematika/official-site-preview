@@ -12,7 +12,6 @@ const loopSeconds = 5.8;
 const angularSpeed = tau / loopSeconds;
 const driftAngle = 20 * Math.PI / 180;
 const carSize = 46;
-export const roadLoaderLogoWidth = `${logoDiameter / viewSize * 100}%`;
 
 const wrap = (value: number, limit: number) => ((value % limit) + limit) % limit;
 
@@ -37,7 +36,9 @@ function rearWheel(car: ReturnType<typeof carAt>, side: number): [number, number
 export function mountRoadLoader(
   canvas: HTMLCanvasElement,
   carUrl: string,
-  onPauseChange: (paused: boolean) => void
+  logoUrl: string,
+  onPauseChange: (paused: boolean) => void,
+  options: { paused?: boolean; pixelRatio?: number; onReady?: () => void } = {},
 ) {
   const roadCanvas = document.createElement('canvas');
   const smoke = document.createElement('canvas');
@@ -51,6 +52,9 @@ export function mountRoadLoader(
   const road = backdrop;
   const ink = smokeContext;
   const vehicleImage = new Image();
+  const logoImage = new Image();
+  let assetsReady = false;
+  let disposed = false;
 
   function ring(outside: number, inside: number, color: string) {
     road.beginPath();
@@ -193,20 +197,21 @@ export function mountRoadLoader(
   let animation = 0;
 
   function paintScene() {
+    if (!assetsReady || disposed) return;
     const scale = canvas.width / viewSize;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.clearRect(0, 0, viewSize, viewSize);
     ctx.drawImage(roadCanvas, 0, 0, viewSize, viewSize);
-    if (vehicleImage.naturalWidth) {
-      paintSkids(time);
-      paintSmoke(time);
-      paintCar(carAt(time));
-    }
+    paintSkids(time);
+    paintSmoke(time);
+    paintCar(carAt(time));
+    const logoSize = logoDiameter / .944;
+    ctx.drawImage(logoImage, center - logoSize / 2, center - logoSize / 2, logoSize, logoSize);
   }
 
   function resize() {
     const cssWidth = canvas.getBoundingClientRect().width;
-    const pixels = Math.max(1, Math.round(cssWidth * Math.min(window.devicePixelRatio || 1, 2.5)));
+    const pixels = Math.max(1, Math.round(cssWidth * Math.min(options.pixelRatio ?? window.devicePixelRatio ?? 1, 2.5)));
     if (roadCanvas.width !== pixels || roadCanvas.height !== pixels) {
       canvas.width = canvas.height = pixels;
       roadCanvas.width = roadCanvas.height = pixels;
@@ -225,7 +230,7 @@ export function mountRoadLoader(
   }
 
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let paused = motion.matches;
+  let paused = options.paused ?? motion.matches;
 
   function stopAnimation() {
     cancelAnimationFrame(animation);
@@ -234,7 +239,7 @@ export function mountRoadLoader(
   }
 
   function syncAnimation() {
-    if (paused || document.hidden || !vehicleImage.naturalWidth) {
+    if (paused || document.hidden || !assetsReady || disposed) {
       stopAnimation();
     } else if (!animation) {
       animation = requestAnimationFrame(tick);
@@ -251,32 +256,35 @@ export function mountRoadLoader(
     setPaused(event.matches);
   }
 
-  function onImageLoad() {
-    paintScene();
-    syncAnimation();
-  }
-
   const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
   resizeObserver?.observe(canvas);
   window.addEventListener('resize', resize);
   motion.addEventListener('change', onMotionChange);
   document.addEventListener('visibilitychange', syncAnimation);
-  vehicleImage.addEventListener('load', onImageLoad);
   vehicleImage.src = carUrl;
+  logoImage.src = logoUrl;
   resize();
   setPaused(paused);
+  const ready = Promise.all([vehicleImage.decode(), logoImage.decode()]).then(() => {
+    if (disposed) return;
+    assetsReady = true;
+    resize();
+    options.onReady?.();
+    syncAnimation();
+  }).catch(() => { /* Keep the complete first-frame poster if decoding fails. */ });
 
   return {
+    ready,
     toggle() {
       setPaused(!paused);
     },
     dispose() {
+      disposed = true;
       stopAnimation();
       resizeObserver?.disconnect();
       window.removeEventListener('resize', resize);
       motion.removeEventListener('change', onMotionChange);
       document.removeEventListener('visibilitychange', syncAnimation);
-      vehicleImage.removeEventListener('load', onImageLoad);
     }
   };
 }

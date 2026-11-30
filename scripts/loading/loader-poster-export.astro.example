@@ -1,0 +1,17 @@
+<html lang="ru"><head><meta charset="utf-8" /><title>Первый кадр лоадера</title></head><body>
+<canvas id="loader" width="768" height="768" style="width:384px;height:384px"></canvas>
+<a id="export">Подготовка…</a>
+<script>
+import { mountRoadLoader } from '../components/common/RoadLoader/roadScene';
+import car from '../assets/components/road-loader/car-top.webp?inline';
+import logo from '../assets/images/brand/rdt-header-mark.svg?inline';
+const canvas=document.getElementById('loader') as HTMLCanvasElement;
+const engine=mountRoadLoader(canvas,car,logo,()=>{}, {paused:true,pixelRatio:2});
+if(!engine) throw new Error('No canvas context');
+await engine.ready;
+canvas.toBlob(blob=>{
+ if(!blob) throw new Error('No export image');
+ const link=document.getElementById('export') as HTMLAnchorElement;
+ link.href=URL.createObjectURL(blob);link.download='road-loader-first-frame.png';link.textContent='Скачать первый кадр';
+},'image/png');
+</script><style is:global>body{margin:0;background:white}a{display:block;padding:12px;font:16px sans-serif}astro-dev-toolbar{display:none!important}</style></body></html>

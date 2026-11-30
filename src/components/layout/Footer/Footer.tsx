@@ -5,7 +5,7 @@ import styles from "./Footer.module.css";
 
 const navigation = [
   [
-    { key: "top", ru: "В начало", en: "Back to Top" },
+    { key: "cookies", ru: "Настройки cookie", en: "Cookie settings" },
     { key: "road", ru: "О дороге", en: "About the Road" },
     { key: "map", ru: "Карта", en: "Map" },
   ],
@@ -29,7 +29,6 @@ const navigation = [
 type FooterDestination = (typeof navigation)[number][number]["key"] | "max" | "vk";
 
 const defaultLinks: Partial<Record<FooterDestination, string>> = {
-  top: "#top",
   trafficPolice: "https://госавтоинспекция.рф/",
 };
 
@@ -39,14 +38,12 @@ const copy = {
     copyright: "© 2026 ООО «РДТ». Все права защищены.",
     navigation: "Навигация в подвале",
     vk: "ВКонтакте",
-    cookies: "Настройки cookie",
   },
   en: {
     brand: "RUSDOR TELEMATIKA",
     copyright: "© 2026 RusDor Telematika LLC. All rights reserved.",
     navigation: "Footer navigation",
     vk: "VK",
-    cookies: "Cookie settings",
   },
 };
 
@@ -59,7 +56,11 @@ interface FooterProps {
 
 export function Footer({ locale = "ru", links }: FooterProps) {
   const labels = copy[locale];
-  const destinations = { ...defaultLinks, ...links };
+  const destinations = {
+    ...defaultLinks,
+    cookies: `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}cookie/#top`,
+    ...links,
+  };
 
   return (
     <footer class={styles.footer} lang={locale}>
@@ -71,7 +72,6 @@ export function Footer({ locale = "ru", links }: FooterProps) {
           <span>{labels.brand}</span>
         </a>
         <p class={styles.copyright}>{labels.copyright}</p>
-        <a class={styles.cookieLink} href={`${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}cookie/#cookie-settings`}>{labels.cookies}</a>
       </div>
 
       <nav class={styles.navigation} aria-label={labels.navigation}>

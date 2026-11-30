@@ -12,22 +12,21 @@
   aspect-ratio: 1;
 }
 
+.poster,
 .stage canvas {
   display: block;
   inline-size: 100%;
   block-size: 100%;
 }
 
-.logo {
+.stage canvas {
   position: absolute;
-  inset-inline-start: 50%;
-  inset-block-start: 50%;
-  translate: -50% -50%;
-  /* The visible mark occupies 45.312px of its 48px viewBox. */
-  inline-size: calc(var(--road-loader-logo-width) / 0.944);
-  block-size: auto;
-  pointer-events: none;
+  inset: 0;
+  visibility: hidden;
 }
+
+.stage[data-ready] canvas { visibility: visible; }
+.stage[data-ready] .poster { visibility: hidden; }
 
 .status {
   position: absolute;

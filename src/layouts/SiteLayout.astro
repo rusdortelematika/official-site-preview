@@ -22,7 +22,7 @@ const showFooter = page === "home" || page === "road" || page === "rdt" || page 
 const isStatusPage = page === "404" || page === "maintenance";
 ---
 
-<html lang={locale} transition:animate="none">
+<html lang={locale} transition:animate="none" data-page-state="loading">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}logo.svg`} />
@@ -32,8 +32,11 @@ const isStatusPage = page === "404" || page === "maintenance";
     <title>{title}</title>
     <slot name="head" />
     <ClientRouter fallback="swap" />
+    <noscript><style is:inline>html[data-page-state] [data-page-content]{visibility:visible!important} [data-page-loader]{display:none!important}</style></noscript>
   </head>
   <body id="top" class:list={["flex min-h-dvh flex-col", isHome && "home-page", isStatusPage && "bg-[#f9fbfe]"]}>
+    <PageLoader client:load locale={locale} transition:persist="site-page-loader" transition:persist-props />
+    <div class="page-content" data-page-content>
     <Header client:load locale={locale} links={headerLinks} responsive={isStatusPage || showFooter || isProgress || isPay} variant={isPay ? "payment" : "default"} />
     <main class:list={["flex-1", (isProgress || isPay) && "flex flex-col"]}>
       <slot />
@@ -41,11 +44,14 @@ const isStatusPage = page === "404" || page === "maintenance";
     {showFooter && <Footer locale={locale} />}
     {!isProgress && !isPay && <FloatingActions client:load locale={locale} />}
     <CookieConsent client:load locale={locale} />
-    <PageLoader client:load transition:persist="site-page-loader" transition:persist-props />
+    </div>
   </body>
 </html>
 
 <style>
+  .page-content { display: contents; }
+  :global(html[data-page-state="loading"] [data-page-content]) { visibility: hidden; }
+
   @media (min-width: 1280px) {
     .home-page {
       position: relative;

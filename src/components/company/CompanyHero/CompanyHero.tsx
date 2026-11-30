@@ -29,7 +29,8 @@ const copy = {
 export default function CompanyHero({ locale = "ru" }: { locale?: "ru" | "en" }) {
   const sectionRef = useRef<HTMLElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
+  const [status, setStatus] = useState("loading");
+  const ready = status === "ready";
   const text = copy[locale];
 
   useEffect(() => {
@@ -77,9 +78,9 @@ export default function CompanyHero({ locale = "ru" }: { locale?: "ru" | "en" })
       // Draw before replacing the matching poster: no SVG or empty canvas is
       // exposed during hydration, navigation or initial shader compilation.
       engine.render(INITIAL_PHASE);
-      setReady(true);
+      setStatus("ready");
       sync();
-    }).catch(() => { if (!disposed) setReady(false); });
+    }).catch(() => { if (!disposed) setStatus("error"); });
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
@@ -91,7 +92,7 @@ export default function CompanyHero({ locale = "ru" }: { locale?: "ru" | "en" })
   }, []);
 
   return (
-    <section class={styles.section} ref={sectionRef} id="company-intro" aria-labelledby="company-intro-title">
+    <section class={styles.section} ref={sectionRef} id="company-intro" data-page-ready={status} aria-labelledby="company-intro-title">
       <div class={styles.layout}>
         <div class={styles.content}>
           <p class={styles.eyebrow}>{text.eyebrow}</p>

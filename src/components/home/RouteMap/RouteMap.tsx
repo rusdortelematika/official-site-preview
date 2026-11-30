@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { openConsentSettings, readConsent } from "../../../lib/privacy/consent";
-import { useCookieConsent } from "../../../lib/privacy/useCookieConsent";
+import { useCookieConsentState } from "../../../lib/privacy/useCookieConsent";
 import type { AddLayerObject, GeoJSONSource, Map as MapLibreMap, Popup, StyleSpecification } from "maplibre-gl";
 import type { FeatureCollection, LineString, MultiLineString, Point, Position } from "geojson";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
@@ -224,7 +224,7 @@ function getSelectedTariffRoute(tariffPath: ReturnType<typeof buildTariffPath>, 
 }
 
 export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.env.BASE_URL}data/map` }: RouteMapProps) {
-  const consent = useCookieConsent();
+  const { choice: consent, resolved } = useCookieConsentState();
   const allowed = consent === "accepted";
   const containerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -256,6 +256,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
     let observer: ResizeObserver | undefined;
     let failed = false;
     let ready = false;
+    let readinessTimer: number | undefined;
     setStatus("loading");
     setRouteAvailable(false);
     selectedDataRef.current = { type: "FeatureCollection", features: [] };
@@ -277,6 +278,8 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
     const fail = () => {
       if (signal.aborted || failed) return;
       failed = true;
+      window.clearTimeout(readinessTimer);
+      controller.abort();
       observer?.disconnect();
       popupRef.current?.remove();
       map?.remove();
@@ -287,8 +290,13 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
       setStatus("error");
     };
 
+    document.addEventListener("rdt:page-load-timeout", fail);
+    if (document.documentElement.dataset.pageLoadResult === "timeout" && attempt === 0) fail();
+    else readinessTimer = window.setTimeout(fail, 10000);
+
     void (async () => {
       try {
+        if (signal.aborted) return;
         const readJson = async (url: string) => {
           if (readConsent() !== "accepted") throw new Error("Map consent required");
           const response = await fetch(url, { signal, cache: url.startsWith(dataBaseUrl) ? "no-store" : "default", credentials: "omit", referrerPolicy: "no-referrer" });
@@ -405,7 +413,6 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
         currentMap.on("load", () => {
           if (signal.aborted || failed) return;
           const colors = getComputedStyle(container);
-          const primary = colors.getPropertyValue("--color-rdt-action").trim();
           const white = colors.getPropertyValue("--color-rdt-white").trim();
           currentMap.addSource("yula", { type: "geojson", data: road });
           currentMap.addSource("alternatives", { type: "geojson", data: alternatives });
@@ -432,7 +439,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
             {
               id: "yula-line", type: "line", source: "yula",
               layout: { "line-join": "round", "line-cap": "round" },
-              paint: { "line-color": primary, "line-width": 5 },
+              paint: { "line-color": selectedColor, "line-width": 5 },
             },
             {
               id: "tariff-route-outline", type: "line", source: "tariff-route",
@@ -576,6 +583,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
           currentMap.once("idle", () => {
             if (signal.aborted || failed) return;
             ready = true;
+            window.clearTimeout(readinessTimer);
             setZoom(currentMap.getZoom());
             setStatus("ready");
           });
@@ -600,6 +608,8 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
 
     return () => {
       controller.abort();
+      window.clearTimeout(readinessTimer);
+      document.removeEventListener("rdt:page-load-timeout", fail);
       document.removeEventListener("rdt:tariff-route-change", readTariffRoute);
       observer?.disconnect();
       popupRef.current?.remove();
@@ -620,7 +630,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
     for (const id of ["alternative-outline", "alternative-line"]) {
       map.setLayoutProperty(id, "visibility", includeAlternatives ? "visible" : "none");
     }
-    fitRef.current?.(includeAlternatives);
+    // Switching route visibility preserves the user's current camera and zoom.
   };
   const toggleSelectedRoute = () => {
     if (status !== "ready" || !routeAvailable) return;
@@ -636,14 +646,14 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
   };
 
   return (
-    <section class={styles.section} id="road-map" aria-labelledby="road-map-title" data-map-status={allowed ? status : "consent-required"} aria-busy={allowed && !mapReady && status !== "error"}>
+    <section class={styles.section} id="road-map" aria-labelledby="road-map-title" data-map-status={!resolved ? "consent-pending" : allowed ? status : "consent-required"} aria-busy={allowed && !mapReady && status !== "error"}>
       <h2 id="road-map-title" class="sr-only">{text.title}</h2>
       <div class={styles.frame}>
         <div ref={containerRef} class={styles.canvas} data-ready={mapReady ? "" : undefined} />
         {!mapReady && (
           <picture class={styles.preview}>
             <source media="(max-width: 767px)" srcSet={locale === "ru" ? previewMobileRu : previewMobileEn} />
-            <img src={locale === "ru" ? previewDesktopRu : previewDesktopEn} width="1904" height="840" alt={text.title} loading="lazy" decoding="async" />
+            <img src={locale === "ru" ? previewDesktopRu : previewDesktopEn} width="4080" height="1800" alt={text.title} loading="eager" decoding="async" data-page-ready-image />
           </picture>
         )}
         {!allowed && (
@@ -692,10 +702,6 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
           </div>
         </>}
       </div>
-      <p class={styles.previewAttribution}>
-        {!allowed && <>© <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>
-        {" · "}<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></>}
-      </p>
     </section>
   );
 }

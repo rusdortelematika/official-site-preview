@@ -11,3 +11,9 @@
   background-color: var(--color-rdt-white);
   cursor: progress;
 }
+
+.overlay[data-phase="leaving"] { opacity: 0; pointer-events: none; }
+.overlay[data-phase="hidden"] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .overlay { transition: opacity 200ms ease; }
+}

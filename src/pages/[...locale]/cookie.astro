@@ -62,6 +62,10 @@ const title = ru ? "Cookie и конфиденциальность" : "Cookies a
         <section><h2>Declining or changing your choice</h2><p>Close the notice to continue without the external map. Closing the notice does not count as consent. Without acceptance, the notice appears again when you open or reload a page. You can change or withdraw your choice below, or use “Cookie settings” in the footer.</p><p>Withdrawing consent disables the map and stops its loading. Requests already completed cannot be undone. You can also clear your choice through your browser’s site-data settings.</p></section>
         <section><h2>Contact</h2><p>For questions about the website and data processing, contact RDT LLC at <a href="mailto:reception@rusdor-telematika.ru">reception@rusdor-telematika.ru</a>.</p></section>
       </>}
+      <section>
+        <h2>{ru ? "Источники карты" : "Map sources"}</h2>
+        <p>© <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>{" · "}<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. {ru ? "Интерактивная карта и статичное изображение подготовлены на основе картографических данных OpenFreeMap." : "The interactive map and static preview use map resources from OpenFreeMap."}</p>
+      </section>
       <CookieConsent client:load locale={locale} variant="settings" />
     </div>
   </article>

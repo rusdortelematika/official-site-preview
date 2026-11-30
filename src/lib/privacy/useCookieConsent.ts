@@ -1,11 +1,11 @@
-import { useEffect, useState } from "preact/hooks";
+import { useLayoutEffect, useState } from "preact/hooks";
 import { CONSENT_CHANGED, CONSENT_KEY, readConsent, type ConsentChoice } from "./consent";
 
-export function useCookieConsent() {
-  // Server rendering and the first client render always block optional services.
-  const [choice, setChoice] = useState<ConsentChoice | null>(null);
-  useEffect(() => {
-    const sync = () => setChoice(readConsent());
+export function useCookieConsentState() {
+  // Keep SSR fail-closed; resolve the saved choice before the first hydrated paint.
+  const [state, setState] = useState<{ choice: ConsentChoice | null; resolved: boolean }>({ choice: null, resolved: false });
+  useLayoutEffect(() => {
+    const sync = () => setState({ choice: readConsent(), resolved: true });
     const storage = (event: StorageEvent) => {
       if (event.key === CONSENT_KEY || event.key === null) sync();
     };
@@ -21,5 +21,9 @@ export function useCookieConsent() {
       document.removeEventListener("astro:page-load", sync);
     };
   }, []);
-  return choice;
+  return state;
+}
+
+export function useCookieConsent() {
+  return useCookieConsentState().choice;
 }

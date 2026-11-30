@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { CONSENT_CHANGED, CONSENT_OPEN, saveConsent, type ConsentChoice } from "../../../lib/privacy/consent";
-import { useCookieConsent } from "../../../lib/privacy/useCookieConsent";
+import { useCookieConsentState } from "../../../lib/privacy/useCookieConsent";
 import styles from "./CookieConsent.module.css";
 
 const copy = {
@@ -28,7 +28,7 @@ const copy = {
 
 export default function CookieConsent({ locale = "ru", variant = "banner" }: { locale?: "ru" | "en"; variant?: "banner" | "settings" }) {
   const text = copy[locale];
-  const choice = useCookieConsent();
+  const { choice, resolved } = useCookieConsentState();
   const [requested, setRequested] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -86,9 +86,10 @@ export default function CookieConsent({ locale = "ru", variant = "banner" }: { l
     </section>
   );
 
-  if (!requested && (choice === "accepted" || dismissed)) return null;
+  const showBanner = resolved && (requested || (choice !== "accepted" && !dismissed));
   return (
-    <aside class={styles.banner} aria-label={text.title} data-cookie-banner>
+    <div class={styles.root} data-cookie-consent-state={resolved ? choice ?? "unset" : "pending"}>
+    {showBanner && <aside class={styles.banner} aria-label={text.title} data-cookie-banner>
       <button class={styles.close} type="button" aria-label={text.close} onClick={() => choose("rejected")}>
         <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
       </button>
@@ -97,6 +98,7 @@ export default function CookieConsent({ locale = "ru", variant = "banner" }: { l
       <div class={styles.buttons}>
         <button ref={acceptRef} class={styles.accept} type="button" onClick={() => choose("accepted")}>{text.accept}</button>
       </div>
-    </aside>
+    </aside>}
+    </div>
   );
 }

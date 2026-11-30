@@ -1,5 +1,7 @@
 .actions {
   --floating-button-size: 64px;
+  --channel-distance: calc(var(--floating-button-size) + 8px);
+  --contact-stack-height: 0px;
   --floating-edge: max(24px, env(safe-area-inset-right, 0px));
   inline-size: var(--floating-button-size);
   position: fixed;
@@ -13,8 +15,13 @@
   pointer-events: none;
 }
 
+.actions[data-open] { --contact-stack-height: calc(3 * var(--channel-distance)); }
+.actions > button:not(.scrollTop) { z-index: 2; }
+
 .scrollTop {
-  order: 1;
+  position: absolute;
+  inset-block-end: calc(var(--floating-button-size) + 4px);
+  z-index: 1;
   display: grid;
   place-items: end center;
   inline-size: 56px;
@@ -28,14 +35,14 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translateY(8px);
+  transform: translateY(calc(8px - var(--contact-stack-height)));
 }
 
 .visible {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transform: translateY(0);
+  transform: translateY(calc(-1 * var(--contact-stack-height)));
 }
 
 .scrollTop:hover {
@@ -96,34 +103,34 @@
   }
 }
 
-/* This stack grows upward inside the fixed widget; it never changes page width. */
+/* Each circle starts at the trigger center and travels only along the Y axis. */
 .channels {
-  order: 2;
-  max-block-size: 0;
-  align-self: flex-end;
-  margin-inline-end: -8px;
-  inline-size: min(360px, calc(100vw - var(--floating-edge) * 2 + 16px));
-  overflow: hidden;
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 0;
+  inline-size: min(360px, calc(100vw - var(--floating-edge) * 2));
+  block-size: var(--floating-button-size);
   visibility: hidden;
-  opacity: 0;
   pointer-events: none;
-  transform: translateY(8px);
 }
-.channelsOpen {
-  max-block-size: min(240px, calc(100svh - var(--floating-button-size) - 88px));
-  visibility: visible;
-  opacity: 1;
-  pointer-events: none;
-  transform: translateY(0);
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-.channelList { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 0; padding: 4px 8px; list-style: none; }
+.channelsOpen { visibility: visible; }
+.channelList { position: relative; block-size: 100%; margin: 0; padding: 0; list-style: none; }
 .channelItem {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 0;
+  inline-size: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--floating-button-size);
   align-items: center;
   column-gap: 12px;
+  opacity: 0;
+  transform: translateY(0) scale(.8);
+  transform-origin: calc(100% - var(--floating-button-size) / 2) center;
+}
+.channelsOpen .channelItem {
+  opacity: 1;
+  transform: translateY(calc(-1 * var(--channel-step) * var(--channel-distance))) scale(1);
 }
 .channelLabel {
   grid-column: 1;
@@ -156,8 +163,9 @@
   inline-size: var(--floating-button-size); block-size: var(--floating-button-size);
   padding: 0; border: 2px solid var(--color-rdt-white); border-radius: 50%;
   color: var(--color-rdt-white);
-  pointer-events: auto; cursor: default;
+  pointer-events: none; cursor: default;
 }
+.channelsOpen .channel { pointer-events: auto; }
 .max { background: var(--color-rdt-primary); }
 .vk { background: var(--color-rdt-action); }
 .form { background: var(--color-rdt-ink); }
@@ -169,8 +177,10 @@
 }
 .channel:focus-visible { outline: 2px solid var(--color-rdt-primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) {
-  .channels { transition: max-block-size 220ms ease, opacity 180ms ease, transform 220ms ease, visibility 0s 220ms; }
+  .channels { transition: visibility 0s 360ms; }
   .channelsOpen { transition-delay: 0s; }
+  .channelItem { transition: transform 360ms cubic-bezier(.22, .61, .36, 1), opacity 180ms ease; }
+  .scrollTop { transition-duration: 180ms, 360ms, 0s, 160ms; transition-timing-function: ease, cubic-bezier(.22, .61, .36, 1), ease, ease; }
   .channel { transition: transform 160ms ease; }
   .channelLabel { transition: opacity 160ms ease, transform 160ms ease, visibility 160ms; }
   .channel:hover, .channel:focus-visible { transform: scale(1.06); }
