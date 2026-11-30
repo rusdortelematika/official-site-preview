@@ -11,6 +11,7 @@ import previewDesktopRu from "../../../assets/pages/home/map/route-preview-deskt
 import previewMobileRu from "../../../assets/pages/home/map/route-preview-mobile-ru.webp?url";
 import previewDesktopEn from "../../../assets/pages/home/map/route-preview-desktop-en.webp?url";
 import previewMobileEn from "../../../assets/pages/home/map/route-preview-mobile-en.webp?url";
+import { previewCamera } from "./previewCamera";
 import styles from "./RouteMap.module.css";
 
 type Locale = "ru" | "en";
@@ -230,7 +231,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
   const mapRef = useRef<MapLibreMap | null>(null);
   const popupRef = useRef<Popup | null>(null);
   const fitRef = useRef<((alternatives: boolean, animate?: boolean, selected?: boolean) => void) | undefined>(undefined);
-  const updateSelectedRef = useRef<((animate?: boolean) => void) | undefined>(undefined);
+  const updateSelectedRef = useRef<((animate?: boolean, refit?: boolean) => void) | undefined>(undefined);
   const selectedRouteRef = useRef<TariffRoute | null>(null);
   const selectedDataRef = useRef<FeatureCollection<LineString>>({ type: "FeatureCollection", features: [] });
   const showSelectedRef = useRef(true);
@@ -243,6 +244,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
   const [zoom, setZoom] = useState(10);
   const [attempt, setAttempt] = useState(0);
   const text = copy[locale];
+  const mapReady = allowed && status === "ready" && mapRef.current !== null;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -355,19 +357,21 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
         const padding = () => container.clientWidth < 960
           ? { top: (panelRef.current?.offsetTop ?? 16) + (panelRef.current?.offsetHeight ?? 248) + 24, right: 72, bottom: 32, left: 24 }
           : { top: 32, right: 80, bottom: 32, left: (panelRef.current?.offsetWidth ?? 472) + 56 };
+        const overviewCamera = () => previewCamera(getBounds(false).toArray(), container.clientWidth, container.clientHeight, window.matchMedia("(max-width: 767px)").matches);
+        let overview = true;
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
         lib.setWorkerUrl(workerUrl);
         map = new lib.Map({
           container,
           style,
-          bounds: getBounds(alternativesRef.current),
-          fitBoundsOptions: { padding: padding(), maxZoom: 11 },
+          ...overviewCamera(),
           minZoom,
           maxZoom,
           transformRequest: (url) => {
             if (readConsent() !== "accepted") throw new Error("Map consent required");
             return { url, credentials: "omit", referrerPolicy: "no-referrer" };
           },
+          trackResize: false,
           cooperativeGestures: true,
           dragRotate: false,
           pitchWithRotate: false,
@@ -387,7 +391,9 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
         const currentMap = map;
         currentMap.touchZoomRotate.disableRotation();
         mapRef.current = currentMap;
+        currentMap.on("movestart", () => { if (ready) overview = false; });
         fitRef.current = (includeAlternatives, animate = true, selected = false) => {
+          overview = false;
           currentMap.fitBounds(getBounds(includeAlternatives, selected), {
             padding: padding(),
             maxZoom: selected ? 12 : 11,
@@ -448,7 +454,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
           const gantryButtons: { element: HTMLButtonElement; gantries: Gantry[] }[] = [];
           let passedGantryIds = new Set<string>();
           let selectedRouteVisible = false;
-          updateSelectedRef.current = (animate = true) => {
+          updateSelectedRef.current = (animate = true, refit = true) => {
             const selection = selectedRouteRef.current;
             const selected = getSelectedTariffRoute(tariffPath, selection, gantries.items);
             const { coordinates } = selected;
@@ -483,7 +489,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
             for (const id of ["tariff-route-outline", "tariff-route-line", "tariff-route-endpoints"]) {
               currentMap.setLayoutProperty(id, "visibility", showSelectedRef.current ? "visible" : "none");
             }
-            if (showSelectedRef.current) fitRef.current?.(alternativesRef.current, animate, route.features.length > 0);
+            if (refit && showSelectedRef.current) fitRef.current?.(alternativesRef.current, animate, route.features.length > 0);
           };
 
           // One marker for identical supplied positions (RVP-11 / RVP-12 share PK 210+00).
@@ -565,16 +571,25 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
             });
             new lib.Marker({ element: button, anchor: "center" }).setLngLat(position).addTo(currentMap);
           }
-          updateSelectedRef.current(false);
+          // Update highlighting without moving the overview when consent enables the map.
+          updateSelectedRef.current(false, false);
           currentMap.once("idle", () => {
             if (signal.aborted || failed) return;
             ready = true;
             setZoom(currentMap.getZoom());
             setStatus("ready");
           });
+          let width = container.clientWidth, height = container.clientHeight;
           observer = new ResizeObserver(() => {
+            if (width === container.clientWidth && height === container.clientHeight) return;
+            width = container.clientWidth;
+            height = container.clientHeight;
+            const keepOverview = overview;
             currentMap.resize();
-            fitRef.current?.(alternativesRef.current, false, showSelectedRef.current);
+            if (keepOverview) {
+              currentMap.jumpTo(overviewCamera());
+              overview = true;
+            }
           });
           observer.observe(container);
         });
@@ -621,30 +636,30 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
   };
 
   return (
-    <section class={styles.section} id="road-map" aria-labelledby="road-map-title" data-map-status={allowed ? status : "consent-required"}>
+    <section class={styles.section} id="road-map" aria-labelledby="road-map-title" data-map-status={allowed ? status : "consent-required"} aria-busy={allowed && !mapReady && status !== "error"}>
       <h2 id="road-map-title" class="sr-only">{text.title}</h2>
       <div class={styles.frame}>
-        <div ref={containerRef} class={styles.canvas} data-ready={allowed && status === "ready" ? "" : undefined} />
-        {!allowed && (
-          <>
-            <picture class={styles.preview}>
-              <source media="(max-width: 767px)" srcSet={locale === "ru" ? previewMobileRu : previewMobileEn} />
-              <img src={locale === "ru" ? previewDesktopRu : previewDesktopEn} width="1904" height="840" alt={text.title} loading="lazy" decoding="async" />
-            </picture>
-            <div class={styles.consent}>
-              <div class={styles.consentHeading}>
-                <img src={routeIcon} width="32" height="32" alt="" />
-                <h3>{text.consentTitle}</h3>
-              </div>
-              <p>{text.consentDescription}</p>
-              <button type="button" onClick={openConsentSettings}>{text.consentButton}</button>
-            </div>
-          </>
+        <div ref={containerRef} class={styles.canvas} data-ready={mapReady ? "" : undefined} />
+        {!mapReady && (
+          <picture class={styles.preview}>
+            <source media="(max-width: 767px)" srcSet={locale === "ru" ? previewMobileRu : previewMobileEn} />
+            <img src={locale === "ru" ? previewDesktopRu : previewDesktopEn} width="1904" height="840" alt={text.title} loading="lazy" decoding="async" />
+          </picture>
         )}
-        {allowed && status !== "ready" && (
-          <div class={styles.status} role={status === "error" ? "alert" : "status"}>
-            <p>{status === "error" ? text.error : text.loading}</p>
-            {status === "error" && <button type="button" onClick={() => setAttempt(value => value + 1)}>{text.retry}</button>}
+        {!allowed && (
+          <div class={styles.consent}>
+            <div class={styles.consentHeading}>
+              <img src={routeIcon} width="32" height="32" alt="" />
+              <h3>{text.consentTitle}</h3>
+            </div>
+            <p>{text.consentDescription}</p>
+            <button type="button" onClick={openConsentSettings}>{text.consentButton}</button>
+          </div>
+        )}
+        {allowed && status === "error" && (
+          <div class={styles.status} role="alert">
+            <p>{text.error}</p>
+            <button type="button" onClick={() => setAttempt(value => value + 1)}>{text.retry}</button>
           </div>
         )}
         {allowed && <>
@@ -677,10 +692,10 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
           </div>
         </>}
       </div>
-      {!allowed && <p class={styles.previewAttribution}>
-        © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>
-        {" · "}<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>
-      </p>}
+      <p class={styles.previewAttribution}>
+        {!allowed && <>© <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>
+        {" · "}<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></>}
+      </p>
     </section>
   );
 }

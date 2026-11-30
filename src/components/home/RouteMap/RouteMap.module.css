@@ -491,7 +491,7 @@
 .consent button { justify-self: start; min-block-size: 44px; padding: 12px 20px; border-radius: var(--radius-rdt-control); background: var(--color-rdt-primary); color: var(--color-rdt-white); font-size: 14px; line-height: 22px; font-weight: 500; }
 .consent button:hover { background: var(--color-rdt-action); }
 .consent button:focus-visible { outline: 2px solid var(--color-rdt-primary); outline-offset: 4px; }
-.previewAttribution { margin: 6px 4px 0; color: var(--color-rdt-muted); font-size: 11px; line-height: 16px; text-align: start; }
+.previewAttribution { min-block-size: 16px; margin: 6px 4px 0; color: var(--color-rdt-muted); font-size: 11px; line-height: 16px; text-align: start; }
 .previewAttribution a:hover { color: var(--color-rdt-primary); text-decoration: underline; }
 .previewAttribution a:focus-visible { outline: 2px solid var(--color-rdt-primary); outline-offset: 2px; }
 @media (max-width: 767px) {
