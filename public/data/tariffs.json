@@ -38,14 +38,6 @@
         "en": "Class 3"
       },
       "multiplier": 1.6
-    },
-    {
-      "id": "other",
-      "label": {
-        "ru": "Другие категории",
-        "en": "Other categories"
-      },
-      "multiplier": 2.5
     }
   ],
   "stops": [

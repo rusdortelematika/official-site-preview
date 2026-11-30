@@ -4,6 +4,7 @@ import { DevelopmentRibbon } from "../components/common/DevelopmentRibbon/Develo
 import { AboutCompany } from "../components/home/AboutCompany/AboutCompany";
 import { AboutRoad } from "../components/home/AboutRoad/AboutRoad";
 import { Contacts } from "../components/home/Contacts/Contacts";
+import FeedbackForm from "../components/home/FeedbackForm/FeedbackForm";
 import FreeFlow from "../components/home/FreeFlow/FreeFlow";
 import Tariffs from "../components/home/Tariffs/Tariffs";
 import RouteMap from "../components/home/RouteMap/RouteMap";
@@ -34,4 +35,5 @@ const titles = {
   <AboutRoad locale={locale} notFoundHref={notFoundHref} />
   <AboutCompany locale={locale} href={`${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}rdt/#company-documents`} />
   <Contacts locale={locale} />
+  <FeedbackForm client:load locale={locale} />
 </SiteLayout>

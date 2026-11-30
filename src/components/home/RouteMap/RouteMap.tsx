@@ -413,6 +413,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
         currentMap.on("load", () => {
           if (signal.aborted || failed) return;
           const colors = getComputedStyle(container);
+          const primary = colors.getPropertyValue("--color-rdt-action").trim();
           const white = colors.getPropertyValue("--color-rdt-white").trim();
           currentMap.addSource("yula", { type: "geojson", data: road });
           currentMap.addSource("alternatives", { type: "geojson", data: alternatives });
@@ -439,7 +440,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
             {
               id: "yula-line", type: "line", source: "yula",
               layout: { "line-join": "round", "line-cap": "round" },
-              paint: { "line-color": selectedColor, "line-width": 5 },
+              paint: { "line-color": primary, "line-width": 5 },
             },
             {
               id: "tariff-route-outline", type: "line", source: "tariff-route",
@@ -638,8 +639,8 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
     showSelectedRef.current = show;
     setShowSelected(show);
     popupRef.current?.remove();
-    updateSelectedRef.current?.();
-    if (!show) fitRef.current?.(alternativesRef.current);
+    // Visibility toggles must not reframe either the road or the selected segment.
+    updateSelectedRef.current?.(false, false);
   };
   const changeZoom = (value: number) => {
     mapRef.current?.setZoom(Math.max(minZoom, Math.min(maxZoom, value)));

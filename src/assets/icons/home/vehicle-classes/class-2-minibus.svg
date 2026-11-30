@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="32" viewBox="0 0 48 32"
+     color="#1D2D4D" fill="currentColor">
+  <title>Микроавтобус</title>
+<path fill-rule="evenodd" d="M10 6.5h20c3.1 0 5.8 1.5 7.5 4l3.4 5 3 1.7a3 3 0 0 1 1.6 2.6v2.7a2 2 0 0 1-2 2H41a4.4 4.4 0 0 0-8.8 0H16.8a4.4 4.4 0 0 0-8.8 0H6a2.5 2.5 0 0 1-2.5-2.5v-8.2L5 10a5.3 5.3 0 0 1 5-3.5ZM9.6 10.1 7.5 15v1h8v-6.5h-5a1 1 0 0 0-.9.6ZM18 9.5V16h8V9.5h-8Zm10.5 0V16h9.4l-3.1-4.4a4.9 4.9 0 0 0-4-2.1h-2.3Z"/>
+  <circle cx="12.4" cy="24.5" r="3.1"/>
+  <circle cx="36.6" cy="24.5" r="3.1"/>
+</svg>

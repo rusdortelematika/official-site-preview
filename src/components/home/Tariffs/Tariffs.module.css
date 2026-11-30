@@ -37,7 +37,7 @@
 
 .categoryList {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -52,13 +52,16 @@
 }
 
 .category {
+  --vehicle-icon-width: clamp(24px, 8vw, 32px);
   flex: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 4px;
   min-inline-size: 0;
-  min-block-size: 50px;
-  padding: 5px 10px;
+  min-block-size: 72px;
+  padding: 8px 4px;
   border-radius: var(--radius-rdt-control);
   background-color: var(--color-rdt-border);
   cursor: pointer;
@@ -141,10 +144,17 @@
   rotate: 225deg;
 }
 
+.categoryIcons {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
 .categoryIcon {
   flex: none;
-  inline-size: 29px;
-  block-size: 30px;
+  inline-size: var(--vehicle-icon-width);
+  block-size: calc(var(--vehicle-icon-width) * 2 / 3);
   mask-position: center;
   mask-size: contain;
   mask-repeat: no-repeat;
@@ -156,12 +166,7 @@
   color: var(--color-rdt-white);
 }
 
-.category:has(input:disabled) {
-  color: var(--color-rdt-muted);
-  cursor: default;
-}
-
-.category:not(:has(input:disabled)):hover {
+.category:hover {
   background-color: color-mix(in srgb, var(--color-rdt-border) 85%, var(--color-rdt-primary));
 }
 
@@ -507,18 +512,17 @@
   }
 
   .categoryList {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
   }
 
   .category {
+    --vehicle-icon-width: 40px;
+    flex-direction: row;
+    gap: 8px;
     min-block-size: 64px;
     padding-inline: 12px;
     font-size: 14px;
-  }
-
-  .categoryIcon {
-    inline-size: 32px;
   }
 
   .routeFields {
@@ -632,17 +636,12 @@
   }
 
   .category {
-    justify-content: center;
+    --vehicle-icon-width: 48px;
     gap: 12px;
     min-block-size: 72px;
     padding-inline: 12px;
     font-size: var(--text-rdt-body);
     line-height: var(--text-rdt-body--line-height);
-  }
-
-  .categoryIcon {
-    inline-size: var(--vehicle-width);
-    block-size: 34px;
   }
 
   .routeFields {

@@ -8,11 +8,33 @@ import styles from "./FloatingActions.module.css";
 export default function FloatingActions({ locale = "ru" }: { locale?: "ru" | "en" }) {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [open, setOpen] = useState(false);
+  const feedbackHref = `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}#feedback-form`;
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeTimerRef = useRef<number | undefined>(undefined);
   const text = locale === "ru"
     ? { top: "Наверх", channels: "Способы связи", soon: "скоро", vk: "ВКонтакте", form: "Форма обратной связи" }
     : { top: "Back to top", channels: "Contact options", soon: "coming soon", vk: "VK", form: "Feedback form" };
+
+  const cancelHoverClose = () => {
+    window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = undefined;
+  };
+  const openOnHover = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    cancelHoverClose();
+    setOpen(true);
+  };
+  const closeAfterHover = () => {
+    cancelHoverClose();
+    closeTimerRef.current = window.setTimeout(() => {
+      const hasKeyboardFocus = rootRef.current?.contains(document.activeElement)
+        && document.activeElement?.matches(":focus-visible");
+      if (!rootRef.current?.matches(":hover") && !hasKeyboardFocus) setOpen(false);
+    }, 180);
+  };
+
+  useEffect(() => () => cancelHoverClose(), []);
 
   useEffect(() => {
     const updateVisibility = () => setShowScrollTop(window.scrollY > window.innerHeight * 1.5);
@@ -38,8 +60,8 @@ export default function FloatingActions({ locale = "ru" }: { locale?: "ru" | "en
     const keyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
-      setOpen(false);
       triggerRef.current?.focus({ preventScroll: true });
+      setOpen(false);
     };
     document.addEventListener("pointerdown", pointerDown);
     document.addEventListener("keydown", keyDown);
@@ -62,7 +84,17 @@ export default function FloatingActions({ locale = "ru" }: { locale?: "ru" | "en
   ];
 
   return (
-    <div class={styles.actions} ref={rootRef} data-floating-actions data-open={open ? "true" : undefined}>
+    <div class={styles.actions} ref={rootRef} data-floating-actions data-open={open ? "true" : undefined}
+      onPointerEnter={cancelHoverClose} onPointerLeave={closeAfterHover}
+      onFocusIn={(event) => {
+        if ((event.target as HTMLElement).matches(":focus-visible")) {
+          cancelHoverClose();
+          setOpen(true);
+        }
+      }}
+      onFocusOut={(event) => {
+        if (!rootRef.current?.contains(event.relatedTarget as Node | null)) closeAfterHover();
+      }}>
       <button
         class={`${styles.scrollTop}${showScrollTop ? ` ${styles.visible}` : ""}`}
         type="button" aria-label={text.top} aria-hidden={!showScrollTop}
@@ -73,7 +105,7 @@ export default function FloatingActions({ locale = "ru" }: { locale?: "ru" | "en
           <path d="m3 16 13-12 13 12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </button>
-      <FeedbackButton locale={locale} expanded={open} controls="floating-contact-options" buttonRef={triggerRef} onClick={() => setOpen((value) => !value)} />
+      <FeedbackButton locale={locale} expanded={open} controls="floating-contact-options" buttonRef={triggerRef} onPointerEnter={openOnHover} onClick={() => setOpen((value) => !value)} />
       <div
         id="floating-contact-options" class={`${styles.channels}${open ? ` ${styles.channelsOpen}` : ""}`}
         role="group" aria-label={text.channels} aria-hidden={!open} inert={!open}
@@ -81,15 +113,21 @@ export default function FloatingActions({ locale = "ru" }: { locale?: "ru" | "en
         <ul class={styles.channelList}>
           {channels.map((channel, index) => (
             <li class={styles.channelItem} key={channel.id} style={{ "--channel-step": channels.length - index }}>
-              <button
-                class={`${styles.channel} ${styles[channel.id]}`} type="button"
-                aria-label={`${channel.label} — ${text.soon}`}
-                aria-disabled="true" tabIndex={open ? 0 : -1}
-              >
-                {channel.id === "form"
-                  ? <img class={styles.formIcon} src={channel.icon} width="36" height="36" alt="" />
-                  : <span class={styles.brandCrop}><img src={channel.icon} width={channel.width} height="32" alt="" /></span>}
-              </button>
+              {channel.id === "form" ? (
+                <a class={`${styles.channel} ${styles.form}`} href={feedbackHref}
+                  aria-label={channel.label} tabIndex={open ? 0 : -1}
+                  onClick={() => setOpen(false)}>
+                  <img class={styles.formIcon} src={channel.icon} width="36" height="36" alt="" />
+                </a>
+              ) : (
+                <button
+                  class={`${styles.channel} ${styles[channel.id]}`} type="button"
+                  aria-label={`${channel.label} — ${text.soon}`}
+                  aria-disabled="true" tabIndex={open ? 0 : -1}
+                >
+                  <span class={styles.brandCrop}><img src={channel.icon} width={channel.width} height="32" alt="" /></span>
+                </button>
+              )}
               <span class={styles.channelLabel} aria-hidden="true">{channel.label}</span>
             </li>
           ))}

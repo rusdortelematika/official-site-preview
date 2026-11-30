@@ -15,6 +15,16 @@
   pointer-events: none;
 }
 
+/* Keep the hover area connected across the gaps between the circles. */
+.actions[data-open]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: calc(var(--floating-button-size) + var(--contact-stack-height));
+  pointer-events: auto;
+}
+
 .actions[data-open] { --contact-stack-height: calc(3 * var(--channel-distance)); }
 .actions > button:not(.scrollTop) { z-index: 2; }
 
@@ -168,7 +178,7 @@
 .channelsOpen .channel { pointer-events: auto; }
 .max { background: var(--color-rdt-primary); }
 .vk { background: var(--color-rdt-action); }
-.form { background: var(--color-rdt-ink); }
+.form { background: var(--color-rdt-ink); cursor: pointer; }
 .brandCrop { display: block; inline-size: 32px; block-size: 32px; overflow: hidden; }
 .brandCrop img { display: block; max-width: none; max-inline-size: none; filter: brightness(0) invert(1); }
 .formIcon { display: block; inline-size: 36px; block-size: 36px; }

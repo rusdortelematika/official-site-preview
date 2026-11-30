@@ -1,8 +1,10 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import carIcon from "../../../assets/icons/home/vehicle-car.svg?url";
-import truckIcon from "../../../assets/icons/home/vehicle-truck.svg?url";
-import busIcon from "../../../assets/icons/home/vehicle-bus.svg?url";
-import otherIcon from "../../../assets/icons/home/vehicle-other.svg?url";
+import motorcycleIcon from "../../../assets/icons/home/vehicle-classes/class-1-motorcycle.svg?url";
+import carIcon from "../../../assets/icons/home/vehicle-classes/class-1-car.svg?url";
+import miniTruckIcon from "../../../assets/icons/home/vehicle-classes/class-2-mini-truck.svg?url";
+import minibusIcon from "../../../assets/icons/home/vehicle-classes/class-2-minibus.svg?url";
+import fourAxleTruckIcon from "../../../assets/icons/home/vehicle-classes/class-3-four-axle-truck.svg?url";
+import busIcon from "../../../assets/icons/home/vehicle-classes/class-3-bus.svg?url";
 import pinIcon from "../../../assets/icons/home/map-pin.svg?url";
 import swapIcon from "../../../assets/icons/home/swap-directions.svg?url";
 import calendarIcon from "../../../assets/icons/home/calendar.svg?url";
@@ -38,11 +40,10 @@ interface Result {
   rows: { id: string; start: string; end: string; base: number; price: number }[];
 }
 
-const categoryIcons: Record<string, { src: string; width: number }> = {
-  car: { src: carIcon, width: 44 },
-  truck: { src: truckIcon, width: 48 },
-  bus: { src: busIcon, width: 45 },
-  other: { src: otherIcon, width: 37 },
+const categoryIcons: Record<string, readonly string[]> = {
+  car: [motorcycleIcon, carIcon],
+  truck: [miniTruckIcon, minibusIcon],
+  bus: [fourAxleTruckIcon, busIcon],
 };
 
 const copy = {
@@ -313,7 +314,6 @@ export default function Tariffs({
                             name={`${id}-category`}
                             value={category.id}
                             checked={selection.category === category.id}
-                            disabled={category.id === "other"}
                             aria-describedby={tooltipId}
                             onChange={() => updateSelection({ category: category.id })}
                             onFocus={(event) => {
@@ -329,11 +329,11 @@ export default function Tariffs({
                               }
                             }}
                           />
-                          <span
-                            class={styles.categoryIcon}
-                            aria-hidden="true"
-                            style={{ maskImage: `url("${categoryIcons[category.id].src}")`, "--vehicle-width": `${categoryIcons[category.id].width}px` }}
-                          />
+                          <span class={styles.categoryIcons} aria-hidden="true">
+                            {categoryIcons[category.id].map((src) => (
+                              <span key={src} class={styles.categoryIcon} style={{ maskImage: `url("${src}")` }} />
+                            ))}
+                          </span>
                           <span>{category.label[locale]}</span>
                         </label>
                         {vehicle && (

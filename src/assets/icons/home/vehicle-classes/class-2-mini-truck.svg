@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="32" viewBox="0 0 48 32"
+     color="#1D2D4D" fill="currentColor">
+  <title>Двухосный мини-грузовик</title>
+<path fill-rule="evenodd" d="M6 5.5h20.5c.8 0 1.5.7 1.5 1.5v13h1.5v-9.5H35a4 4 0 0 1 3.2 1.6l4.1 5.3a3.4 3.4 0 0 1 .7 2.1v3.3c0 .9-.7 1.7-1.7 1.7H40a4.25 4.25 0 0 0-8.5 0H17a4.25 4.25 0 0 0-8.5 0H6c-1.1 0-2-.9-2-2v-15c0-1.1.9-2 2-2ZM32 13v4.6h7.6l-3-3.9A1.8 1.8 0 0 0 35.2 13H32Z"/>
+  <circle cx="12.75" cy="24.5" r="3"/>
+  <circle cx="35.75" cy="24.5" r="3"/>
+</svg>

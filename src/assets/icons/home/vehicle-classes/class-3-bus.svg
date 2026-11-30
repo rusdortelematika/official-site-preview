@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="32" viewBox="0 0 48 32"
+     color="#1D2D4D" fill="currentColor">
+  <title>Автобус</title>
+<path fill-rule="evenodd" d="M6 4.5h35.5c2.2 0 4 1.8 4 4V22c0 1.4-1.1 2.5-2.5 2.5h-1a4.45 4.45 0 0 0-8.9 0H15.2a4.45 4.45 0 0 0-8.9 0H5A2.5 2.5 0 0 1 2.5 22V8C2.5 6.1 4.1 4.5 6 4.5ZM6 8.5V16h5.5V8.5H6Zm8 0V16h7V8.5h-7Zm9.5 0V16h7V8.5h-7Zm9.5 0V16h4V8.5h-4Zm6.5 0V16H42V9.4c0-.5-.4-.9-.9-.9h-1.6Z"/>
+  <circle cx="10.75" cy="24.5" r="3.1"/>
+  <circle cx="37.55" cy="24.5" r="3.1"/>
+</svg>
