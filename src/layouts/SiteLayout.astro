@@ -8,7 +8,7 @@ import { Header, type HeaderLocale } from "../components/layout/Header/Header";
 import "../styles/global.css";
 
 interface Props {
-  page: "home" | "road" | "rdt" | "progress" | "pay" | "cookie" | "404" | "maintenance" | "contacts";
+  page: "home" | "road" | "rdt" | "pay" | "cookie" | "404" | "maintenance" | "contacts" | "app";
   locale: HeaderLocale;
   title: string;
   headerLinks?: Parameters<typeof Header>[0]["links"];
@@ -16,9 +16,8 @@ interface Props {
 
 const { page, locale, title, headerLinks } = Astro.props;
 const isHome = page === "home";
-const isProgress = page === "progress";
 const isPay = page === "pay";
-const showFooter = page === "home" || page === "road" || page === "rdt" || page === "cookie" || page === "contacts";
+const showFooter = page === "home" || page === "road" || page === "rdt" || page === "cookie" || page === "contacts" || page === "app";
 const isStatusPage = page === "404" || page === "maintenance";
 ---
 
@@ -37,12 +36,12 @@ const isStatusPage = page === "404" || page === "maintenance";
   <body id="top" class:list={["flex min-h-dvh flex-col", isHome && "home-page", isStatusPage && "bg-[#f9fbfe]"]}>
     <PageLoader client:load locale={locale} transition:persist="site-page-loader" transition:persist-props />
     <div class="page-content" data-page-content>
-    <Header client:load locale={locale} links={headerLinks} activePage={page === "contacts" ? "contacts" : undefined} responsive={isStatusPage || showFooter || isProgress || isPay} variant={isPay ? "payment" : "default"} />
-    <main class:list={["flex-1", (isProgress || isPay) && "flex flex-col"]}>
+    <Header client:load locale={locale} links={headerLinks} activePage={page === "contacts" ? "contacts" : undefined} responsive={isStatusPage || showFooter || isPay} variant={isPay ? "payment" : "default"} />
+    <main class:list={["flex-1", isPay && "flex flex-col"]}>
       <slot />
     </main>
     {showFooter && <Footer locale={locale} />}
-    {!isProgress && !isPay && <FloatingActions client:load locale={locale} />}
+    {!isPay && <FloatingActions client:load locale={locale} />}
     <CookieConsent client:load locale={locale} />
     </div>
   </body>

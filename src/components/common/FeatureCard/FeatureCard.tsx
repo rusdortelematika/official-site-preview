@@ -1,6 +1,4 @@
 import type { ComponentChildren } from "preact";
-import blueArrow from "../../../assets/icons/home/arrow-up-right.svg?url";
-import whiteArrow from "../../../assets/components/feature-card/arrow-white.svg?url";
 import styles from "./FeatureCard.module.css";
 
 interface FeatureCardProps {
@@ -9,7 +7,6 @@ interface FeatureCardProps {
   tone?: "light" | "burgundy" | "dark";
   icon?: string;
   number?: string;
-  arrow?: string;
   outlined?: boolean;
   className?: string;
   children?: ComponentChildren;
@@ -21,7 +18,6 @@ export function FeatureCard({
   tone = "light",
   icon,
   number,
-  arrow,
   outlined = false,
   className,
   children,
@@ -40,9 +36,6 @@ export function FeatureCard({
           </span>
         )}
         <span class={styles.title}>{title}</span>
-      </span>
-      <span class={styles.arrow} aria-hidden="true">
-        <img src={arrow ?? (tone === "light" ? blueArrow : whiteArrow)} alt="" />
       </span>
     </a>
   );

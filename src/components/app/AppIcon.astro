@@ -1,0 +1,18 @@
+---
+import apple from "../../assets/icons/app/apple.svg?url";
+import android from "../../assets/icons/app/android.svg?url";
+import googlePlay from "../../assets/icons/app/googleplay.svg?url";
+import huawei from "../../assets/icons/app/huawei.svg?url";
+import xiaomi from "../../assets/icons/app/xiaomi.svg?url";
+import styles from "./AppPage.module.css";
+
+export type AppIconName = "apple" | "android" | "googlePlay" | "huawei" | "xiaomi" | "ru" | "apk";
+interface Props { name: AppIconName; }
+const { name } = Astro.props;
+const icons = { apple, android, googlePlay, huawei, xiaomi };
+---
+{name === "ru" || name === "apk" ? (
+  <span class:list={[styles.icon, styles.monogram, name === "apk" && styles.apkIcon]} aria-hidden="true">{name === "ru" ? "Ru" : ".apk"}</span>
+) : (
+  <span class={styles.icon} style={`--app-icon: url("${icons[name]}")`} aria-hidden="true" />
+)}

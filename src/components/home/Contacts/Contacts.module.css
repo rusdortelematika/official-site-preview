@@ -127,6 +127,7 @@
   inline-size: 100%;
   min-inline-size: 0;
   overflow: hidden;
+  min-block-size: 300px;
   aspect-ratio: 552 / 336;
   border-radius: var(--radius-rdt-card);
   background-color: var(--color-rdt-ink);
@@ -134,10 +135,11 @@
 
 .illustration > img {
   position: absolute;
-  inset-inline-start: calc(100% * 72 / 552);
-  inset-block-start: calc(100% * 21 / 336);
-  inline-size: calc(100% * 455 / 552);
-  block-size: calc(100% * 535 / 336);
+  inset-inline-end: -5%;
+  inset-block-start: 0;
+  inline-size: auto;
+  max-inline-size: none;
+  block-size: 100%;
   object-fit: contain;
   pointer-events: none;
   user-select: none;
@@ -189,7 +191,6 @@
   }
 }
 
-
 .illustrationTitle {
   position: absolute;
   z-index: 1;
@@ -200,23 +201,7 @@
   font-size: var(--text-rdt-card);
   font-weight: 700;
   line-height: var(--text-rdt-card--line-height);
-  text-wrap: balance;
-}
-
-.illustrationArrow {
-  position: absolute;
-  z-index: 1;
-  inset-inline-start: 24px;
-  inset-block-end: 24px;
-  display: grid;
-  place-items: center;
-  inline-size: 40px;
-  block-size: 40px;
-  border: 1px solid var(--color-rdt-white);
-  border-radius: 50%;
-  color: var(--color-rdt-white);
-  font-size: 26px;
-  line-height: 1;
+  white-space: pre-line;
 }
 
 .section .illustration:hover {
@@ -231,30 +216,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .section .illustration {
-    transition: background-color 180ms ease;
-  }
-
-  .illustration > img {
-    transition: transform 180ms ease;
-  }
-
-  .illustration:hover > img {
-    transform: translateY(-3px);
-  }
+  .section .illustration { transition: background-color 180ms ease; }
+  .illustration > img { transition: transform 220ms ease; }
+  .illustration:hover > img { transform: translateY(-3px); }
 }
 
 @media (max-width: 767px) {
-  .illustrationTitle {
-    inset-block-start: 20px;
-    inset-inline-start: 20px;
-  }
-
-  .illustrationArrow {
-    inset-inline-start: 20px;
-    inset-block-end: 20px;
-    inline-size: 36px;
-    block-size: 36px;
-    font-size: 24px;
-  }
+  .illustrationTitle { inset-block-start: 20px; inset-inline-start: 20px; font-size: 24px; line-height: 30px; }
+  .illustration > img { inset-inline-end: -12%; inset-block-start: 20%; block-size: 78%; }
 }

@@ -1,0 +1,17 @@
+---
+import AppPage from "../../components/app/AppPage.astro";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+
+export function getStaticPaths() {
+  return [{ params: { locale: undefined } }, { params: { locale: "en" } }];
+}
+const locale = Astro.params.locale === "en" ? "en" : "ru";
+---
+<SiteLayout page="app" locale={locale}
+  title={locale === "ru" ? "Мобильное приложение — РусДор Телематика" : "Mobile app — RusDor Telematika"}
+  headerLinks={{
+    russian: `${import.meta.env.BASE_URL}app/`,
+    english: `${import.meta.env.BASE_URL}en/app/`,
+  }}>
+  <AppPage locale={locale} />
+</SiteLayout>

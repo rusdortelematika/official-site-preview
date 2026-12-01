@@ -1,0 +1,44 @@
+.card {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  container-type: inline-size;
+  min-inline-size: 0;
+  min-block-size: 320px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-rdt-card-compact);
+  background: var(--color-rdt-surface);
+  color: var(--color-rdt-ink);
+  text-decoration: none;
+  box-shadow: var(--card-shadow, none);
+}
+.content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 24px; pointer-events: none; }
+.platforms { display: flex; align-items: center; gap: 6px; color: var(--color-rdt-primary); font-size: 14px; line-height: 20px; }
+.platformIcon { display: block; flex: none; inline-size: 16px; block-size: 20px; background: currentColor; mask: var(--platform-icon) center / contain no-repeat; }
+.androidIcon { inline-size: 24px; }
+.title { margin-block-start: 8px; font-size: clamp(28px, 7cqi, 36px); line-height: 1.2; font-weight: 700; white-space: pre-line; }
+.qr { display: none; }
+.phone { position: absolute; z-index: 0; inset-block-start: 43%; inset-inline-start: 20%; display: block; inline-size: 100%; max-inline-size: none; block-size: auto; pointer-events: none; }
+.mobileLink { position: absolute; z-index: 1; inset-inline-start: 24px; inset-block-end: 24px; display: flex; align-items: center; gap: 12px; color: var(--color-rdt-primary); font-size: 16px; line-height: 24px; }
+.mobileLink img { display: block; inline-size: 16px; block-size: 16px; }
+.card:is(:hover, :focus-visible) { box-shadow: 0 12px 26px rgb(18 72 123 / 21%); }
+.card:focus-visible { outline: 2px solid var(--color-rdt-primary); outline-offset: 3px; }
+@media (min-width: 768px) {
+  .card { min-block-size: 0; aspect-ratio: auto; border-radius: var(--radius-rdt-card); }
+}
+@media (min-width: 1120px) {
+  .content { padding: clamp(32px, 7.2cqi, 48px) clamp(24px, 4.8cqi, 32px) 24px; }
+  .title { font-size: clamp(30px, 6.6cqi, 44px); line-height: 1.2; }
+  .qr { display: block; flex: none; inline-size: clamp(144px, 28.2cqi, 188px); aspect-ratio: 1; margin-block-start: 20px; padding: 12px; border-radius: var(--radius-rdt-control); background: var(--color-rdt-white); }
+  .qr img { display: block; inline-size: 100%; block-size: 100%; }
+  .phone { inset-block-start: 13%; inset-inline-start: 25%; inline-size: 96%; }
+  .mobileLink { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card { transition: box-shadow 220ms ease; }
+  .phone { transition: transform 360ms cubic-bezier(0.2, 0.7, 0.25, 1); }
+  .mobileLink img { transition: transform 220ms ease; }
+  .card:is(:hover, :focus-visible) .phone { transform: translate(-3px, -4px); }
+  .card:is(:hover, :focus-visible) .mobileLink img { transform: translate(2px, -2px); }
+}

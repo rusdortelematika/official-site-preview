@@ -1,0 +1,25 @@
+---
+import AppIcon, { type AppIconName } from "./AppIcon.astro";
+import arrow from "../../assets/icons/home/arrow-up-right.svg?url";
+import styles from "./AppPage.module.css";
+
+interface Props {
+  name: string;
+  caption: string;
+  icon: AppIconName;
+  href: string | null;
+  soon: string;
+}
+const { name, caption, icon, href, soon } = Astro.props;
+const Tag = href ? "a" : "span";
+---
+<Tag class={styles.download} href={href ?? undefined} role={href ? undefined : "link"}
+  aria-disabled={href ? undefined : "true"} aria-label={href ? name : `${name}. ${soon}`}
+  title={href ? undefined : soon}>
+  <AppIcon name={icon} />
+  <span class={styles.downloadText}>
+    <span class={styles.caption}>{caption}</span>
+    <span class={styles.downloadName}>{name}</span>
+  </span>
+  <img class={styles.arrow} src={arrow} alt="" width="20" height="20" />
+</Tag>

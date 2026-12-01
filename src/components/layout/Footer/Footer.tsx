@@ -62,6 +62,7 @@ export function Footer({ locale = "ru", links }: FooterProps) {
     tariffs: `${homeHref}#tariffs`,
     passageRecording: `${roadHref}#passage-recording`,
     contacts: `${homeHref}contacts/`,
+    mobileApp: `${homeHref}app/`,
     company: companyHref,
     documents: `${companyHref}#company-documents`,
     trafficPolice: `${roadHref}#gibdd`,

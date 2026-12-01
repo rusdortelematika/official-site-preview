@@ -1,0 +1,81 @@
+---
+import AppIcon from "./AppIcon.astro";
+import DownloadCard from "./DownloadCard.astro";
+import { appDownloads } from "../../config/app";
+import arrow from "../../assets/icons/home/arrow-up-right.svg?url";
+import styles from "./AppPage.module.css";
+
+interface Props { locale?: "ru" | "en"; }
+const { locale = "ru" } = Astro.props;
+const text = {
+  ru: {
+    title: ["Установите", "приложение"], platforms: "Для iOS и Android",
+    intro: "Выберите удобный способ установки для вашего устройства.",
+    iphone: ["Для вашего", "iPhone"], iosDescription: ["Приложение доступно", "в App Store."],
+    iosCaption: "Для iPhone и iPad", androidCaption: "Для Android", choose: "Выберите свой магазин",
+    huawei: "Для устройств Huawei", xiaomi: "Для устройств Xiaomi",
+    direct: "Можно скачать напрямую", directDescription: "Для установки на Android без магазина приложений.",
+    apk: "Скачать .apk", apkCaption: "Прямая установка на Android",
+    help: "Нужна помощь с установкой?", contact: "Связаться с нами", soon: "Скоро",
+    unavailable: "Ссылки на скачивание появятся после запуска приложения.",
+  },
+  en: {
+    title: ["Install", "the app"], platforms: "For iOS and Android",
+    intro: "Choose a convenient way to install the app on your device.",
+    iphone: ["For your", "iPhone"], iosDescription: ["The app is available", "on the App Store."],
+    iosCaption: "For iPhone and iPad", androidCaption: "For Android", choose: "Choose your store",
+    huawei: "For Huawei devices", xiaomi: "For Xiaomi devices",
+    direct: "Download directly", directDescription: "Install on Android without an app store.",
+    apk: "Download .apk", apkCaption: "Direct installation on Android",
+    help: "Need help installing?", contact: "Contact us", soon: "Coming soon",
+    unavailable: "Download links will be available when the app launches.",
+  },
+}[locale];
+const contactsHref = `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}contacts/`;
+const hasDownloads = Object.values(appDownloads).some(Boolean);
+---
+<section class={styles.page} aria-labelledby="app-title">
+  <div class={styles.heading}>
+    <h1 id="app-title">{text.title[0]}<br />{text.title[1]}</h1>
+    <div class={styles.intro}>
+      <h2>{text.platforms}</h2>
+      <p>{text.intro}</p>
+    </div>
+  </div>
+
+  <div class={styles.platforms}>
+    <section class:list={[styles.platform, styles.ios]} aria-labelledby="app-ios-title">
+      <div class={styles.iosIntro}>
+        <h2 class={styles.platformLabel} id="app-ios-title"><AppIcon name="apple" />iOS</h2>
+        <h3 class={styles.iphone}>{text.iphone[0]}<br />{text.iphone[1]}</h3>
+        <p class={styles.iosDescription}>{text.iosDescription[0]}<br />{text.iosDescription[1]}</p>
+      </div>
+      <DownloadCard name="App Store" caption={text.iosCaption} icon="apple" href={appDownloads.appStore} soon={text.soon} />
+    </section>
+
+    <section class:list={[styles.platform, styles.android]} aria-labelledby="app-android-title">
+      <h2 class={styles.platformLabel} id="app-android-title"><AppIcon name="android" />Android</h2>
+      <h3 class={styles.choose}>{text.choose}</h3>
+      <div class={styles.stores}>
+        <DownloadCard name="Google Play" caption={text.androidCaption} icon="googlePlay" href={appDownloads.googlePlay} soon={text.soon} />
+        <DownloadCard name="RuStore" caption={text.androidCaption} icon="ru" href={appDownloads.ruStore} soon={text.soon} />
+        <DownloadCard name="AppGallery" caption={text.huawei} icon="huawei" href={appDownloads.appGallery} soon={text.soon} />
+        <DownloadCard name="GetApps" caption={text.xiaomi} icon="xiaomi" href={appDownloads.getApps} soon={text.soon} />
+      </div>
+    </section>
+  </div>
+
+  <section class={styles.direct} aria-labelledby="app-direct-title">
+    <div class={styles.directText}>
+      <h2 id="app-direct-title">{text.direct}</h2>
+      <p>{text.directDescription}</p>
+    </div>
+    <DownloadCard name={text.apk} caption={text.apkCaption} icon="apk" href={appDownloads.apk} soon={text.soon} />
+  </section>
+
+  <div class={styles.help}>
+    <h2>{text.help}</h2>
+    <a class={styles.contact} href={contactsHref}>{text.contact}<img src={arrow} alt="" width="16" height="16" /></a>
+  </div>
+  {!hasDownloads && <p class={styles.availability}>{text.unavailable}</p>}
+</section>

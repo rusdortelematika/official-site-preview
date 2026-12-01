@@ -1,0 +1,94 @@
+.page {
+  inline-size: min(calc(100% - 2 * var(--rdt-gutter)), var(--container-rdt-content));
+  margin: 48px auto 40px;
+  color: var(--color-rdt-ink);
+  font-family: var(--font-rdt);
+}
+.heading { display: grid; grid-template-columns: minmax(0, 900fr) minmax(0, 420fr); gap: 40px; margin-block-end: 32px; }
+.heading h1 { font-size: 64px; line-height: 72px; font-weight: 700; }
+.intro { padding-block-start: 8px; }
+.intro h2 { color: var(--color-rdt-primary); font-size: 24px; line-height: 32px; font-weight: 700; }
+.intro p { margin-block-start: 16px; color: var(--color-rdt-muted); font-size: 20px; line-height: 24px; }
+.platforms { display: grid; grid-template-columns: minmax(0, 440fr) minmax(0, 888fr); gap: 32px; }
+.platform { min-inline-size: 0; min-block-size: 440px; padding: 40px; border-radius: var(--radius-rdt-card); background: var(--color-rdt-surface); }
+.platformLabel { display: flex; align-items: center; gap: 12px; font-size: 28px; line-height: 36px; font-weight: 700; }
+.icon { display: block; flex: none; inline-size: 32px; block-size: 32px; color: var(--color-rdt-primary); background-color: currentColor; mask: var(--app-icon) center / contain no-repeat; }
+.monogram { display: flex; align-items: center; justify-content: center; background: none; mask: none; font-size: 24px; line-height: 32px; font-weight: 700; }
+.apkIcon { font-size: 16px; font-weight: 400; }
+.ios { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+.iosIntro { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.iphone { font-size: 44px; line-height: 52px; font-weight: 700; }
+.iosDescription { max-inline-size: 260px; color: var(--color-rdt-muted); font-size: 18px; line-height: 24px; }
+.android { display: flex; flex-direction: column; gap: 24px; }
+.choose { font-size: 28px; line-height: 36px; font-weight: 700; }
+.stores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.download { display: flex; align-items: center; gap: 16px; min-inline-size: 0; min-block-size: 104px; padding: 20px 24px; border: 1px solid var(--color-rdt-border); border-radius: var(--radius-rdt-panel); background: var(--color-rdt-white); color: var(--color-rdt-ink); text-decoration: none; }
+.downloadText { display: flex; min-inline-size: 0; flex: 1; flex-direction: column; gap: 4px; }
+.caption { color: var(--color-rdt-muted); font-size: 14px; line-height: 20px; }
+.downloadName { font-size: 20px; line-height: 24px; overflow-wrap: anywhere; }
+.arrow { display: block; flex: none; inline-size: 20px; block-size: 20px; }
+.download[aria-disabled="true"] { cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) {
+  .download:hover {
+    border-color: var(--color-rdt-primary);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--color-rdt-primary) 12%, transparent);
+  }
+  .download:hover .downloadName { color: var(--color-rdt-primary); }
+}
+a.download:focus-visible, .contact:focus-visible { outline: 2px solid var(--color-rdt-primary); outline-offset: 4px; }
+.direct { display: grid; grid-template-columns: minmax(0, 1fr) 368px; align-items: center; gap: 24px; margin-block-start: 32px; padding: 32px; border-radius: var(--radius-rdt-card); background: var(--color-rdt-surface); }
+.directText h2, .help h2 { font-size: 24px; line-height: 32px; font-weight: 700; }
+.directText p { margin-block-start: 12px; color: var(--color-rdt-muted); font-size: 18px; line-height: 24px; }
+.help { display: grid; grid-template-columns: minmax(0, 904fr) minmax(0, 432fr); align-items: center; gap: 24px; margin-block-start: 40px; }
+.contact { display: inline-flex; justify-self: end; align-items: center; gap: 8px; color: var(--color-rdt-primary); font-size: 20px; line-height: 24px; text-decoration: none; }
+.contact:hover { color: var(--color-rdt-ink); text-decoration: underline; text-underline-offset: 4px; }
+.availability { margin-block-start: 20px; color: var(--color-rdt-muted); font-size: 14px; line-height: 20px; }
+@media (prefers-reduced-motion: no-preference) {
+  .download { transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease; }
+  .downloadName, .contact { transition: color 180ms ease; }
+  .arrow, .contact img { transition: transform 220ms cubic-bezier(0.2, 0.7, 0.3, 1); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .download:hover { transform: translateY(-3px); }
+  .download:hover .arrow, .contact:hover img { transform: translate(3px, -3px); }
+}
+@media (max-width: 1199px) {
+  .platforms { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px; }
+  .platform { padding: 28px; }
+  .download { gap: 12px; padding-inline: 16px; }
+  .caption { font-size: 12px; line-height: 16px; }
+  .iphone { font-size: 36px; line-height: 44px; }
+  .choose { font-size: 24px; line-height: 32px; }
+}
+@media (max-width: 899px) {
+  .heading { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .intro { padding: 0; }
+  .intro p { margin-block-start: 8px; max-inline-size: 480px; }
+  .platforms { grid-template-columns: minmax(0, 1fr); }
+  .platform { min-block-size: 0; padding: 32px; }
+  .ios { gap: 24px; }
+  .iosIntro { gap: 16px; }
+  .iosDescription { max-inline-size: none; }
+  .ios .download { max-inline-size: 360px; inline-size: 100%; }
+  .direct { grid-template-columns: minmax(0, 1fr) 320px; padding: 28px; }
+  .help { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+@media (max-width: 599px) {
+  .page { margin-block: 24px 16px; }
+  .heading { margin-block-end: 24px; }
+  .heading h1 { font-size: 40px; line-height: 48px; }
+  .intro h2, .directText h2, .help h2 { font-size: 20px; line-height: 28px; }
+  .intro p, .directText p { font-size: 16px; line-height: 24px; }
+  .platform { padding: 24px; border-radius: var(--radius-rdt-card-compact); }
+  .platformLabel { font-size: 24px; line-height: 32px; }
+  .iphone { font-size: 32px; line-height: 40px; }
+  .iosDescription { font-size: 16px; }
+  .choose { font-size: 22px; line-height: 28px; }
+  .stores { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .download { min-block-size: 88px; padding: 16px; }
+  .downloadName { font-size: 18px; }
+  .caption { font-size: 14px; line-height: 20px; }
+  .direct { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-block-start: 24px; padding: 24px; }
+  .help { margin-block-start: 28px; }
+  .contact { font-size: 18px; }
+}

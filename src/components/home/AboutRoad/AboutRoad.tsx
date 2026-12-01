@@ -1,11 +1,10 @@
 import { FeatureCard } from "../../common/FeatureCard/FeatureCard";
-import newsIcon from "../../../assets/icons/home/news.svg?url";
+import { AppPromoCard } from "./AppPromoCard";
 import carIcon from "../../../assets/icons/home/police-car.svg?url";
 import safetyIcon from "../../../assets/icons/home/security-shield.svg?url";
 import paymentIcon from "../../../assets/icons/home/payment-card.svg?url";
 import tariffsIcon from "../../../assets/icons/home/tariff-coins.svg?url";
 import trafficIcon from "../../../assets/icons/home/traffic-cone.svg?url";
-import documentFolder from "../../../assets/pages/home/road/news/document-folder.webp";
 import policeCar from "../../../assets/pages/home/road/police-car.png";
 import securityCamera from "../../../assets/pages/home/road/security-camera.png";
 import bankCard from "../../../assets/pages/home/road/bank-card.png";
@@ -18,7 +17,6 @@ import styles from "./AboutRoad.module.css";
 const copy = {
   ru: {
     heading: "О дороге",
-    emergency: "Новости",
     police: "ГИБДД",
     safety: "Свободный поток",
     payment: "Способы\nоплаты",
@@ -27,7 +25,6 @@ const copy = {
   },
   en: {
     heading: "About the Road",
-    emergency: "News",
     police: "Traffic Police",
     safety: "Free Flow",
     payment: "Payment\nmethods",
@@ -40,30 +37,12 @@ export function AboutRoad({ locale, notFoundHref }: { locale: "ru" | "en"; notFo
   const text = copy[locale];
   const trafficPoliceHref = `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}road/#gibdd`;
   const trafficManagementHref = `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}road/#asudd`;
-  const paymentMethodsHref = `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}road/#payment-methods`;
-  const tariffsHref = `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}road/#vehicle-classes`;
 
   return (
     <section class={styles.section} id="about-road" aria-labelledby="about-road-title">
       <h2 id="about-road-title" class={styles.heading}>{text.heading}</h2>
       <div class={styles.roadGrid}>
-        <FeatureCard
-          className={styles.emergency}
-          title={text.emergency}
-          icon={newsIcon}
-          tone="burgundy"
-          href={notFoundHref}
-        >
-          <img
-            class={styles.art}
-            src={documentFolder.src}
-            width={documentFolder.width}
-            height={documentFolder.height}
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
-        </FeatureCard>
+        <AppPromoCard locale={locale} className={styles.mobileApp} />
 
         <FeatureCard className={styles.police} title={text.police} icon={carIcon} href={trafficPoliceHref}>
           <span class={styles.art}>
@@ -77,14 +56,14 @@ export function AboutRoad({ locale, notFoundHref }: { locale: "ru" | "en"; notFo
           </span>
         </FeatureCard>
 
-        <FeatureCard className={styles.payment} title={text.payment} icon={paymentIcon} href={paymentMethodsHref}>
+        <FeatureCard className={styles.payment} title={text.payment} icon={paymentIcon} href={notFoundHref}>
           <span class={styles.art}>
             <span class={styles.cardBacking} />
             <img src={bankCard.src} width={bankCard.width} height={bankCard.height} alt="" loading="lazy" decoding="async" />
           </span>
         </FeatureCard>
 
-        <FeatureCard className={styles.tariffs} title={text.tariffs} icon={tariffsIcon} href={tariffsHref}>
+        <FeatureCard className={styles.tariffs} title={text.tariffs} icon={tariffsIcon} href={notFoundHref}>
           <span class={styles.art}>
             <img src={tollReceipt.src} width={tollReceipt.width} height={tollReceipt.height} alt="" loading="lazy" decoding="async" />
             <img class={styles.coinLeft} src={leftCoin} width="56" height="51" alt="" />

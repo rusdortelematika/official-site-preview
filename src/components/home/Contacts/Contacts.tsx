@@ -1,7 +1,7 @@
 import emailIcon from "../../../assets/icons/home/contact-email.svg?url";
 import phoneIcon from "../../../assets/icons/home/contact-phone.svg?url";
 import chatIcon from "../../../assets/icons/home/contact-chat.svg?url";
-import motorcyclist from "../../../assets/pages/home/contacts/motorcyclist.png";
+import headset from "../../../assets/pages/home/contacts/headset.png";
 import styles from "./Contacts.module.css";
 
 interface ContactsProps {
@@ -19,7 +19,8 @@ const copy = {
     assistance: "Номер телефона",
     social: "Социальные сети",
     vk: "ВКонтакте",
-    progress: "Ну как там с сайтом?",
+    feedback: "Обратная\nсвязь",
+    openForm: "Открыть форму обратной связи",
   },
   en: {
     heading: "Contacts",
@@ -27,13 +28,14 @@ const copy = {
     assistance: "Phone number",
     social: "Social media",
     vk: "VKontakte",
-    progress: "How’s the site coming along?",
+    feedback: "Get in\ntouch",
+    openForm: "Open the feedback form",
   },
 };
 
 export function Contacts({ locale = "ru", socialLinks = {} }: ContactsProps) {
   const text = copy[locale];
-  const progressHref = `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}progress/`;
+  const feedbackHref = `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}contacts/#feedback-form`;
   const contacts = [
     { label: text.email, value: "reception@rusdor-telematika.ru", href: "mailto:reception@rusdor-telematika.ru", icon: emailIcon },
     { label: text.assistance, value: "Скоро", href: "", icon: phoneIcon },
@@ -75,10 +77,9 @@ export function Contacts({ locale = "ru", socialLinks = {} }: ContactsProps) {
             </div>
           </li>
         </ul>
-        <a class={styles.illustration} href={progressHref}>
-          <span class={styles.illustrationTitle}>{text.progress}</span>
-          <img src={motorcyclist.src} width={motorcyclist.width} height={motorcyclist.height} alt="" loading="lazy" decoding="async" />
-          <span class={styles.illustrationArrow} aria-hidden="true">↗</span>
+        <a class={styles.illustration} href={feedbackHref} aria-label={text.openForm}>
+          <span class={styles.illustrationTitle}>{text.feedback}</span>
+          <img src={headset.src} width={headset.width} height={headset.height} alt="" loading="lazy" decoding="async" />
         </a>
       </div>
     </section>

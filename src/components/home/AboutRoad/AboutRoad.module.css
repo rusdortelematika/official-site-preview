@@ -20,7 +20,7 @@
 
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-areas:
-    "emergency emergency"
+    "mobileApp mobileApp"
     "police police"
     "safety safety"
     "payment tariffs"
@@ -28,21 +28,8 @@
   grid-template-rows: minmax(290px, auto) minmax(152px, auto) minmax(158px, auto) minmax(170px, auto) minmax(148px, auto);
 }
 
-.emergency {
-  --card-radius: var(--radius-rdt-card-compact);
-  --card-top: 17px;
-  --card-icon-size: 28px;
-  --card-icon-scale: 84.625%;
-  --card-icon-offset: 1px;
-  --card-label-gap: 14px;
-  --card-number-size: 47px;
-  --card-number-line-height: 52px;
-  --card-title-line-height: 24px;
-  --art-width: 68%;
-  --art-right: 8px;
-  --art-bottom: 5px;
-
-  grid-area: emergency;
+.mobileApp {
+  grid-area: mobileApp;
 }
 
 .police {
@@ -172,27 +159,10 @@
 
     grid-template-columns: repeat(6, minmax(0, 1fr));
     grid-template-areas:
-      "emergency emergency emergency police police police"
-      "emergency emergency emergency safety safety safety"
+      "mobileApp mobileApp mobileApp police police police"
+      "mobileApp mobileApp mobileApp safety safety safety"
       "payment payment tariffs tariffs traffic traffic";
     grid-template-rows: repeat(2, minmax(179px, auto)) minmax(178px, auto);
-  }
-
-  .emergency {
-    --card-radius: var(--radius-rdt-card);
-    --card-inset: 20px;
-    --card-top: 24px;
-    --card-icon-offset: -3px;
-    --card-arrow-size: 40px;
-    --card-arrow-bottom: 20px;
-    --card-label-gap: 19px;
-    --card-number-size: 56px;
-    --card-number-line-height: 60px;
-    --card-title-size: 25px;
-    --card-title-line-height: 30px;
-    --art-width: 75%;
-    --art-right: 10px;
-    --art-bottom: 14px;
   }
 
   .police {
@@ -256,23 +226,6 @@
 
     grid-template-columns: repeat(2, minmax(0, 206fr)) repeat(2, minmax(0, 208fr)) repeat(2, minmax(0, 206fr));
     grid-template-rows: repeat(3, minmax(208px, auto));
-  }
-
-  .emergency {
-    --card-inset: 32px;
-    --card-top: 32px;
-    --card-icon-size: 56px;
-    --card-icon-offset: 0px;
-    --card-arrow-bottom: 24px;
-    --card-label-gap: 16px;
-    --card-mark-gap: 16px;
-    --card-number-size: var(--text-rdt-display);
-    --card-number-line-height: var(--text-rdt-display--line-height);
-    --card-title-size: var(--text-rdt-card);
-    --card-title-line-height: var(--text-rdt-card--line-height);
-    --art-width: 69%;
-    --art-right: 17px;
-    --art-bottom: 5px;
   }
 
   .police {
