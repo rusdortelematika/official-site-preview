@@ -72,12 +72,13 @@ const copy = {
 
 interface HeaderProps {
   locale?: HeaderLocale;
+  activePage?: "contacts";
   responsive?: boolean;
   variant?: "default" | "payment";
   links?: Partial<Record<HeaderDestination, string>>;
 }
 
-export function Header({ locale = "ru", links = {}, responsive = false, variant = "default" }: HeaderProps) {
+export function Header({ locale = "ru", links = {}, responsive = false, variant = "default", activePage }: HeaderProps) {
   const labels = copy[locale];
   const isPaymentHeader = variant === "payment";
   const paymentHref = links.payment ?? `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}pay/`;
@@ -197,11 +198,13 @@ export function Header({ locale = "ru", links = {}, responsive = false, variant 
               );
             }
 
-            const href = links[item.key] ?? `${homeHref}#${item.sectionId}`;
+            const href = links[item.key] ?? (item.key === "contacts"
+              ? `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}contacts/`
+              : `${homeHref}#${item.sectionId}`);
 
             return (
               <li key={item.key}>
-                <a href={href}>
+                <a href={href} aria-current={activePage === item.key ? "page" : undefined}>
                   {responsive && "mobile" in item ? (
                     <>
                       <span class={styles.fullLabel}>{item[locale]}</span>

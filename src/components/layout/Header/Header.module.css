@@ -451,3 +451,5 @@
 @media (max-width: 767px) {
   .paymentHeader { min-block-size: 76px; padding-block: 16px; }
 }
+
+.navigation a[aria-current="page"] { color: var(--color-rdt-primary); font-weight: 600; }

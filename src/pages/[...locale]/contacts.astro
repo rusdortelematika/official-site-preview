@@ -1,0 +1,17 @@
+---
+import ContactsPage from "../../components/contacts/ContactsPage.astro";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+
+export function getStaticPaths() {
+  return [{ params: { locale: undefined } }, { params: { locale: "en" } }];
+}
+const locale = Astro.params.locale === "en" ? "en" : "ru";
+---
+<SiteLayout page="contacts" locale={locale}
+  title={locale === "ru" ? "Контакты — РусДор Телематика" : "Contacts — RusDor Telematika"}
+  headerLinks={{
+    russian: `${import.meta.env.BASE_URL}contacts/`,
+    english: `${import.meta.env.BASE_URL}en/contacts/`,
+  }}>
+  <ContactsPage locale={locale} />
+</SiteLayout>

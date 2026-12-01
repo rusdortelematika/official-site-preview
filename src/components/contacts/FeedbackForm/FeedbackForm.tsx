@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import attachmentIcon from "../../../assets/components/feedback-form/attachment.svg?url";
+import TopicDropdown from "./TopicDropdown";
+import { topicIcons, paymentTriggerIcon, topicPresentation } from "./topicPresentation";
 import styles from "./FeedbackForm.module.css";
 
 const topicIds = ["payment", "transponder", "road", "cooperation", "other"] as const;
@@ -17,10 +19,8 @@ type FieldId = (typeof commonFields)[number] | (typeof topicFields)[Topic][numbe
 const copy = {
   ru: {
     heading: "Форма обратной связи",
-    description: "Выберите тему и расскажите о вашем вопросе. Ответ направим на электронную почту.",
     topic: "Тема обращения",
     topics: ["Оплата проезда", "Транспондер", "Вопрос о дороге", "Сотрудничество", "Другое"],
-    topicHint: "Выберите тему, чтобы направить обращение по нужному вопросу.",
     name: "Имя", namePlaceholder: "Как к вам обращаться",
     email: "Электронная почта", emailPlaceholder: "name@example.ru",
     phone: "Телефон", phonePlaceholder: "+7 (___) ___-__-__",
@@ -37,38 +37,36 @@ const copy = {
     topicDetails: {
       payment: {
         message: "Опишите вопрос об оплате: дату поездки, участок дороги и что произошло.",
-        attachment: "Чек или подтверждение оплаты, если есть",
+        attachment: "Чек об оплате",
       },
       transponder: {
         message: "Расскажите о проблеме с транспондером: когда и на каком участке она возникла.",
-        attachment: "Фото устройства или документ о списании, если есть",
+        attachment: "Фото или чек",
       },
       road: {
         message: "Опишите ситуацию на дороге. Укажите место, направление движения и время события.",
-        attachment: "Фото или документ, который поможет разобраться в ситуации",
+        attachment: "Фото с дороги",
       },
       cooperation: {
         message: "Расскажите о вашем предложении, формате сотрудничества и желаемых сроках.",
-        attachment: "Презентация, предложение или запрос от СМИ",
+        attachment: "Предложение или презентация",
       },
       other: {
         message: "Расскажите о вашем вопросе и о том, чем мы можем помочь.",
-        attachment: "Фото или документ к обращению, если нужно",
+        attachment: "Фото или документ",
       },
     },
     attach: "Прикрепить файл",
     removeFile: "Убрать файл", consent: "Я согласен с условиями обработки персональных данных",
     submit: "Отправить обращение",
-    required: "* Обязательные поля. Остальные сведения и файл можно добавить по желанию.",
+    required: "* Обязательные поля.",
     unavailable: "Отправка обращений пока не подключена. Ваши данные не были отправлены.",
     whitespace: "Введите текст, а не только пробелы.",
   },
   en: {
     heading: "Feedback form",
-    description: "Choose a topic and tell us about your question. We will reply by email.",
     topic: "Enquiry topic",
     topics: ["Toll payment", "Transponder", "Road enquiry", "Cooperation", "Other"],
-    topicHint: "Choose a topic so your enquiry reaches the right team.",
     name: "Name", namePlaceholder: "How should we address you?",
     email: "Email", emailPlaceholder: "name@example.com",
     phone: "Phone number", phonePlaceholder: "+7 (___) ___-__-__",
@@ -85,29 +83,29 @@ const copy = {
     topicDetails: {
       payment: {
         message: "Describe your payment enquiry: the journey date, road section and what happened.",
-        attachment: "A receipt or payment confirmation, if available",
+        attachment: "Payment receipt",
       },
       transponder: {
         message: "Describe the transponder issue, including when and on which road section it occurred.",
-        attachment: "A device photo or charge confirmation, if available",
+        attachment: "Device photo or receipt",
       },
       road: {
         message: "Describe the road issue, including the location, direction of travel and time of the event.",
-        attachment: "A photo or document that helps explain the situation",
+        attachment: "Road photo",
       },
       cooperation: {
         message: "Tell us about your proposal, the type of cooperation and your preferred timeline.",
-        attachment: "A presentation, proposal or media enquiry",
+        attachment: "Proposal or presentation",
       },
       other: {
         message: "Tell us about your question and how we can help.",
-        attachment: "A photo or document related to your enquiry, if needed",
+        attachment: "Photo or document",
       },
     },
     attach: "Attach a file",
     removeFile: "Remove file", consent: "I agree to the terms of personal data processing",
     submit: "Send enquiry",
-    required: "* Required fields. Other details and a file are optional.",
+    required: "* Required fields.",
     unavailable: "Enquiry submission is not connected yet. Your data has not been sent.",
     whitespace: "Enter text, not just spaces.",
   },
@@ -115,15 +113,17 @@ const copy = {
 
 export default function FeedbackForm({ locale = "ru" }: { locale?: "ru" | "en" }) {
   const text = copy[locale];
+  const presentation = topicPresentation[locale];
   const [topic, setTopic] = useState<Topic>("payment");
   const [values, setValues] = useState<Partial<Record<FieldId, string>>>({});
   const details = text.topicDetails[topic];
   const visibleFields: readonly FieldId[] = [...commonFields, ...topicFields[topic]];
   const [file, setFile] = useState<File | null>(null);
   const [ready, setReady] = useState(false);
+  const [consent, setConsent] = useState(false);
   const [submissionNotice, setSubmissionNotice] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const prefix = `feedback-${locale}`;
+  const prefix = `feedback-${locale}-contacts`;
 
   useEffect(() => { setReady(true); }, []);
 
@@ -144,6 +144,7 @@ export default function FeedbackForm({ locale = "ru" }: { locale?: "ru" | "en" }
   };
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
+    if (!ready || !consent) return;
     // Frontend only: never submit form values or attachments without an API.
     const form = event.currentTarget as HTMLFormElement;
     if (form.reportValidity()) setSubmissionNotice(true);
@@ -176,26 +177,34 @@ export default function FeedbackForm({ locale = "ru" }: { locale?: "ru" | "en" }
 
   return (
     <section id="feedback-form" class={styles.section} lang={locale} aria-labelledby={`${prefix}-title`}>
-      <div class={styles.heading}>
-        <h2 id={`${prefix}-title`}>{text.heading}</h2>
-        <p>{text.description}</p>
-      </div>
-
       <form class={styles.card} onSubmit={submit} onInput={onInput} data-feedback-form>
-        <fieldset class={styles.topics} aria-describedby={`${prefix}-topic-hint`}>
-          <legend>{text.topic}</legend>
-          <div class={styles.topicList}>
-            {topicIds.map((id, index) => (
-              <label class={styles.topic} key={id}>
-                <input class={styles.topicInput} type="radio" name="topic" value={id}
-                  checked={topic === id} required
-                  onChange={() => { setTopic(id); clearNotice(); }} />
-                <span>{text.topics[index]}</span>
-              </label>
-            ))}
+        <div class={styles.heading}>
+          <h2 id={`${prefix}-title`}>{text.heading}</h2>
+        </div>
+        <div class={styles.topicRow}>
+          <TopicDropdown id={`${prefix}-topic`} label={text.topic} value={topic} disabled={!ready}
+            options={topicIds.map((id, index) => ({
+              value: id, label: text.topics[index], description: presentation[id].description,
+              icon: topicIcons[id], triggerIcon: id === "payment" ? paymentTriggerIcon : undefined,
+            }))}
+            onChange={(value) => { setTopic(value as Topic); clearNotice(); }} />
+          <div class={styles.topicInformation} aria-live="polite">
+            <p class={styles.informationLabel}>{locale === "ru" ? "Информация" : "Information"}</p>
+            <div class={styles.topicAdvice}>
+              <div class={styles.adviceContent}>
+                <p>{presentation[topic].hint}</p>
+                <p class={styles.required}>{text.required}</p>
+              </div>
+              {/* Hidden copies keep the panel height stable across all topics. */}
+              {topicIds.map(id => (
+                <div class={`${styles.adviceContent} ${styles.sizingCopy}`} aria-hidden="true" key={id}>
+                  <p>{presentation[id].hint}</p>
+                  <p class={styles.required}>{text.required}</p>
+                </div>
+              ))}
+            </div>
           </div>
-          <p id={`${prefix}-topic-hint`} class={styles.topicHint}>{text.topicHint}</p>
-        </fieldset>
+        </div>
 
         <div class={styles.fields}>
           <div class={styles.inputGrid}>
@@ -208,32 +217,38 @@ export default function FeedbackForm({ locale = "ru" }: { locale?: "ru" | "en" }
             ))}
           </div>
 
-          <label class={styles.field}>
-            <span>{text.message} <span aria-hidden="true">*</span></span>
-            <textarea name="message" placeholder={details.message} required rows={4} />
-          </label>
-
-          <div class={styles.upload}>
-            <input class={styles.fileInput} id={`${prefix}-file`} type="file" name="attachment"
-              ref={fileRef} onChange={chooseFile} />
-            <label class={styles.uploadLabel} htmlFor={`${prefix}-file`}>
-              <span class={styles.attachmentIcon}><img src={attachmentIcon} width="19.4656" height="19.2472" alt="" /></span>
-              <span class={styles.fileText}>
-                <span class={styles.attachTitle}>{text.attach}</span>
-                <span class={styles.fileHint} aria-live="polite">{file?.name ?? details.attachment}</span>
-              </span>
+          <div class={styles.messageGroup}>
+            <label class={styles.field}>
+              <span>{text.message} <span aria-hidden="true">*</span></span>
+              <textarea name="message" placeholder={details.message} required rows={4} />
             </label>
-            {file && <button class={styles.removeFile} type="button" onClick={removeFile}>{text.removeFile}</button>}
+
+            <div class={styles.uploadField}>
+              <span class={styles.uploadHeading} id={`${prefix}-attachment-label`}>{text.attach}</span>
+              <div class={styles.upload} data-has-file={file ? true : undefined}>
+                <input class={styles.fileInput} id={`${prefix}-file`} type="file" name="attachment"
+                  aria-labelledby={`${prefix}-attachment-label`}
+                  aria-describedby={`${prefix}-file-hint`} ref={fileRef} onChange={chooseFile} />
+                <label class={styles.uploadLabel} htmlFor={`${prefix}-file`}>
+                  <span class={styles.attachmentIcon}><img src={attachmentIcon}
+                    width="40" height="39.5512" alt="" /></span>
+                  <span class={styles.fileText}>
+                    <span class={styles.fileHint} id={`${prefix}-file-hint`} aria-live="polite" title={file?.name}>{file?.name ?? details.attachment}</span>
+                  </span>
+                </label>
+                {file && <button class={styles.removeFile} type="button" onClick={removeFile}>{text.removeFile}</button>}
+              </div>
+            </div>
           </div>
 
           <label class={styles.consent}>
-            <input type="checkbox" name="consent" required />
+            <input type="checkbox" name="consent" required checked={consent}
+              onChange={event => { setConsent(event.currentTarget.checked); clearNotice(); }} />
             <span>{text.consent}</span>
           </label>
 
-          <button class={styles.submit} type="submit" disabled={!ready}>{text.submit}</button>
+          <button class={styles.submit} type="submit" disabled={!ready || !consent}>{text.submit}</button>
           {submissionNotice && <p class={styles.notice} role="status">{text.unavailable}</p>}
-          <p class={styles.required}>{text.required}</p>
           <noscript><p class={styles.required}>{text.unavailable}</p></noscript>
         </div>
       </form>

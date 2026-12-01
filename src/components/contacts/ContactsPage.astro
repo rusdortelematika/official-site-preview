@@ -1,0 +1,69 @@
+---
+import FeedbackForm from "./FeedbackForm/FeedbackForm";
+import emailIcon from "../../assets/icons/home/contact-email.svg?url";
+import phoneIcon from "../../assets/icons/home/contact-phone.svg?url";
+import socialIcon from "../../assets/icons/home/contact-chat.svg?url";
+import maxIcon from "../../assets/images/brand/max-mark-blue.svg?url";
+import vkIcon from "../../assets/images/brand/vk-mark-blue.svg?url";
+import styles from "./ContactsPage.module.css";
+
+interface Props { locale?: "ru" | "en"; }
+const { locale = "ru" } = Astro.props;
+const email = "reception@rusdor-telematika.ru";
+const copy = {
+  ru: {
+    title: "Контакты", direct: "Связаться напрямую",
+    directDescription: "Если удобнее — напишите нам на почту или выберите другой способ связи.",
+    email: "Электронная почта", emailHint: "Для общих вопросов и официальных обращений.",
+    phone: "Телефон поддержки", soon: "Скоро",
+    social: "Социальные сети",
+    vk: "ВКонтакте",
+  },
+  en: {
+    title: "Contacts", direct: "Contact us directly",
+    directDescription: "You can also email us or choose another way to get in touch.",
+    email: "Email", emailHint: "For general questions and official enquiries.",
+    phone: "Support phone", soon: "Coming soon",
+    social: "Social media",
+    vk: "VK",
+  },
+};
+const text = copy[locale];
+---
+<section class={styles.page} aria-labelledby="contacts-title">
+  <div class={styles.heading}>
+    <h1 id="contacts-title">{text.title}</h1>
+  </div>
+  <div class={styles.columns}>
+    <FeedbackForm client:load locale={locale} />
+    <aside class={styles.sidebar} aria-labelledby="contacts-direct-title">
+      <h2 id="contacts-direct-title">{text.direct}</h2>
+      <p class={styles.intro}>{text.directDescription}</p>
+      <div class={styles.contactCard}>
+        <div class={styles.contactHeader}>
+          <img src={emailIcon} alt="" width="24" height="24" />
+          <p class={styles.label}>{text.email}</p>
+        </div>
+        <a class={styles.value} href={`mailto:${email}`}>{email}</a>
+        <p class={styles.hint}>{text.emailHint}</p>
+      </div>
+      <div class={styles.contactCard + " " + styles.phoneCard}>
+        <div class={styles.contactHeader}>
+          <img src={phoneIcon} alt="" width="24" height="24" />
+          <p class={styles.label}>{text.phone}</p>
+        </div>
+        <p class={styles.value}>{text.soon}</p>
+      </div>
+      <div class={styles.socialCard}>
+        <div class={styles.contactHeader}>
+          <img src={socialIcon} alt="" width="24" height="24" />
+          <p class={styles.label}>{text.social}</p>
+        </div>
+        <div class={styles.socials}>
+          <span class={styles.social} role="img" aria-label="MAX" title="MAX"><img src={maxIcon} alt="" width="40" height="40" /></span>
+          <span class={styles.social} role="img" aria-label={text.vk} title={text.vk}><img src={vkIcon} alt="" width="40" height="40" /></span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>

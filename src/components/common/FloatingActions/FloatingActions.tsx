@@ -3,18 +3,19 @@ import { FeedbackButton } from "../FeedbackButton/FeedbackButton";
 import maxIcon from "../../../assets/images/brand/max-logo.svg?url";
 import vkIcon from "../../../assets/images/brand/vk-logo.svg?url";
 import formIcon from "../../../assets/components/feedback-button/chat.svg?url";
+import emailIcon from "../../../assets/icons/home/contact-email.svg?url";
 import styles from "./FloatingActions.module.css";
 
 export default function FloatingActions({ locale = "ru" }: { locale?: "ru" | "en" }) {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [open, setOpen] = useState(false);
-  const feedbackHref = `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}#feedback-form`;
+  const feedbackHref = `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}contacts/#feedback-form`;
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeTimerRef = useRef<number | undefined>(undefined);
   const text = locale === "ru"
-    ? { top: "Наверх", channels: "Способы связи", soon: "скоро", vk: "ВКонтакте", form: "Форма обратной связи" }
-    : { top: "Back to top", channels: "Contact options", soon: "coming soon", vk: "VK", form: "Feedback form" };
+    ? { top: "Наверх", channels: "Способы связи", soon: "скоро", vk: "ВКонтакте", email: "Электронная почта", form: "Форма обратной связи" }
+    : { top: "Back to top", channels: "Contact options", soon: "coming soon", vk: "VK", email: "Email", form: "Feedback form" };
 
   const cancelHoverClose = () => {
     window.clearTimeout(closeTimerRef.current);
@@ -80,11 +81,12 @@ export default function FloatingActions({ locale = "ru" }: { locale?: "ru" | "en
   const channels = [
     { id: "max", label: "Max", icon: maxIcon, width: 100 },
     { id: "vk", label: text.vk, icon: vkIcon, width: 184 },
+    { id: "email", label: text.email, icon: emailIcon, width: 32 },
     { id: "form", label: text.form, icon: formIcon, width: 36 },
   ];
 
   return (
-    <div class={styles.actions} ref={rootRef} data-floating-actions data-open={open ? "true" : undefined}
+    <div class={styles.actions} ref={rootRef} data-floating-actions data-open={open ? "true" : undefined} style={{ "--contact-channel-count": channels.length }}
       onPointerEnter={cancelHoverClose} onPointerLeave={closeAfterHover}
       onFocusIn={(event) => {
         if ((event.target as HTMLElement).matches(":focus-visible")) {
@@ -113,11 +115,12 @@ export default function FloatingActions({ locale = "ru" }: { locale?: "ru" | "en
         <ul class={styles.channelList}>
           {channels.map((channel, index) => (
             <li class={styles.channelItem} key={channel.id} style={{ "--channel-step": channels.length - index }}>
-              {channel.id === "form" ? (
-                <a class={`${styles.channel} ${styles.form}`} href={feedbackHref}
+              {channel.id === "form" || channel.id === "email" ? (
+                <a class={`${styles.channel} ${styles[channel.id]}`} href={channel.id === "email" ? "mailto:reception@rusdor-telematika.ru" : feedbackHref}
                   aria-label={channel.label} tabIndex={open ? 0 : -1}
                   onClick={() => setOpen(false)}>
-                  <img class={styles.formIcon} src={channel.icon} width="36" height="36" alt="" />
+                  <img class={channel.id === "email" ? styles.emailIcon : styles.formIcon} src={channel.icon}
+                    width={channel.id === "email" ? 32 : 36} height={channel.id === "email" ? 32 : 36} alt="" />
                 </a>
               ) : (
                 <button
