@@ -41,7 +41,7 @@ map.on('load',()=>{
  const colors=getComputedStyle(host);
  map.addSource('yula',{type:'geojson',data:road});
  map.addLayer({id:'road-outline',type:'line',source:'yula',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':colors.getPropertyValue('--color-rdt-white').trim(),'line-width':10}});
- map.addLayer({id:'road-line',type:'line',source:'yula',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':colors.getPropertyValue('--color-rdt-payment').trim(),'line-width':5}});
+ map.addLayer({id:'road-line',type:'line',source:'yula',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':colors.getPropertyValue('--color-rdt-primary').trim(),'line-width':5}});
  map.once('idle',()=>{
   map.getCanvas().toBlob(blob=>{
    if(!blob) throw new Error('Map export failed');

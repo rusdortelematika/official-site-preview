@@ -445,7 +445,6 @@
   min-inline-size: 0;
   padding-block: 20px;
   background: var(--color-rdt-white);
-  box-shadow: 0 4px 24px rgb(29 45 77 / 5%);
 }
 
 @media (max-width: 767px) {

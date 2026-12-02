@@ -105,7 +105,7 @@ export default function Tariffs({
 
   useEffect(() => {
     document.dispatchEvent(new CustomEvent("rdt:tariff-route-change"));
-  }, [selection?.from, selection?.to, locale]);
+  }, [config, selection, locale]);
 
   useEffect(() => {
     if (!tooltip) return;
@@ -174,6 +174,9 @@ export default function Tariffs({
       aria-busy={!config && !loadError}
       data-route-from={selection?.from}
       data-route-to={selection?.to}
+      data-route-distance={result?.distanceKm}
+      data-route-duration={result?.durationMinutes}
+      data-route-price={result?.price ?? undefined}
       data-route-from-label={config?.stops.find(stop => stop.id === selection?.from)?.label[locale]}
       data-route-to-label={config?.stops.find(stop => stop.id === selection?.to)?.label[locale]}
     >

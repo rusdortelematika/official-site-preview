@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { openConsentSettings, readConsent } from "../../../lib/privacy/consent";
 import { useCookieConsentState } from "../../../lib/privacy/useCookieConsent";
 import type { AddLayerObject, GeoJSONSource, Map as MapLibreMap, Popup, StyleSpecification } from "maplibre-gl";
-import type { FeatureCollection, LineString, MultiLineString, Point, Position } from "geojson";
+import type { FeatureCollection, LineString, Point, Position } from "geojson";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import routeIcon from "../../../assets/icons/home/route.svg?url";
@@ -12,21 +12,15 @@ import previewMobileRu from "../../../assets/pages/home/map/route-preview-mobile
 import previewDesktopEn from "../../../assets/pages/home/map/route-preview-desktop-en.webp?url";
 import previewMobileEn from "../../../assets/pages/home/map/route-preview-mobile-en.webp?url";
 import { previewCamera } from "./previewCamera";
+import { buildTariffPath, getSelectedTariffRoute, getAlternativeRoute, validateAlternatives, readTariffRoute, emptyRoutes,
+  type RouteData, type Gantry, type TariffRoute, type TariffStops, type AlternativeRoute, type Alternatives } from "./routes";
+import pinIcon from "../../../assets/components/map-panel/pin.svg?url";
+import roadPanelIcon from "../../../assets/components/map-panel/road.svg?url";
+import trafficIcon from "../../../assets/components/map-panel/traffic.svg?url";
+import zoomThumb from "../../../assets/components/map-panel/zoom-thumb.svg?url";
 import styles from "./RouteMap.module.css";
 
 type Locale = "ru" | "en";
-type Label = Record<Locale, string>;
-type RouteData = FeatureCollection<LineString | MultiLineString, { id: string; label: Label }>;
-type Gantry = {
-  id: string;
-  coordinates: [number, number];
-  label: Label;
-  section: Label;
-  carriageway: "outer" | "inner";
-  picket: string;
-  kilometer: string;
-  note?: Label;
-};
 
 interface RouteMapProps {
   locale?: Locale;
@@ -38,10 +32,11 @@ const maxZoom = 16;
 const copy = {
   ru: {
     title: "Карта Южно-Лыткаринской автодороги",
-    road: "Южно-Лыткаринская\nавтодорога",
-    alternatives: "Альтернативный\nмаршрут",
-    distance: "45 км",
-    selected: "Выбранный маршрут",
+    road: "По Южно-Лыткаринской автодороге",
+    alternatives: "Альтернативный маршрут",
+    distanceLabel: "Расстояние", durationLabel: "Время в пути", priceLabel: "Стоимость",
+    km: "км", minute: "мин", free: "Бесплатно", unavailable: "Нет данных",
+    noAlternative: "Для этих пунктов альтернатива пока не найдена.",
     onRoute: "На выбранном маршруте",
     chooseRoute: "Выберите разные пункты в тарифах",
     controls: "Масштаб карты",
@@ -64,10 +59,11 @@ const copy = {
   },
   en: {
     title: "South Lytkarino Motorway map",
-    road: "South Lytkarino\nMotorway",
-    alternatives: "Alternative\nroute",
-    distance: "45 km",
-    selected: "Selected route",
+    road: "Via South Lytkarino Motorway",
+    alternatives: "Alternative route",
+    distanceLabel: "Distance", durationLabel: "Travel time", priceLabel: "Cost",
+    km: "km", minute: "min", free: "Free", unavailable: "Unavailable",
+    noAlternative: "No alternative is available for these stops yet.",
     onRoute: "On the selected route",
     chooseRoute: "Choose different stops in the toll calculator",
     controls: "Map zoom",
@@ -90,139 +86,6 @@ const copy = {
   },
 };
 
-type TariffRoute = { from: string; to: string; fromLabel: string; toLabel: string };
-type TariffStops = {
-  version: number;
-  roadStart: Position;
-  roadEnd: Position;
-  stops: { id: string; coordinates: Position }[];
-};
-
-function buildTariffPath(road: RouteData, stops: TariffStops) {
-  const validPoint = (point: Position) => Array.isArray(point) && point.length === 2
-    && point.every(Number.isFinite) && Math.abs(point[0]) <= 180 && Math.abs(point[1]) <= 85;
-  if (stops?.version !== 1 || !validPoint(stops.roadStart) || !validPoint(stops.roadEnd)
-    || !Array.isArray(stops.stops) || stops.stops.length < 2
-    || stops.stops.some(stop => !stop?.id || !validPoint(stop.coordinates))
-    || new Set(stops.stops.map(stop => stop.id)).size !== stops.stops.length) {
-    throw new Error("Invalid tariff stops");
-  }
-
-  // Order the existing road fragments without drawing any connections outside the toll road.
-  const graph = new Map<string, { point: Position; edges: Map<string, number> }>();
-  const distance = (a: Position, b: Position) => Math.hypot(
-    (a[0] - b[0]) * Math.cos((a[1] + b[1]) * Math.PI / 360), a[1] - b[1],
-  );
-  for (const feature of road.features) {
-    const lines = feature.geometry.type === "LineString" ? [feature.geometry.coordinates] : feature.geometry.coordinates;
-    for (const line of lines) {
-      for (const point of line) {
-        const key = point.join(",");
-        if (!graph.has(key)) graph.set(key, { point, edges: new Map() });
-      }
-      for (let i = 1; i < line.length; i++) {
-        const a = line[i - 1], b = line[i];
-        const weight = distance(a, b);
-        graph.get(a.join(","))!.edges.set(b.join(","), weight);
-        graph.get(b.join(","))!.edges.set(a.join(","), weight);
-      }
-    }
-  }
-  const nearest = (point: Position, points: Position[]) => points.reduce((best, candidate, index) =>
-    distance(point, candidate) < distance(point, points[best]) ? index : best, 0);
-  const points = [...graph.values()].map(node => node.point);
-  if (!points.length) throw new Error("Missing toll road geometry");
-  const start = points[nearest(stops.roadStart, points)].join(",");
-  const end = points[nearest(stops.roadEnd, points)].join(",");
-  const findPath = (fromKey: string, toKey: string) => {
-    const pending = new Set(graph.keys());
-    const costs = new Map<string, number>([[fromKey, 0]]);
-    const previous = new Map<string, string>();
-    while (pending.size) {
-      let next: string | undefined;
-      let cost = Infinity;
-      for (const key of pending) {
-        const candidate = costs.get(key) ?? Infinity;
-        if (candidate < cost) { next = key; cost = candidate; }
-      }
-      if (!next || next === toKey) break;
-      pending.delete(next);
-      for (const [neighbor, weight] of graph.get(next)!.edges) {
-        if (pending.has(neighbor) && cost + weight < (costs.get(neighbor) ?? Infinity)) {
-          costs.set(neighbor, cost + weight);
-          previous.set(neighbor, next);
-        }
-      }
-    }
-    if (fromKey === toKey || !previous.has(toKey)) throw new Error("Disconnected toll road endpoints");
-    const path = [graph.get(toKey)!.point];
-    for (let key = toKey; key !== fromKey;) {
-      key = previous.get(key)!;
-      path.push(graph.get(key)!.point);
-    }
-    return path.reverse();
-  };
-  const path = findPath(start, end);
-  // The other western endpoint belongs to the opposite carriageway of the same road.
-  const reverseStart = [...graph].filter(([key, node]) => key !== start && node.edges.size === 1
-    && distance(node.point, stops.roadStart) < 0.002)
-    .sort((a, b) => distance(a[1].point, stops.roadStart) - distance(b[1].point, stops.roadStart))[0]?.[0];
-  const reversePath = reverseStart ? findPath(reverseStart, end) : path;
-
-  const mapStops = (points: Position[]) => {
-    const indices = new Map<string, number>();
-    let previousIndex = -1;
-    for (const stop of stops.stops) {
-      const index = nearest(stop.coordinates, points);
-      if (index <= previousIndex) throw new Error("Tariff stops must follow the toll road order");
-      indices.set(stop.id, index);
-      previousIndex = index;
-    }
-    return indices;
-  };
-  return { path, indices: mapStops(path), reversePath, reverseIndices: mapStops(reversePath) };
-}
-
-function getSelectedTariffRoute(tariffPath: ReturnType<typeof buildTariffPath>, selection: TariffRoute | null, gantries: Gantry[]) {
-  const from = selection ? tariffPath.indices.get(selection.from) : undefined;
-  const to = selection ? tariffPath.indices.get(selection.to) : undefined;
-  const gantryIds = new Set<string>();
-  if (from === undefined || to === undefined || from === to) return { coordinates: [], gantryIds };
-
-  const forward = from < to;
-  const path = forward ? tariffPath.path : tariffPath.reversePath;
-  const indices = forward ? tariffPath.indices : tariffPath.reverseIndices;
-  const first = indices.get(selection!.from)!;
-  const last = indices.get(selection!.to)!;
-  const lower = Math.min(first, last), upper = Math.max(first, last);
-  const coordinates = path.slice(lower, upper + 1);
-  if (!forward) coordinates.reverse();
-
-  // Compare positions along the full carriageway, so gates before/after the route stay inactive.
-  // The supplied GPS coordinates remain unchanged, including points beside the road deck.
-  for (const gantry of gantries) {
-    if (gantry.carriageway !== (forward ? "outer" : "inner")) continue;
-    const longitudeScale = Math.cos(gantry.coordinates[1] * Math.PI / 180);
-    let closestDistance = Infinity;
-    let position = 0;
-    for (let i = 1; i < path.length; i++) {
-      const a = path[i - 1], b = path[i];
-      const x = (a[0] - gantry.coordinates[0]) * longitudeScale;
-      const y = a[1] - gantry.coordinates[1];
-      const dx = (b[0] - a[0]) * longitudeScale, dy = b[1] - a[1];
-      const lengthSquared = dx * dx + dy * dy;
-      const fraction = lengthSquared ? Math.max(0, Math.min(1, -(x * dx + y * dy) / lengthSquared)) : 0;
-      const distanceSquared = (x + fraction * dx) ** 2 + (y + fraction * dy) ** 2;
-      if (distanceSquared < closestDistance) {
-        closestDistance = distanceSquared;
-        position = i - 1 + fraction;
-      }
-    }
-    if (position >= lower && position <= upper) gantryIds.add(gantry.id);
-  }
-  return { coordinates, gantryIds };
-}
-
 export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.env.BASE_URL}data/map` }: RouteMapProps) {
   const { choice: consent, resolved } = useCookieConsentState();
   const allowed = consent === "accepted";
@@ -234,10 +97,9 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
   const updateSelectedRef = useRef<((animate?: boolean, refit?: boolean) => void) | undefined>(undefined);
   const selectedRouteRef = useRef<TariffRoute | null>(null);
   const selectedDataRef = useRef<FeatureCollection<LineString>>({ type: "FeatureCollection", features: [] });
-  const showSelectedRef = useRef(true);
   const [selectedRoute, setSelectedRoute] = useState<TariffRoute | null>(null);
-  const [showSelected, setShowSelected] = useState(true);
-  const [routeAvailable, setRouteAvailable] = useState(false);
+  const alternativeDataRef = useRef<FeatureCollection<LineString>>(emptyRoutes());
+  const [alternativeRoute, setAlternativeRoute] = useState<AlternativeRoute | null>(null);
   const alternativesRef = useRef(false);
   const [showAlternatives, setShowAlternatives] = useState(false);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -245,6 +107,24 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
   const [attempt, setAttempt] = useState(0);
   const text = copy[locale];
   const mapReady = allowed && status === "ready" && mapRef.current !== null;
+  const zoomProgress = Math.max(0, Math.min(1, (zoom - minZoom) / (maxZoom - minZoom)));
+
+  useEffect(() => {
+    const sync = () => {
+      const route = readTariffRoute(document.getElementById("tariffs")?.dataset);
+      const previous = selectedRouteRef.current;
+      // Initial tariff hydration supplies data, not a request to move the camera.
+      const changed = previous !== null && route !== null
+        && (previous.from !== route.from || previous.to !== route.to);
+      selectedRouteRef.current = route;
+      setSelectedRoute(route);
+      popupRef.current?.remove();
+      updateSelectedRef.current?.(true, changed);
+    };
+    sync();
+    document.addEventListener("rdt:tariff-route-change", sync);
+    return () => document.removeEventListener("rdt:tariff-route-change", sync);
+  }, [locale]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -258,22 +138,9 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
     let ready = false;
     let readinessTimer: number | undefined;
     setStatus("loading");
-    setRouteAvailable(false);
+    setAlternativeRoute(null);
+    alternativeDataRef.current = emptyRoutes();
     selectedDataRef.current = { type: "FeatureCollection", features: [] };
-
-    const readTariffRoute = () => {
-      // Read the current DOM values as well as listening for updates: the map hydrates lazily.
-      const data = document.getElementById("tariffs")?.dataset;
-      const route = data?.routeFrom && data.routeTo && data.routeFromLabel && data.routeToLabel
-        ? { from: data.routeFrom, to: data.routeTo, fromLabel: data.routeFromLabel, toLabel: data.routeToLabel }
-        : null;
-      selectedRouteRef.current = route;
-      setSelectedRoute(route);
-      popupRef.current?.remove();
-      updateSelectedRef.current?.();
-    };
-    readTariffRoute();
-    document.addEventListener("rdt:tariff-route-change", readTariffRoute);
 
     const fail = () => {
       if (signal.aborted || failed) return;
@@ -307,7 +174,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
           import("maplibre-gl"),
           readJson("https://tiles.openfreemap.org/styles/bright"),
           readJson(`${dataBaseUrl}/road.geojson`),
-          readJson(`${dataBaseUrl}/alternatives.geojson`),
+          readJson(`${dataBaseUrl}/alternatives.geojson`).catch(() => null),
           readJson(`${dataBaseUrl}/gantries.json`),
           readJson(`${dataBaseUrl}/tariff-stops.json`),
         ]);
@@ -331,8 +198,10 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
           return data;
         };
         const road = validateRoutes(rawRoad);
-        const alternatives = validateRoutes(rawAlternatives);
         const tariffPath = buildTariffPath(road, rawTariffStops as TariffStops);
+        let alternatives: Alternatives | null = null;
+        try { alternatives = validateAlternatives(rawAlternatives, (rawTariffStops as TariffStops).stops.map(s => s.id)); }
+        catch { /* The toll road remains usable if local alternative data is missing. */ }
         const gantries = rawGantries as { version: number; items: Gantry[] };
         if (gantries?.version !== 1 || !Array.isArray(gantries.items)
           || new Set(gantries.items.map(item => item?.id)).size !== gantries.items.length
@@ -356,7 +225,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
         const getBounds = (includeAlternatives: boolean, selected = false) => {
           const bounds = new lib.LngLatBounds();
           const routes = selected && selectedDataRef.current.features.length ? selectedDataRef.current.features : road.features;
-          for (const feature of [...routes, ...(includeAlternatives ? alternatives.features : [])]) {
+          for (const feature of [...routes, ...(includeAlternatives ? alternativeDataRef.current.features : [])]) {
             const points = feature.geometry.type === "LineString" ? feature.geometry.coordinates : feature.geometry.coordinates.flat();
             for (const point of points) bounds.extend([point[0], point[1]]);
           }
@@ -364,7 +233,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
         };
         const padding = () => container.clientWidth < 960
           ? { top: (panelRef.current?.offsetTop ?? 16) + (panelRef.current?.offsetHeight ?? 248) + 24, right: 72, bottom: 32, left: 24 }
-          : { top: 32, right: 80, bottom: 32, left: (panelRef.current?.offsetWidth ?? 472) + 56 };
+          : { top: 32, right: 80, bottom: 32, left: (panelRef.current?.offsetLeft ?? 16) + (panelRef.current?.offsetWidth ?? 388) + 24 };
         const overviewCamera = () => previewCamera(getBounds(false).toArray(), container.clientWidth, container.clientHeight, window.matchMedia("(max-width: 767px)").matches);
         let overview = true;
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -413,24 +282,24 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
         currentMap.on("load", () => {
           if (signal.aborted || failed) return;
           const colors = getComputedStyle(container);
-          const primary = colors.getPropertyValue("--color-rdt-action").trim();
+          const roadColor = colors.getPropertyValue("--color-rdt-primary").trim();
           const white = colors.getPropertyValue("--color-rdt-white").trim();
           currentMap.addSource("yula", { type: "geojson", data: road });
-          currentMap.addSource("alternatives", { type: "geojson", data: alternatives });
+          currentMap.addSource("alternatives", { type: "geojson", data: alternativeDataRef.current });
           currentMap.addSource("tariff-route", { type: "geojson", data: selectedDataRef.current });
           currentMap.addSource("tariff-endpoints", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
           const selectedColor = colors.getPropertyValue("--color-rdt-payment").trim();
-          const alternativeColor = colors.getPropertyValue("--color-rdt-muted").trim();
+          const alternativeColor = colors.getPropertyValue("--rdt-map-alternative").trim();
           const layers: AddLayerObject[] = [
             {
               id: "alternative-outline", type: "line", source: "alternatives",
               layout: { visibility: alternativesRef.current ? "visible" : "none", "line-join": "round", "line-cap": "round" },
-              paint: { "line-color": white, "line-width": 8 },
+              paint: { "line-color": white, "line-width": 5 },
             },
             {
               id: "alternative-line", type: "line", source: "alternatives",
               layout: { visibility: alternativesRef.current ? "visible" : "none", "line-join": "round", "line-cap": "round" },
-              paint: { "line-color": alternativeColor, "line-width": 4 },
+              paint: { "line-color": alternativeColor, "line-width": 3 },
             },
             {
               id: "yula-outline", type: "line", source: "yula",
@@ -440,7 +309,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
             {
               id: "yula-line", type: "line", source: "yula",
               layout: { "line-join": "round", "line-cap": "round" },
-              paint: { "line-color": primary, "line-width": 5 },
+              paint: { "line-color": roadColor, "line-width": 5 },
             },
             {
               id: "tariff-route-outline", type: "line", source: "tariff-route",
@@ -466,7 +335,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
             const selection = selectedRouteRef.current;
             const selected = getSelectedTariffRoute(tariffPath, selection, gantries.items);
             const { coordinates } = selected;
-            selectedRouteVisible = showSelectedRef.current && coordinates.length > 1;
+            selectedRouteVisible = coordinates.length > 1;
             passedGantryIds = selectedRouteVisible ? selected.gantryIds : new Set<string>();
             for (const marker of gantryButtons) {
               const active = marker.gantries.filter(gantry => passedGantryIds.has(gantry.id));
@@ -493,11 +362,17 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
             selectedDataRef.current = route;
             currentMap.getSource<GeoJSONSource>("tariff-route")?.setData(route);
             currentMap.getSource<GeoJSONSource>("tariff-endpoints")?.setData(endpoints);
-            setRouteAvailable(route.features.length > 0);
-            for (const id of ["tariff-route-outline", "tariff-route-line", "tariff-route-endpoints"]) {
-              currentMap.setLayoutProperty(id, "visibility", showSelectedRef.current ? "visible" : "none");
+            const alternative = coordinates.length > 1 ? getAlternativeRoute(alternatives, selection) : null;
+            setAlternativeRoute(alternative);
+            alternativeDataRef.current = { type: "FeatureCollection", features: alternative ? [alternative] : [] };
+            currentMap.getSource<GeoJSONSource>("alternatives")?.setData(alternativeDataRef.current);
+            for (const id of ["alternative-outline", "alternative-line"]) {
+              currentMap.setLayoutProperty(id, "visibility", alternativesRef.current && alternative ? "visible" : "none");
             }
-            if (refit && showSelectedRef.current) fitRef.current?.(alternativesRef.current, animate, route.features.length > 0);
+            for (const id of ["tariff-route-outline", "tariff-route-line", "tariff-route-endpoints"]) {
+              currentMap.setLayoutProperty(id, "visibility", coordinates.length > 1 ? "visible" : "none");
+            }
+            if (refit && ready) fitRef.current?.(alternativesRef.current, animate, route.features.length > 0);
           };
 
           // One marker for identical supplied positions (RVP-11 / RVP-12 share PK 210+00).
@@ -579,7 +454,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
             });
             new lib.Marker({ element: button, anchor: "center" }).setLngLat(position).addTo(currentMap);
           }
-          // Update highlighting without moving the overview when consent enables the map.
+          // Keep the preview camera on the first frame; only update route highlighting.
           updateSelectedRef.current(false, false);
           currentMap.once("idle", () => {
             if (signal.aborted || failed) return;
@@ -611,7 +486,6 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
       controller.abort();
       window.clearTimeout(readinessTimer);
       document.removeEventListener("rdt:page-load-timeout", fail);
-      document.removeEventListener("rdt:tariff-route-change", readTariffRoute);
       observer?.disconnect();
       popupRef.current?.remove();
       popupRef.current = null;
@@ -629,22 +503,19 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
     setShowAlternatives(includeAlternatives);
     popupRef.current?.remove();
     for (const id of ["alternative-outline", "alternative-line"]) {
-      map.setLayoutProperty(id, "visibility", includeAlternatives ? "visible" : "none");
+      map.setLayoutProperty(id, "visibility", includeAlternatives && alternativeDataRef.current.features.length ? "visible" : "none");
     }
     // Switching route visibility preserves the user's current camera and zoom.
-  };
-  const toggleSelectedRoute = () => {
-    if (status !== "ready" || !routeAvailable) return;
-    const show = !showSelectedRef.current;
-    showSelectedRef.current = show;
-    setShowSelected(show);
-    popupRef.current?.remove();
-    // Visibility toggles must not reframe either the road or the selected segment.
-    updateSelectedRef.current?.(false, false);
   };
   const changeZoom = (value: number) => {
     mapRef.current?.setZoom(Math.max(minZoom, Math.min(maxZoom, value)));
   };
+
+  const formatMetric = (value: number | null, unit: string) => value === null ? "—"
+    : `${new Intl.NumberFormat(locale === "ru" ? "ru-RU" : "en-US", { maximumFractionDigits: 1 }).format(value)} ${unit}`;
+  const currency = (value: number) => new Intl.NumberFormat(locale === "ru" ? "ru-RU" : "en-US", {
+    style: "currency", currency: "RUB", currencyDisplay: "narrowSymbol", minimumFractionDigits: 0, maximumFractionDigits: 2,
+  }).format(value / 100);
 
   return (
     <section class={styles.section} id="road-map" aria-labelledby="road-map-title" data-map-status={!resolved ? "consent-pending" : allowed ? status : "consent-required"} aria-busy={allowed && !mapReady && status !== "error"}>
@@ -674,32 +545,44 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
           </div>
         )}
         {allowed && <>
-          <div ref={panelRef} class={styles.panel}>
-            <button type="button" class={styles.roadButton} disabled={status !== "ready"} aria-pressed={!showAlternatives} onClick={() => selectRoute(false)}>
-              {text.road}
-            </button>
-            <p class={styles.distance}>{text.distance}</p>
-            <button type="button" class={styles.alternativeButton} disabled={status !== "ready"} aria-pressed={showAlternatives} onClick={() => selectRoute(!showAlternatives)}>
-              {text.alternatives}
-            </button>
-            <span class={styles.routeIcon} aria-hidden="true"><img src={routeIcon} width="61.2503" height="64.2946" alt="" /></span>
-            <button
-              type="button"
-              class={styles.selectedButton}
-              disabled={status !== "ready" || !routeAvailable}
-              aria-pressed={showSelected && routeAvailable}
-              onClick={toggleSelectedRoute}
-            >
-              <span>{text.selected}</span>
-              <span class={styles.selectedStops}>{routeAvailable && selectedRoute ? `${selectedRoute.fromLabel} → ${selectedRoute.toLabel}` : text.chooseRoute}</span>
-            </button>
+          <div ref={panelRef} class={styles.panel} aria-live="polite" aria-atomic="true">
+            <p class={styles.selectedStops}><span class={styles.pinSlot}><img src={pinIcon} width="13.5666" height="16.9" alt="" /></span>
+              <span>{selectedRoute ? `${selectedRoute.fromLabel} → ${selectedRoute.toLabel}` : text.chooseRoute}</span>
+            </p>
+            {selectedRoute && selectedRoute.from !== selectedRoute.to ? <>
+              <article class={`${styles.routeCard} ${styles.paidCard}`}>
+                <h3><span class={styles.iconSlot}><img src={roadPanelIcon} width="19.4094" height="24.0374" alt="" /></span><span>{text.road}</span></h3>
+                <dl>
+                  <div><dt>{text.distanceLabel}</dt><dd>{formatMetric(selectedRoute.distanceKm, text.km)}</dd></div>
+                  <div><dt>{text.durationLabel}</dt><dd>{formatMetric(selectedRoute.durationMinutes, text.minute)}</dd></div>
+                  <div><dt>{text.priceLabel}</dt><dd>{selectedRoute.price === null ? "—" : currency(selectedRoute.price)}</dd></div>
+                </dl>
+              </article>
+              <button type="button" class={styles.alternativeToggle} role="switch" aria-checked={showAlternatives}
+                aria-controls="map-alternative-details" disabled={!mapReady} onClick={() => selectRoute(!showAlternatives)}>
+                <span>{text.alternatives}</span><span class={styles.switchTrack} aria-hidden="true"><span /></span>
+              </button>
+              <article hidden={!showAlternatives} id="map-alternative-details" class={`${styles.routeCard} ${styles.freeCard}`}>
+                <h3><span class={styles.iconSlot}><img src={trafficIcon} width="19.7997" height="24" alt="" /></span>
+                  <span>{alternativeRoute?.properties.label[locale] ?? (mapReady ? text.unavailable : text.loading)}</span></h3>
+                {alternativeRoute ? <dl>
+                  <div><dt>{text.distanceLabel}</dt><dd>{formatMetric(alternativeRoute.properties.distanceKm, text.km)}</dd></div>
+                  <div><dt>{text.durationLabel}</dt><dd>{formatMetric(alternativeRoute.properties.durationMinutes, text.minute)}</dd></div>
+                  <div><dt>{text.priceLabel}</dt><dd>{text.free}</dd></div>
+                </dl> : <p class={styles.routeHint}>{mapReady ? text.noAlternative : text.loading}</p>}
+              </article>
+            </> : <p class={styles.routeHint}>{text.chooseRoute}</p>}
           </div>
           <div class={styles.zoom} role="group" aria-label={text.controls}>
-            <button class={`${styles.zoomButton} ${styles.zoomIn}`} type="button" aria-label={text.zoomIn} disabled={status !== "ready" || zoom >= maxZoom} onClick={() => changeZoom(zoom + 1)}>
-              <span aria-hidden="true" />
+            <button class={styles.zoomButton} type="button" aria-label={text.zoomIn} disabled={status !== "ready" || zoom >= maxZoom} onClick={() => changeZoom(zoom + 1)}>
+              <span class={styles.zoomPlus} aria-hidden="true" />
             </button>
-            <input class={styles.zoomRange} type="range" min={minZoom} max={maxZoom} step="0.01" value={zoom} disabled={status !== "ready"} aria-label={text.controls} aria-orientation="vertical" onInput={event => changeZoom(Number(event.currentTarget.value))} />
-            <button class={styles.zoomButton} type="button" aria-label={text.zoomOut} disabled={status !== "ready" || zoom <= minZoom} onClick={() => changeZoom(zoom - 1)}><span aria-hidden="true" /></button>
+            <div class={styles.zoomSlider} data-disabled={status !== "ready" ? "" : undefined} style={{ "--zoom-progress": `${zoomProgress * 100}%`, "--zoom-thumb-top": `${(1 - zoomProgress) * 68 - 6}px` }}>
+              <span class={styles.zoomRail} aria-hidden="true" />
+              <img class={styles.zoomThumb} src={zoomThumb} width="36" height="36" alt="" />
+              <input class={styles.zoomRange} type="range" min={minZoom} max={maxZoom} step="0.01" value={zoom} disabled={status !== "ready"} aria-label={text.controls} aria-orientation="vertical" onInput={event => changeZoom(Number(event.currentTarget.value))} />
+            </div>
+            <button class={styles.zoomButton} type="button" aria-label={text.zoomOut} disabled={status !== "ready" || zoom <= minZoom} onClick={() => changeZoom(zoom - 1)}><span class={styles.zoomMinus} aria-hidden="true" /></button>
           </div>
         </>}
       </div>

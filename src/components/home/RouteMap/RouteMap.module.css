@@ -6,6 +6,7 @@
 }
 
 .frame {
+  --rdt-map-alternative: #4a9fe5;
   position: relative;
   isolation: isolate;
   block-size: 640px;
@@ -53,90 +54,37 @@
   z-index: 2;
   inset-block-start: 16px;
   inset-inline-start: 16px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 64px;
-  grid-template-rows: repeat(3, 64px);
-  align-content: start;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
-  inline-size: calc(100% - 32px);
-  padding: 14px;
-  border: 2px solid var(--color-rdt-border);
+  inline-size: 388px;
+  max-inline-size: calc(100% - 32px);
+  padding: 16px;
+  border: 1px solid var(--color-rdt-border);
   border-radius: var(--radius-rdt-panel);
-  background-color: var(--color-rdt-surface);
+  background: var(--color-rdt-white);
 }
-
-.roadButton,
-.alternativeButton {
-  padding: 8px;
-  border-radius: var(--radius-rdt-control);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-  text-align: center;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-
-.roadButton {
-  background-color: var(--color-rdt-action);
-  color: var(--color-rdt-white);
-}
-
-.alternativeButton {
-  background-color: var(--color-rdt-border);
-}
-
-.alternativeButton[aria-pressed="true"] {
-  background-color: var(--color-rdt-muted);
-  color: var(--color-rdt-white);
-}
-
-.distance {
-  align-self: center;
-  color: var(--color-rdt-action);
-  font-size: var(--text-rdt-metric);
-  font-weight: 700;
-  line-height: var(--text-rdt-metric--line-height);
-  text-align: center;
-  white-space: nowrap;
-}
-
-.routeIcon {
-  display: grid;
-  align-self: center;
-  justify-self: center;
-  place-items: center;
-  inline-size: 64px;
-  block-size: 64px;
-}
-
-.selectedButton {
-  grid-column: 1 / -1;
-  display: grid;
-  align-content: center;
-  gap: 4px;
-  min-inline-size: 0;
-  padding: 8px 12px;
-  border: 1px solid var(--color-rdt-payment);
-  border-radius: var(--radius-rdt-control);
-  color: var(--color-rdt-payment);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-  text-align: center;
-}
-
-.selectedButton[aria-pressed="true"] {
-  background-color: var(--color-rdt-payment);
-  color: var(--color-rdt-white);
-}
-
-.selectedStops {
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 16px;
-  overflow-wrap: anywhere;
-}
+.selectedStops { display: flex; align-items: center; gap: 8px; min-block-size: 20px; margin: 0; color: var(--color-rdt-muted); font-size: 14px; line-height: 20px; }
+.pinSlot { display: grid; flex: none; place-items: center; inline-size: 20px; block-size: 20px; }
+.iconSlot { display: grid; flex: none; place-items: center; inline-size: 24px; block-size: 24px; }
+.routeCard { flex: none; min-inline-size: 0; block-size: 104px; padding: 12px; border: 1px solid var(--color-rdt-border); border-radius: var(--radius-rdt-control); background: var(--color-rdt-white); }
+.paidCard { --route-color: var(--color-rdt-payment); border-color: color-mix(in srgb, var(--color-rdt-payment) 50%, transparent); }
+.freeCard { --route-color: var(--color-rdt-action); }
+.routeCard h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; line-height: 24px; font-weight: 400; }
+.routeCard h3 > span:last-child { min-inline-size: 0; }
+.routeCard dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block-start: 14px; text-align: center; }
+.routeCard dl > div { min-inline-size: 0; }
+.routeCard dt { color: var(--color-rdt-muted); font-size: 12px; line-height: 16px; white-space: nowrap; }
+.routeCard dd { margin: 0; color: var(--route-color); font-size: 20px; line-height: 24px; font-weight: 600; white-space: nowrap; }
+.routeHint { margin: 0; color: var(--color-rdt-muted); font-size: 14px; line-height: 20px; }
+.routeCard .routeHint { margin-block-start: 10px; }
+.alternativeToggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; inline-size: 100%; min-block-size: 24px; padding: 0; border: 0; background: transparent; font-size: 16px; line-height: 24px; text-align: start; }
+.switchTrack { display: block; position: relative; flex: none; inline-size: 40px; block-size: 24px; padding: 2px; border-radius: 12px; background: var(--color-rdt-border); transition: background-color 160ms ease; }
+.switchTrack > span { display: block; inline-size: 20px; block-size: 20px; border-radius: 50%; background: var(--color-rdt-white); transition: transform 160ms ease; }
+.alternativeToggle[aria-checked="true"] .switchTrack { background: var(--color-rdt-action); }
+.alternativeToggle[aria-checked="true"] .switchTrack > span { transform: translateX(16px); }
+.alternativeToggle:enabled:hover .switchTrack { box-shadow: 0 0 0 3px var(--color-rdt-surface); }
+.alternativeToggle:disabled { opacity: .6; }
 
 .zoom {
   position: absolute;
@@ -146,86 +94,130 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  inline-size: 44px;
-  block-size: 188px;
-  padding: 5px;
-  border: 1px solid var(--color-rdt-border);
-  border-radius: 14px;
+  inline-size: 40px;
+  block-size: 168px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-rdt-card);
+  overflow: hidden;
   background-color: var(--color-rdt-white);
-  box-shadow: 0 4px 14px rgb(29 45 77 / 16%);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 26%);
 }
 
 .zoomButton {
   display: grid;
   flex: none;
   place-items: center;
-  inline-size: 32px;
-  block-size: 32px;
-  border-radius: 8px;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--radius-rdt-control);
   color: var(--color-rdt-ink);
 }
 
-.zoomButton > span {
-  position: relative;
-  inline-size: 14px;
-  block-size: 14px;
+.zoomPlus,
+.zoomMinus {
+  display: block;
+  background-color: currentColor;
   pointer-events: none;
 }
 
-.zoomButton > span::before,
-.zoomIn > span::after {
+.zoomPlus {
+  inline-size: 24px;
+  block-size: 24px;
+  mask: url("../../../assets/components/map-panel/zoom-plus.svg") center / 24px 24px no-repeat;
+}
+
+.zoomMinus {
+  inline-size: 18px;
+  block-size: 3px;
+  border-radius: 1.5px;
+}
+
+.zoomSlider {
+  position: relative;
+  flex: none;
+  inline-size: 40px;
+  block-size: 88px;
+}
+
+.zoomRail {
   position: absolute;
-  inset: 0;
-  margin: auto;
-  border-radius: 1px;
-  background-color: currentColor;
-  content: "";
+  inset-block-start: 8px;
+  inset-inline-start: 18px;
+  inline-size: 4px;
+  block-size: 72px;
+  border-radius: var(--radius-rdt-small);
+  background: linear-gradient(to top,
+    var(--color-rdt-primary) 0% var(--zoom-progress),
+    var(--color-rdt-border) var(--zoom-progress) 100%);
+  pointer-events: none;
 }
 
-.zoomButton > span::before {
-  inline-size: 14px;
-  block-size: 2px;
-}
-
-.zoomIn > span::after {
-  inline-size: 2px;
-  block-size: 14px;
+.zoomThumb {
+  position: absolute;
+  inset-block-start: var(--zoom-thumb-top);
+  inset-inline-start: 2px;
+  inline-size: 36px;
+  block-size: 36px;
+  pointer-events: none;
 }
 
 .zoomRange {
-  flex: 1;
-  min-height: 0;
-  width: 4px;
+  position: absolute;
+  inset: 0;
+  /* Physical dimensions keep the vertical input inside the slider hit area. */
+  width: 40px;
   height: 88px;
   margin: 0;
+  padding: 0;
+  border: 0;
   appearance: none;
   writing-mode: vertical-lr;
   direction: rtl;
-  border-radius: 2px;
-  background-color: var(--color-rdt-border);
+  touch-action: none;
+  opacity: 0;
   cursor: pointer;
 }
 
+.zoomRange::-webkit-slider-runnable-track {
+  width: 40px;
+  height: 88px;
+  background: transparent;
+}
+
+.zoomRange::-moz-range-track {
+  width: 40px;
+  height: 88px;
+  background: transparent;
+}
+
 .zoomRange::-webkit-slider-thumb {
-  box-sizing: border-box;
-  inline-size: 16px;
-  block-size: 16px;
+  width: 20px;
+  height: 20px;
   appearance: none;
-  border: 3px solid var(--color-rdt-white);
-  border-radius: 50%;
-  background-color: var(--color-rdt-primary);
-  box-shadow: 0 1px 5px rgb(29 45 77 / 24%);
+  border: 0;
+  background: transparent;
 }
 
 .zoomRange::-moz-range-thumb {
-  box-sizing: border-box;
-  inline-size: 16px;
-  block-size: 16px;
-  border: 3px solid var(--color-rdt-white);
-  border-radius: 50%;
-  background-color: var(--color-rdt-primary);
-  box-shadow: 0 1px 5px rgb(29 45 77 / 24%);
+  width: 20px;
+  height: 20px;
+  border: 0;
+  background: transparent;
+}
+
+.zoomSlider:focus-within {
+  border-radius: var(--radius-rdt-small);
+  outline: 2px solid var(--color-rdt-primary);
+  outline-offset: -2px;
+}
+
+.zoomSlider[data-disabled] {
+  opacity: 0.4;
+}
+
+.zoomRange:disabled {
+  cursor: default;
 }
 
 .frame button,
@@ -243,27 +235,9 @@
   text-decoration: none;
 }
 
-.roadButton:hover,
-.alternativeButton[aria-pressed="true"]:hover,
-.status button:hover {
-  background-color: var(--color-rdt-primary);
-}
-
-.alternativeButton:hover {
-  background-color: color-mix(in srgb, var(--color-rdt-border) 85%, var(--color-rdt-primary));
-}
-
-.selectedButton:hover {
-  background-color: color-mix(in srgb, var(--color-rdt-payment) 10%, var(--color-rdt-white));
-}
-
-.selectedButton[aria-pressed="true"]:hover {
-  background-color: color-mix(in srgb, var(--color-rdt-payment) 85%, var(--color-rdt-ink));
-}
-
-.zoomButton:hover {
+.zoomButton:enabled:hover {
   background-color: var(--color-rdt-surface);
-  color: var(--color-rdt-action);
+  color: var(--color-rdt-primary);
 }
 
 .zoomButton:disabled {
@@ -279,6 +253,10 @@
 .frame a:focus-visible {
   outline: 2px solid var(--color-rdt-primary);
   outline-offset: 4px;
+}
+
+.zoomButton:focus-visible {
+  outline-offset: -3px;
 }
 
 .gantry {
@@ -431,39 +409,6 @@
     block-size: 600px;
   }
 
-  .panel {
-    inset-block-start: 32px;
-    inset-inline-start: 32px;
-    grid-template-columns: 280px minmax(0, 1fr);
-    grid-template-rows: repeat(3, 72px);
-    gap: 16px;
-    inline-size: 472px;
-      padding: 22px;
-  }
-
-  .roadButton,
-  .alternativeButton {
-    font-size: 20px;
-    line-height: 24px;
-  }
-
-  .selectedButton {
-    font-size: 20px;
-    line-height: 24px;
-  }
-
-  .selectedStops {
-    font-size: 14px;
-    line-height: 18px;
-  }
-
-  .distance {
-    align-self: end;
-    transform: translateY(4px);
-    font-size: var(--text-rdt-metric);
-    line-height: var(--text-rdt-metric--line-height);
-  }
-
   .zoom {
     inset-block-start: 32px;
     inset-inline-end: 32px;
@@ -497,4 +442,25 @@
   .consent p { font-size: 14px; line-height: 22px; }
   .consentHeading { gap: 10px; }
   .consentHeading img { inline-size: 28px; block-size: 28px; }
+}
+
+@media (max-width: 767px) {
+  .zoom { inset-block-start: auto; inset-block-end: 32px; }
+}
+@media (max-width: 479px) {
+  .panel { padding: 12px; gap: 10px; }
+  .routeCard { block-size: auto; min-block-size: 104px; padding: 10px; }
+  .routeCard h3 { font-size: 14px; line-height: 20px; }
+  .routeCard dl { grid-template-columns: 1fr 1fr 1.3fr; margin-block-start: 12px; }
+  .routeCard dt { font-size: 10px; line-height: 16px; }
+  .routeCard dd { font-size: clamp(14px, 4vw, 20px); line-height: 24px; }
+  .selectedStops { font-size: 12px; line-height: 18px; }
+  .alternativeToggle { font-size: 14px; line-height: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .switchTrack, .switchTrack > span { transition: none; }
+}
+
+@media (max-width: 389px) {
+  .routeCard dt { display: grid; place-items: center; min-block-size: 28px; line-height: 14px; white-space: normal; }
 }
