@@ -22,6 +22,7 @@
 
 .dark,
 .burgundy {
+  --card-hover-shadow: var(--shadow-rdt-card-hover-dark);
   --card-text: var(--color-rdt-white);
   --card-accent: var(--color-rdt-white);
 }
@@ -94,7 +95,8 @@
 
 .card:hover,
 .card:focus-visible {
-  box-shadow: 0 12px 26px rgb(18 72 123 / 21%);
+  z-index: 1;
+  box-shadow: var(--card-hover-shadow, var(--shadow-rdt-card-hover));
 }
 
 .card:focus-visible {

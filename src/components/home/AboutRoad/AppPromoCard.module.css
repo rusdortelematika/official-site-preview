@@ -22,7 +22,7 @@
 .phone { position: absolute; z-index: 0; inset-block-start: 43%; inset-inline-start: 20%; display: block; inline-size: 100%; max-inline-size: none; block-size: auto; pointer-events: none; }
 .mobileLink { position: absolute; z-index: 1; inset-inline-start: 24px; inset-block-end: 24px; display: flex; align-items: center; gap: 12px; color: var(--color-rdt-primary); font-size: 16px; line-height: 24px; }
 .mobileLink img { display: block; inline-size: 16px; block-size: 16px; }
-.card:is(:hover, :focus-visible) { box-shadow: 0 12px 26px rgb(18 72 123 / 21%); }
+.card:is(:hover, :focus-visible) { box-shadow: var(--shadow-rdt-card-hover); }
 .card:focus-visible { outline: 2px solid var(--color-rdt-primary); outline-offset: 3px; }
 @media (min-width: 768px) {
   .card { min-block-size: 0; aspect-ratio: auto; border-radius: var(--radius-rdt-card); }

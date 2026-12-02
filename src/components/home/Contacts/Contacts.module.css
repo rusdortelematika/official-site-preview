@@ -209,6 +209,11 @@
   background-color: color-mix(in srgb, var(--color-rdt-ink) 90%, var(--color-rdt-primary));
 }
 
+.section .illustration:is(:hover, :focus-visible) {
+  z-index: 1;
+  box-shadow: var(--shadow-rdt-card-hover-dark);
+}
+
 .section .illustration:focus-visible {
   border-radius: var(--radius-rdt-card);
   outline: 3px solid var(--color-rdt-primary);
@@ -216,7 +221,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .section .illustration { transition: background-color 180ms ease; }
+  .section .illustration { transition: background-color 180ms ease, box-shadow 220ms ease; }
   .illustration > img { transition: transform 220ms ease; }
   .illustration:hover > img { transform: translateY(-3px); }
 }

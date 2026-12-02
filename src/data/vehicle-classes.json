@@ -3,24 +3,32 @@
     "id": 1,
     "category": "car",
     "description": {
-      "ru": "Мотоциклы, легковые автомобили полной массой до 3 тонн (высотой до 2,1 м).",
-      "en": "Motorcycles and passenger cars with a gross vehicle weight of up to 3 tonnes (up to 2.1 m high)."
+      "ru": "Транспортные средства с 2 и более осями, включая транспортные средства с прицепом, высотой не более 2 м.",
+      "en": "Vehicles with 2 or more axles, including vehicles with trailers, no more than 2 m high."
     }
   },
   {
     "id": 2,
-    "category": "truck",
+    "category": "minibus",
     "description": {
-      "ru": "Грузовые автомобили с 2 или 3 осями, микроавтобусы (высотой более 2,1 м).",
-      "en": "Trucks with 2 or 3 axles and minibuses (over 2.1 m high)."
+      "ru": "Транспортные средства с 2 и более осями, включая транспортные средства с прицепом, высотой от 2 м до 2,6 м.",
+      "en": "Vehicles with 2 or more axles, including vehicles with trailers, from 2 m to 2.6 m high."
     }
   },
   {
     "id": 3,
-    "category": "bus",
+    "category": "truck",
     "description": {
-      "ru": "Грузовые автомобили с количеством осей 4 и более, автоприцепы (высотой более 2,1 м), автобусы.",
-      "en": "Trucks with 4 or more axles, trailers (over 2.1 m high) and buses."
+      "ru": "Транспортные средства с 2 осями, включая транспортные средства с прицепом, высотой 2,6 м и более.",
+      "en": "Vehicles with 2 axles, including vehicles with trailers, 2.6 m high or more."
+    }
+  },
+  {
+    "id": 4,
+    "category": "heavy-truck",
+    "description": {
+      "ru": "Транспортные средства с 3 и более осями, включая транспортные средства с прицепом, высотой 2,6 м и более.",
+      "en": "Vehicles with 3 or more axles, including vehicles with trailers, 2.6 m high or more."
     }
   }
 ]

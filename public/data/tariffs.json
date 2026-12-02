@@ -1,18 +1,12 @@
 {
-  "version": 1,
-  "description": "Тестовые данные для разработки. Цены участков в рублях. Итог = сумма участков × коэффициент класса × коэффициент дня × (1 − скидка / 100), округление до копейки.",
+  "version": 2,
+  "description": "Тестовые данные для разработки: цены и показатели маршрута. Не являются утверждёнными тарифами. Полный маршрут по карте: 250/350/450/550 ₽ по классам; с транспондером: 200/300/400/500 ₽. Скидка транспондера на полном маршруте — 50 ₽; на коротких участках пропорциональна базовой цене участков.",
   "currency": "RUB",
-  "road": {
-    "ru": "ЮЛА",
-    "en": "YULA"
-  },
   "defaults": {
     "category": "car",
     "from": "solntsevo",
     "to": "zheleznodorozhny",
-    "day": "friday",
-    "payment": "card",
-    "period": "midnight"
+    "payment": "card"
   },
   "categories": [
     {
@@ -24,20 +18,28 @@
       "multiplier": 1
     },
     {
-      "id": "truck",
+      "id": "minibus",
       "label": {
         "ru": "2 класс",
         "en": "Class 2"
       },
-      "multiplier": 2
+      "multiplier": 1.4
     },
     {
-      "id": "bus",
+      "id": "truck",
       "label": {
         "ru": "3 класс",
         "en": "Class 3"
       },
-      "multiplier": 1.6
+      "multiplier": 1.8
+    },
+    {
+      "id": "heavy-truck",
+      "label": {
+        "ru": "4 класс",
+        "en": "Class 4"
+      },
+      "multiplier": 2.2
     }
   ],
   "stops": [
@@ -91,64 +93,6 @@
       }
     }
   ],
-  "days": [
-    {
-      "id": "monday",
-      "label": {
-        "ru": "Понедельник",
-        "en": "Monday"
-      },
-      "multiplier": 0.95
-    },
-    {
-      "id": "tuesday",
-      "label": {
-        "ru": "Вторник",
-        "en": "Tuesday"
-      },
-      "multiplier": 0.95
-    },
-    {
-      "id": "wednesday",
-      "label": {
-        "ru": "Среда",
-        "en": "Wednesday"
-      },
-      "multiplier": 0.95
-    },
-    {
-      "id": "thursday",
-      "label": {
-        "ru": "Четверг",
-        "en": "Thursday"
-      },
-      "multiplier": 0.95
-    },
-    {
-      "id": "friday",
-      "label": {
-        "ru": "Пятница",
-        "en": "Friday"
-      },
-      "multiplier": 1
-    },
-    {
-      "id": "saturday",
-      "label": {
-        "ru": "Суббота",
-        "en": "Saturday"
-      },
-      "multiplier": 0.85
-    },
-    {
-      "id": "sunday",
-      "label": {
-        "ru": "Воскресенье",
-        "en": "Sunday"
-      },
-      "multiplier": 0.85
-    }
-  ],
   "paymentMethods": [
     {
       "id": "card",
@@ -165,101 +109,59 @@
         "en": "SBP"
       },
       "discountPercent": 0
-    }
-  ],
-  "periods": [
-    {
-      "id": "midnight",
-      "start": "00:00",
-      "end": "01:00"
     },
     {
-      "id": "night",
-      "start": "01:00",
-      "end": "06:00"
-    },
-    {
-      "id": "morning",
-      "start": "06:00",
-      "end": "14:00"
-    },
-    {
-      "id": "day",
-      "start": "14:00",
-      "end": "22:00"
-    },
-    {
-      "id": "evening",
-      "start": "22:00",
-      "end": "24:00"
+      "id": "transponder",
+      "label": {
+        "ru": "С транспондером",
+        "en": "With a transponder"
+      },
+      "discountPercent": 0,
+      "fullRouteDiscountRubles": 50
     }
   ],
   "segments": [
     {
       "from": "solntsevo",
       "to": "butovo",
-      "prices": {
-        "midnight": 120,
-        "night": 120,
-        "morning": 250,
-        "day": 250,
-        "evening": 250
-      }
+      "price": 30,
+      "distanceKm": 3.5,
+      "durationMinutes": 3
     },
     {
       "from": "butovo",
       "to": "vidnoye",
-      "prices": {
-        "midnight": 150,
-        "night": 150,
-        "morning": 300,
-        "day": 300,
-        "evening": 300
-      }
+      "price": 40,
+      "distanceKm": 6.5,
+      "durationMinutes": 5
     },
     {
       "from": "vidnoye",
       "to": "lytkarino",
-      "prices": {
-        "midnight": 160,
-        "night": 160,
-        "morning": 300,
-        "day": 300,
-        "evening": 300
-      }
+      "price": 40,
+      "distanceKm": 14,
+      "durationMinutes": 11
     },
     {
       "from": "lytkarino",
       "to": "tomilino",
-      "prices": {
-        "midnight": 180,
-        "night": 180,
-        "morning": 350,
-        "day": 350,
-        "evening": 350
-      }
+      "price": 50,
+      "distanceKm": 8,
+      "durationMinutes": 6
     },
     {
       "from": "tomilino",
       "to": "kraskovo",
-      "prices": {
-        "midnight": 170,
-        "night": 170,
-        "morning": 300,
-        "day": 300,
-        "evening": 300
-      }
+      "price": 45,
+      "distanceKm": 4,
+      "durationMinutes": 3
     },
     {
       "from": "kraskovo",
       "to": "zheleznodorozhny",
-      "prices": {
-        "midnight": 170,
-        "night": 170,
-        "morning": 350,
-        "day": 350,
-        "evening": 350
-      }
+      "price": 45,
+      "distanceKm": 9,
+      "durationMinutes": 7
     }
   ]
 }

@@ -1,58 +1,31 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import motorcycleIcon from "../../../assets/icons/home/vehicle-classes/class-1-motorcycle.svg?url";
 import carIcon from "../../../assets/icons/home/vehicle-classes/class-1-car.svg?url";
 import miniTruckIcon from "../../../assets/icons/home/vehicle-classes/class-2-mini-truck.svg?url";
 import minibusIcon from "../../../assets/icons/home/vehicle-classes/class-2-minibus.svg?url";
 import fourAxleTruckIcon from "../../../assets/icons/home/vehicle-classes/class-3-four-axle-truck.svg?url";
-import busIcon from "../../../assets/icons/home/vehicle-classes/class-3-bus.svg?url";
 import pinIcon from "../../../assets/icons/home/map-pin.svg?url";
 import swapIcon from "../../../assets/icons/home/swap-directions.svg?url";
-import calendarIcon from "../../../assets/icons/home/calendar.svg?url";
 import paymentIcon from "../../../assets/icons/home/fare-payment-card.svg?url";
-import arrowIcon from "../../../assets/icons/home/arrow-right.svg?url";
-import ticketLeft from "../../../assets/pages/home/tariffs/ticket-left.svg?url";
-import ticketRight from "../../../assets/pages/home/tariffs/ticket-right.svg?url";
 import ticketNotch from "../../../assets/pages/home/tariffs/ticket-notch.svg?url";
+import transponderIcon from "../../../assets/components/contact-topics/transponder.svg?url";
+import { calculate, validateConfig, type Locale, type Selection, type TariffConfig } from "./calculator";
 import vehicleClasses from "../../../data/vehicle-classes.json";
+import RoadLoader from "../../common/RoadLoader/RoadLoader";
 import styles from "./Tariffs.module.css";
 
-type Locale = "ru" | "en";
-type Label = Record<Locale, string>;
-type Choice = { id: string; label: Label };
-type Selection = { category: string; from: string; to: string; day: string; payment: string };
-
-interface TariffConfig {
-  version: number;
-  currency: "RUB";
-  road: Label;
-  defaults: Selection & { period: string };
-  categories: (Choice & { multiplier: number })[];
-  stops: Choice[];
-  days: (Choice & { multiplier: number })[];
-  paymentMethods: (Choice & { discountPercent: number })[];
-  periods: { id: string; start: string; end: string }[];
-  segments: { from: string; to: string; prices: Record<string, number> }[];
-}
-
-interface Result {
-  selection: Selection;
-  discount: number;
-  rows: { id: string; start: string; end: string; base: number; price: number }[];
-}
-
-const categoryIcons: Record<string, readonly string[]> = {
-  car: [motorcycleIcon, carIcon],
-  truck: [miniTruckIcon, minibusIcon],
-  bus: [fourAxleTruckIcon, busIcon],
+const categoryIcons: Record<string, string> = {
+  car: carIcon,
+  minibus: minibusIcon,
+  truck: miniTruckIcon,
+  "heavy-truck": fourAxleTruckIcon,
 };
 
 const copy = {
   ru: {
     title: "Тарифы на проезд",
-    categories: "Класс транспорта",
+    categories: "Категория транспорта",
     from: "Откуда",
     to: "Куда",
-    day: "День недели",
     payment: "Оплата",
     swap: "Сменить направление",
     pay: "Перейти к оплате",
@@ -60,10 +33,13 @@ const copy = {
     loadError: "Не удалось загрузить тарифы.",
     retry: "Попробовать снова",
     sameStop: "Выберите разные пункты въезда и выезда.",
-    periods: "Тарифы по времени въезда",
-    price: "Стоимость проезда",
-    basePrice: "Стоимость без скидки",
-    discount: "Скидка",
+    price: "Расчётная стоимость",
+    pendingPrice: "Тариф уточняется",
+    discount: "Скидка", withoutDiscount: "Без скидки",
+    distance: "Расстояние", km: "км",
+    duration: "Время в пути", minutes: "мин",
+    transponder: "Оплата спишется с лицевого счёта транспондера автоматически.",
+    disclaimer: "* Калькулятор предоставляет справочную информацию. Рассчитанная стоимость поездки может отличаться от фактической.",
     noScript: "Для расчёта тарифа включите JavaScript.",
   },
   en: {
@@ -71,7 +47,6 @@ const copy = {
     categories: "Vehicle class",
     from: "From",
     to: "To",
-    day: "Day of the week",
     payment: "Payment",
     swap: "Swap direction",
     pay: "Proceed to payment",
@@ -79,91 +54,16 @@ const copy = {
     loadError: "Unable to load tolls.",
     retry: "Try again",
     sameStop: "Choose different entry and exit points.",
-    periods: "Tolls by entry time",
-    price: "Toll",
-    basePrice: "Price before discount",
-    discount: "Discount",
+    price: "Estimated toll",
+    pendingPrice: "Tariff to be confirmed",
+    discount: "Discount", withoutDiscount: "Before discount",
+    distance: "Distance", km: "km",
+    duration: "Travel time", minutes: "min",
+    transponder: "Payment will be deducted automatically from your transponder account.",
+    disclaimer: "* The calculator is for reference only. The estimated toll may differ from the actual charge.",
     noScript: "Enable JavaScript to calculate the toll.",
   },
 };
-
-function validateConfig(value: unknown): TariffConfig {
-  const config = value as TariffConfig;
-  const invalid = () => { throw new Error("Invalid tariff configuration"); };
-  const labelValid = (label: Label) => typeof label?.ru === "string" && Boolean(label.ru.trim())
-    && typeof label?.en === "string" && Boolean(label.en.trim());
-  if (!config || config.version !== 1 || config.currency !== "RUB"
-    || !labelValid(config.road) || !config.defaults) invalid();
-
-  const groups = [config.categories, config.stops, config.days, config.paymentMethods];
-  for (const group of groups) {
-    if (!Array.isArray(group) || !group.length) invalid();
-    const ids = new Set<string>();
-    for (const item of group) {
-      if (!item || typeof item.id !== "string" || !item.id || ids.has(item.id) || !labelValid(item.label)) invalid();
-      ids.add(item.id);
-    }
-  }
-  if (config.stops.length < 2 || config.categories.some((item) => !Object.hasOwn(categoryIcons, item.id))) invalid();
-  for (const item of [...config.categories, ...config.days]) {
-    if (!Number.isFinite(item.multiplier) || item.multiplier <= 0 || item.multiplier > 100) invalid();
-  }
-  for (const item of config.paymentMethods) {
-    if (!Number.isFinite(item.discountPercent) || item.discountPercent < 0 || item.discountPercent > 100) invalid();
-  }
-
-  if (!Array.isArray(config.periods) || !config.periods.length) invalid();
-  const periodIds = new Set<string>();
-  let endMinutes = 0;
-  for (const period of config.periods) {
-    if (!period || typeof period.id !== "string" || !period.id || periodIds.has(period.id)) invalid();
-    const minutes = [period.start, period.end].map((time) => {
-      if (typeof time !== "string" || !/^(?:[01]\d|2[0-3]):[0-5]\d$|^24:00$/.test(time)) invalid();
-      const [hour, minute] = time.split(":").map(Number);
-      return hour * 60 + minute;
-    });
-    if (minutes[0] !== endMinutes || minutes[1] <= minutes[0] || minutes[1] > 1440) invalid();
-    endMinutes = minutes[1];
-    periodIds.add(period.id);
-  }
-  if (endMinutes !== 1440 || !Array.isArray(config.segments)
-    || config.segments.length !== config.stops.length - 1) invalid();
-
-  config.segments.forEach((segment, index) => {
-    if (!segment || segment.from !== config.stops[index].id || segment.to !== config.stops[index + 1].id) invalid();
-    for (const period of config.periods) {
-      const price = segment.prices?.[period.id];
-      if (!Number.isFinite(price) || price < 0 || price > 1_000_000) invalid();
-    }
-  });
-  const defaults = config.defaults;
-  if (!config.categories.some((item) => item.id === defaults.category)
-    || !config.days.some((item) => item.id === defaults.day)
-    || !config.paymentMethods.some((item) => item.id === defaults.payment)
-    || !config.stops.some((item) => item.id === defaults.from)
-    || !config.stops.some((item) => item.id === defaults.to)
-    || defaults.from === defaults.to || !periodIds.has(defaults.period)) invalid();
-  return config;
-}
-
-function calculate(config: TariffConfig, selection: Selection): Result {
-  const fromIndex = config.stops.findIndex((stop) => stop.id === selection.from);
-  const toIndex = config.stops.findIndex((stop) => stop.id === selection.to);
-  const category = config.categories.find((item) => item.id === selection.category)!;
-  const day = config.days.find((item) => item.id === selection.day)!;
-  const payment = config.paymentMethods.find((item) => item.id === selection.payment)!;
-  const segments = config.segments.slice(Math.min(fromIndex, toIndex), Math.max(fromIndex, toIndex));
-  return {
-    selection: { ...selection },
-    discount: payment.discountPercent,
-    rows: config.periods.map((period) => {
-      // Sum in kopecks. Round after applying the route coefficients and then the discount.
-      const sum = segments.reduce((total, segment) => total + Math.round(segment.prices[period.id] * 100), 0);
-      const base = Math.round(sum * category.multiplier * day.multiplier);
-      return { ...period, base, price: Math.round(base * (100 - payment.discountPercent) / 100) };
-    }),
-  };
-}
 
 interface TariffsProps {
   locale?: Locale;
@@ -177,7 +77,6 @@ export default function Tariffs({
   const id = useId();
   const [config, setConfig] = useState<TariffConfig | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
-  const [periodId, setPeriodId] = useState("");
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [tooltip, setTooltip] = useState<{ category: string; placement: "top" | "bottom"; left: number; arrow: number } | null>(null);
@@ -196,7 +95,6 @@ export default function Tariffs({
         const data = validateConfig(await response.json());
         if (controller.signal.aborted) return;
         setSelection(data.defaults);
-        setPeriodId(data.defaults.period);
         setConfig(data);
       } catch {
         if (!controller.signal.aborted) setLoadError(true);
@@ -259,7 +157,12 @@ export default function Tariffs({
   const currency = (kopecks: number) => new Intl.NumberFormat(locale === "ru" ? "ru-RU" : "en-US", {
     style: "currency", currency: "RUB", currencyDisplay: "narrowSymbol", minimumFractionDigits: 0, maximumFractionDigits: 2,
   }).format(kopecks / 100);
-  const selectedRate = result?.rows.find((row) => row.id === periodId);
+  const amount = result?.price == null ? "" : new Intl.NumberFormat(locale === "ru" ? "ru-RU" : "en-US", {
+    minimumFractionDigits: 0, maximumFractionDigits: 2,
+  }).format(result.price / 100);
+  const priceScale = Math.min(1, 5 / Math.max(1, amount.replace(/\D/g, "").length));
+  const paymentIsTransponder = selection?.payment === "transponder";
+  const receiptCategory = config?.categories.find(item => item.id === result?.selection.category)?.label[locale];
   const receiptFrom = config?.stops.find((stop) => stop.id === result?.selection.from)?.label[locale];
   const receiptTo = config?.stops.find((stop) => stop.id === result?.selection.to)?.label[locale];
 
@@ -330,9 +233,7 @@ export default function Tariffs({
                             }}
                           />
                           <span class={styles.categoryIcons} aria-hidden="true">
-                            {categoryIcons[category.id].map((src) => (
-                              <span key={src} class={styles.categoryIcon} style={{ maskImage: `url("${src}")` }} />
-                            ))}
+                            <span class={styles.categoryIcon} style={{ maskImage: `url("${categoryIcons[category.id]}")` }} />
                           </span>
                           <span>{category.label[locale]}</span>
                         </label>
@@ -360,7 +261,7 @@ export default function Tariffs({
                 <label class={`${styles.field} ${styles.from}`}>
                   <span>{text.from}</span>
                   <span class={styles.select}>
-                    <img src={pinIcon} alt="" />
+                    <span class={styles.selectIcon} style={{ maskImage: `url("${pinIcon}")` }} aria-hidden="true" />
                     <select
                       name="from"
                       value={selection.from}
@@ -385,7 +286,7 @@ export default function Tariffs({
                 <label class={`${styles.field} ${styles.to}`}>
                   <span>{text.to}</span>
                   <span class={styles.select}>
-                    <img src={pinIcon} alt="" />
+                    <span class={styles.selectIcon} style={{ maskImage: `url("${pinIcon}")` }} aria-hidden="true" />
                     <select
                       name="to"
                       value={selection.to}
@@ -401,77 +302,79 @@ export default function Tariffs({
 
               <div class={styles.options}>
                 <label class={styles.field}>
-                  <span>{text.day}</span>
-                  <span class={styles.select}>
-                    <img src={calendarIcon} alt="" />
-                    <select name="day" value={selection.day} onChange={(event) => updateSelection({ day: event.currentTarget.value })}>
-                      {config.days.map((day) => <option key={day.id} value={day.id}>{day.label[locale]}</option>)}
-                    </select>
-                  </span>
-                </label>
-                <label class={styles.field}>
                   <span>{text.payment}</span>
                   <span class={styles.select}>
-                    <img src={paymentIcon} alt="" />
-                    <select name="payment" value={selection.payment} onChange={(event) => updateSelection({ payment: event.currentTarget.value })}>
+                    <span class={styles.selectIcon} style={{ maskImage: `url("${paymentIsTransponder ? transponderIcon : paymentIcon}")` }} aria-hidden="true" />
+                    <select
+                      name="payment" value={selection.payment}
+                      aria-describedby={paymentIsTransponder ? `${id}-transponder` : undefined}
+                      onChange={(event) => updateSelection({ payment: event.currentTarget.value })}
+                    >
                       {config.paymentMethods.map((payment) => <option key={payment.id} value={payment.id}>{payment.label[locale]}</option>)}
                     </select>
                   </span>
                 </label>
+                <a class={`${styles.actionButton} ${styles.paymentButton}`} href={`${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}pay/`}>
+                  {text.pay}
+                </a>
               </div>
-
+              {paymentIsTransponder && <p id={`${id}-transponder`} class="sr-only">{text.transponder}</p>}
               {formError && <p id={`${id}-error`} class={styles.error} role="alert">{text.sameStop}</p>}
-              <a class={`${styles.actionButton} ${styles.paymentButton}`} href={`${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}pay/`}>
-                {text.pay}
-                <img src={arrowIcon} alt="" />
-              </a>
             </form>
 
             <div class={styles.ticket} aria-label={text.price}>
-              {result && selectedRate ? (
+              {result ? (
                 <>
                   <div class={styles.summary}>
-                    <div class={styles.routeName}>
-                      <span class={styles.road}>{config.road[locale]}</span>
-                      <p>{receiptFrom} —<br />{receiptTo}</p>
+                    <div class={styles.itinerary}>
+                      <div class={styles.routeName}>
+                        <p><span class={styles.routePin} style={{ maskImage: `url("${pinIcon}")` }} aria-hidden="true" />{receiptFrom}</p>
+                        <p><span class={styles.routePin} style={{ maskImage: `url("${pinIcon}")` }} aria-hidden="true" />{receiptTo}</p>
+                      </div>
+                      <span class={styles.receiptCategory}>{receiptCategory}</span>
                     </div>
-                    <div class={styles.priceRow} aria-live="polite" aria-atomic="true">
-                      <p class={styles.price} style={{ "--price-scale": Math.min(1, 6 / currency(selectedRate.price).length) }}>{currency(selectedRate.price)}</p>
-                      {result.discount > 0 && selectedRate.base > 0 && (
-                        <div class={styles.saving}>
-                          <s aria-label={text.basePrice}>{currency(selectedRate.base)}</s>
-                          <span class={styles.discount} aria-label={text.discount}>−{result.discount}%</span>
-                        </div>
-                      )}
-                    </div>
+                    <dl class={styles.metrics}>
+                      <div>
+                        <dt>{text.distance}</dt>
+                        <dd>{new Intl.NumberFormat(locale === "ru" ? "ru-RU" : "en-US").format(result.distanceKm)} {text.km}</dd>
+                      </div>
+                      <div>
+                        <dt>{text.duration}</dt>
+                        <dd>≈ {result.durationMinutes} {text.minutes}</dd>
+                      </div>
+                    </dl>
                   </div>
                   <div class={styles.perforation} aria-hidden="true">
-                    <img src={ticketNotch} width="26" height="26" alt="" />
-                    <img src={ticketNotch} width="26" height="26" alt="" />
-                  </div>
-                  <div class={styles.desktopPerforation} aria-hidden="true">
-                    <img src={ticketLeft} width="26" height="50" alt="" />
+                    <img src={ticketNotch} width="24" height="24" alt="" />
                     <span />
-                    <img src={ticketRight} width="26" height="50" alt="" />
+                    <img src={ticketNotch} width="24" height="24" alt="" />
                   </div>
-                  <ul class={styles.periods} aria-label={text.periods}>
-                    {result.rows.map((row) => (
-                      <li key={row.id}>
-                        <button
-                          class={styles.period}
-                          type="button"
-                          aria-pressed={row.id === periodId}
-                          onClick={() => setPeriodId(row.id)}
-                        >
-                          <span>{row.start} — {row.end === "24:00" ? "00:00" : row.end}</span>
-                          <strong>{currency(row.price)}</strong>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+                  <div class={styles.ticketBottom}>
+                    <div class={styles.estimate} aria-live="polite" aria-atomic="true">
+                      <div class={styles.priceHeader}>
+                        <p class={styles.priceLabel}>{text.price}</p>
+                        {result.discount > 0 && result.basePrice !== null && (
+                          <span class={styles.saving}>
+                            <s aria-label={`${text.withoutDiscount}: ${currency(result.basePrice)}`}>{currency(result.basePrice)}</s>
+                            <span class={styles.discountBadge}>{text.discount} {currency(result.discount)}</span>
+                          </span>
+                        )}
+                      </div>
+                      {result.price === null ? <p class={styles.pendingPrice}>{text.pendingPrice}</p> : (
+                        <p class={styles.price} aria-label={currency(result.price)} style={{ "--price-scale": priceScale }}>
+                          <span class={styles.amount} aria-hidden="true">{amount}</span>
+                          <span class={styles.currency} aria-hidden="true">₽</span>
+                        </p>
+                      )}
+                    </div>
+                    <p class={styles.disclaimer}>{text.disclaimer}</p>
+                  </div>
                 </>
               ) : (
                 <div class={styles.resultHint}>
+                  <div class={styles.resultLoader} aria-hidden="true">
+                    <RoadLoader size={176} locale={locale} />
+                  </div>
                   <p>{text.sameStop}</p>
                 </div>
               )}
