@@ -6,6 +6,7 @@ import type { FeatureCollection, LineString, Point, Position } from "geojson";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import routeIcon from "../../../assets/icons/home/route.svg?url";
+import endpointPin from "../../../assets/pages/home/map/endpoint-pin.svg?raw";
 import gantryIcon from "../../../assets/pages/home/map/gantry.svg?url";
 import previewDesktopRu from "../../../assets/pages/home/map/route-preview-desktop-ru.webp?url";
 import previewMobileRu from "../../../assets/pages/home/map/route-preview-mobile-ru.webp?url";
@@ -14,6 +15,7 @@ import previewMobileEn from "../../../assets/pages/home/map/route-preview-mobile
 import { previewCamera } from "./previewCamera";
 import { buildTariffPath, getSelectedTariffRoute, getAlternativeRoute, validateAlternatives, readTariffRoute, emptyRoutes,
   type RouteData, type Gantry, type TariffRoute, type TariffStops, type AlternativeRoute, type Alternatives } from "./routes";
+import swapIcon from "../../../assets/icons/home/swap-directions.svg?url";
 import pinIcon from "../../../assets/components/map-panel/pin.svg?url";
 import roadPanelIcon from "../../../assets/components/map-panel/road.svg?url";
 import trafficIcon from "../../../assets/components/map-panel/traffic.svg?url";
@@ -39,7 +41,9 @@ const copy = {
     noAlternative: "Для этих пунктов альтернатива пока не найдена.",
     onRoute: "На выбранном маршруте",
     chooseRoute: "Выберите разные пункты в тарифах",
+    routeStart: "Начало маршрута", routeEnd: "Конец маршрута",
     controls: "Масштаб карты",
+    swap: "Сменить направление",
     zoomIn: "Увеличить масштаб",
     zoomOut: "Уменьшить масштаб",
     consentTitle: "Интерактивная карта",
@@ -66,7 +70,9 @@ const copy = {
     noAlternative: "No alternative is available for these stops yet.",
     onRoute: "On the selected route",
     chooseRoute: "Choose different stops in the toll calculator",
+    routeStart: "Route start", routeEnd: "Route end",
     controls: "Map zoom",
+    swap: "Swap direction",
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
     consentTitle: "Interactive map",
@@ -271,11 +277,21 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
         currentMap.on("movestart", () => { if (ready) overview = false; });
         fitRef.current = (includeAlternatives, animate = true, selected = false) => {
           overview = false;
-          currentMap.fitBounds(getBounds(includeAlternatives, selected), {
-            padding: padding(),
-            maxZoom: selected ? 12 : 11,
-            duration: animate && !reducedMotion.matches ? 450 : 0,
-          });
+          const bounds = getBounds(includeAlternatives, selected);
+          const roadBounds = getBounds(false).toArray().flat();
+          const paidBounds = getBounds(false, selected).toArray().flat();
+          const fullRoad = !selected || paidBounds.every((value, index) => Math.abs(value - roadBounds[index]) < 0.001);
+          const duration = animate && !reducedMotion.matches ? 450 : 0;
+          if (fullRoad && (container.clientWidth >= 960 || !includeAlternatives)) {
+            // Keep the reference composition; include the entire free route when shown.
+            currentMap.easeTo({
+              ...previewCamera(bounds.toArray(), container.clientWidth, container.clientHeight, window.matchMedia("(max-width: 767px)").matches),
+              padding: 0,
+              duration,
+            });
+          } else {
+            currentMap.fitBounds(bounds, { padding: padding(), maxZoom: 12, duration });
+          }
         };
         currentMap.on("error", () => { if (!ready) fail(); });
         currentMap.on("zoom", () => setZoom(currentMap.getZoom()));
@@ -321,13 +337,22 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
               layout: { "line-join": "round", "line-cap": "round" },
               paint: { "line-color": selectedColor, "line-width": 7 },
             },
-            {
-              id: "tariff-route-endpoints", type: "circle", source: "tariff-endpoints",
-              paint: { "circle-color": white, "circle-radius": 6, "circle-stroke-color": selectedColor, "circle-stroke-width": 3 },
-            },
           ];
+          layers.push({
+            id: "tariff-route-endpoints", type: "circle", source: "tariff-endpoints",
+            paint: { "circle-color": white, "circle-radius": 6, "circle-stroke-color": selectedColor, "circle-stroke-width": 3 },
+          });
           for (const layer of layers) currentMap.addLayer(layer);
 
+          const endpointMarkers = (["start", "end"] as const).map(kind => {
+            const element = document.createElement("div");
+            element.className = styles.endpoint;
+            element.dataset.endpoint = kind;
+            element.setAttribute("role", "img");
+            // Trusted local SVG: the same pin shape used in the tariff ticket.
+            element.innerHTML = endpointPin;
+            return new lib.Marker({ element, anchor: "bottom", offset: [0, -11] });
+          });
           const gantryButtons: { element: HTMLButtonElement; gantries: Gantry[] }[] = [];
           let passedGantryIds = new Set<string>();
           let selectedRouteVisible = false;
@@ -353,15 +378,26 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
               type: "FeatureCollection",
               features: coordinates.length > 1 ? [{ type: "Feature", properties: { from: selection!.from, to: selection!.to }, geometry: { type: "LineString", coordinates } }] : [],
             };
+            endpointMarkers.forEach((marker, index) => {
+              if (!selectedRouteVisible || !selection) {
+                marker.remove();
+                return;
+              }
+              const point = coordinates[index === 0 ? 0 : coordinates.length - 1];
+              const label = `${index === 0 ? text.routeStart : text.routeEnd}: ${index === 0 ? selection.fromLabel : selection.toLabel}`;
+              marker.getElement().setAttribute("aria-label", label);
+              marker.getElement().title = label;
+              marker.setLngLat([point[0], point[1]]).addTo(currentMap);
+            });
             const endpoints: FeatureCollection<Point> = {
               type: "FeatureCollection",
-              features: coordinates.length > 1 ? [coordinates[0], coordinates[coordinates.length - 1]].map((point, index) => ({
-                type: "Feature", properties: { label: index === 0 ? selection!.fromLabel : selection!.toLabel }, geometry: { type: "Point", coordinates: point },
+              features: selectedRouteVisible ? [coordinates[0], coordinates[coordinates.length - 1]].map(point => ({
+                type: "Feature", properties: {}, geometry: { type: "Point", coordinates: point },
               })) : [],
             };
+            currentMap.getSource<GeoJSONSource>("tariff-endpoints")?.setData(endpoints);
             selectedDataRef.current = route;
             currentMap.getSource<GeoJSONSource>("tariff-route")?.setData(route);
-            currentMap.getSource<GeoJSONSource>("tariff-endpoints")?.setData(endpoints);
             const alternative = coordinates.length > 1 ? getAlternativeRoute(alternatives, selection) : null;
             setAlternativeRoute(alternative);
             alternativeDataRef.current = { type: "FeatureCollection", features: alternative ? [alternative] : [] };
@@ -505,7 +541,8 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
     for (const id of ["alternative-outline", "alternative-line"]) {
       map.setLayoutProperty(id, "visibility", includeAlternatives && alternativeDataRef.current.features.length ? "visible" : "none");
     }
-    // Switching route visibility preserves the user's current camera and zoom.
+    // Measure after the comparison card has expanded/collapsed.
+    requestAnimationFrame(() => fitRef.current?.(includeAlternatives, true, true));
   };
   const changeZoom = (value: number) => {
     mapRef.current?.setZoom(Math.max(minZoom, Math.min(maxZoom, value)));
@@ -546,9 +583,31 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
         )}
         {allowed && <>
           <div ref={panelRef} class={styles.panel} aria-live="polite" aria-atomic="true">
-            <p class={styles.selectedStops}><span class={styles.pinSlot}><img src={pinIcon} width="13.5666" height="16.9" alt="" /></span>
-              <span>{selectedRoute ? `${selectedRoute.fromLabel} → ${selectedRoute.toLabel}` : text.chooseRoute}</span>
-            </p>
+            <div class={styles.routeHeader}>
+              <p class={styles.selectedStops}>
+                {selectedRoute ? <>
+                  <span class={styles.stopLabel}>
+                    <span class={styles.pinSlot} data-stop="start" style={{ maskImage: `url("${pinIcon}")` }} aria-hidden="true" />
+                    <span>{selectedRoute.fromLabel}</span>
+                  </span>
+                  <span aria-hidden="true">→</span>
+                  <span class={styles.stopLabel}>
+                    <span class={styles.pinSlot} data-stop="end" style={{ maskImage: `url("${pinIcon}")` }} aria-hidden="true" />
+                    <span>{selectedRoute.toLabel}</span>
+                  </span>
+                </> : text.chooseRoute}
+              </p>
+              <button
+                type="button"
+                class={styles.swapDirection}
+                aria-label={text.swap}
+                title={text.swap}
+                disabled={!selectedRoute || selectedRoute.from === selectedRoute.to}
+                onClick={() => document.dispatchEvent(new Event("rdt:tariff-swap-direction"))}
+              >
+                <img src={swapIcon} width="20" height="20" alt="" />
+              </button>
+            </div>
             {selectedRoute && selectedRoute.from !== selectedRoute.to ? <>
               <article class={`${styles.routeCard} ${styles.paidCard}`}>
                 <h3><span class={styles.iconSlot}><img src={roadPanelIcon} width="19.4094" height="24.0374" alt="" /></span><span>{text.road}</span></h3>

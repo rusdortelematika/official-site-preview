@@ -108,6 +108,12 @@ export default function Tariffs({
   }, [config, selection, locale]);
 
   useEffect(() => {
+    const swap = () => setSelection(current => current ? { ...current, from: current.to, to: current.from } : current);
+    document.addEventListener("rdt:tariff-swap-direction", swap);
+    return () => document.removeEventListener("rdt:tariff-swap-direction", swap);
+  }, []);
+
+  useEffect(() => {
     if (!tooltip) return;
     const dismiss = (event: KeyboardEvent) => { if (event.key === "Escape") setTooltip(null); };
     const close = () => setTooltip(null);
@@ -334,7 +340,10 @@ export default function Tariffs({
                         <p><span class={styles.routePin} style={{ maskImage: `url("${pinIcon}")` }} aria-hidden="true" />{receiptFrom}</p>
                         <p><span class={styles.routePin} style={{ maskImage: `url("${pinIcon}")` }} aria-hidden="true" />{receiptTo}</p>
                       </div>
-                      <span class={styles.receiptCategory}>{receiptCategory}</span>
+                      <span class={styles.receiptCategory}>
+                        <span class={styles.receiptIcon} style={{ maskImage: `url("${categoryIcons[result.selection.category]}")` }} aria-hidden="true" />
+                        <span>{receiptCategory}</span>
+                      </span>
                     </div>
                     <dl class={styles.metrics}>
                       <div>
@@ -365,8 +374,8 @@ export default function Tariffs({
                       </div>
                       {result.price === null ? <p class={styles.pendingPrice}>{text.pendingPrice}</p> : (
                         <p class={styles.price} aria-label={currency(result.price)} style={{ "--price-scale": priceScale }}>
-                          <span class={styles.amount} aria-hidden="true">{amount}</span>
-                          <span class={styles.currency} aria-hidden="true">₽</span>
+                          <span aria-hidden="true">{amount}</span>
+                          <span aria-hidden="true">₽</span>
                         </p>
                       )}
                     </div>

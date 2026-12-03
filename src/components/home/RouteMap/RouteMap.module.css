@@ -64,8 +64,12 @@
   border-radius: var(--radius-rdt-panel);
   background: var(--color-rdt-white);
 }
-.selectedStops { display: flex; align-items: center; gap: 8px; min-block-size: 20px; margin: 0; color: var(--color-rdt-muted); font-size: 14px; line-height: 20px; }
-.pinSlot { display: grid; flex: none; place-items: center; inline-size: 20px; block-size: 20px; }
+.routeHeader { display: flex; align-items: center; gap: 8px; min-inline-size: 0; }
+.selectedStops { flex: 1; min-inline-size: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-block-size: 20px; margin: 0; color: var(--color-rdt-muted); font-size: 14px; line-height: 20px; }
+.stopLabel { display: inline-flex; align-items: center; gap: 4px; min-inline-size: 0; max-inline-size: 100%; }
+.stopLabel > span:last-child { min-inline-size: 0; overflow-wrap: anywhere; }
+.pinSlot { flex: none; inline-size: 20px; block-size: 20px; mask-position: center; mask-size: auto 17px; mask-repeat: no-repeat; background-color: var(--color-rdt-action); }
+.pinSlot[data-stop="end"] { background-color: var(--color-rdt-payment); }
 .iconSlot { display: grid; flex: none; place-items: center; inline-size: 24px; block-size: 24px; }
 .routeCard { flex: none; min-inline-size: 0; block-size: 104px; padding: 12px; border: 1px solid var(--color-rdt-border); border-radius: var(--radius-rdt-control); background: var(--color-rdt-white); }
 .paidCard { --route-color: var(--color-rdt-payment); border-color: color-mix(in srgb, var(--color-rdt-payment) 50%, transparent); }
@@ -463,4 +467,46 @@
 
 @media (max-width: 389px) {
   .routeCard dt { display: grid; place-items: center; min-block-size: 28px; line-height: 14px; white-space: normal; }
+}
+
+.endpoint {
+  inline-size: 26px;
+  block-size: 32px;
+  color: var(--color-rdt-action);
+  filter: drop-shadow(0 1px 2px rgb(29 45 77 / 24%));
+  pointer-events: none;
+}
+
+.endpoint[data-endpoint="end"] {
+  color: var(--color-rdt-payment);
+}
+
+.endpoint svg {
+  display: block;
+}
+
+.swapDirection {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-rdt-small);
+  background: transparent;
+}
+
+.swapDirection:hover:not(:disabled) {
+  background-color: var(--color-rdt-surface);
+}
+
+.swapDirection:focus-visible {
+  outline: 2px solid var(--color-rdt-primary);
+  outline-offset: 2px;
+}
+
+.swapDirection:disabled {
+  cursor: default;
+  opacity: 0.4;
 }

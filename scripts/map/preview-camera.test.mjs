@@ -13,7 +13,7 @@ const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-7, `${a} != ${b}`);
 
 test("reference export frames keep the road within their original padded region", () => {
   for (const [width, height, mobile, padding] of [
-    [1360, 600, false, {left:32,right:320,top:20,bottom:32}],
+    [1360, 600, false, {left:32,right:104,top:50,bottom:10}],
     [320, 640, true, {left:32,right:32,top:250,bottom:32}],
   ]) {
     const camera = previewCamera(bounds, width, height, mobile);

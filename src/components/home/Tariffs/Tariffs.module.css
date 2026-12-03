@@ -237,7 +237,7 @@
 
 .ticket {
   display: grid;
-  grid-template-rows: minmax(160px, auto) 24px minmax(208px, 1fr);
+  grid-template-rows: minmax(179px, auto) 24px minmax(min-content, 1fr);
   min-inline-size: 0;
   overflow: hidden;
   border-radius: var(--radius-rdt-card-compact);
@@ -247,14 +247,14 @@
 .summary {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
   min-inline-size: 0;
-  padding: 20px;
+  padding: 24px 20px 16px;
 }
 
 .itinerary {
   display: flex;
-  align-items: start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   min-inline-size: 0;
@@ -262,8 +262,12 @@
 
 .routeName {
   display: grid;
+  flex: 0 1 239px;
   gap: 4px;
   min-inline-size: 0;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--color-rdt-primary) 50%, transparent);
+  border-radius: var(--radius-rdt-control);
 }
 
 .routeName p {
@@ -286,11 +290,31 @@
   background-color: var(--color-rdt-primary);
 }
 
+.routeName p:last-child .routePin {
+  background-color: var(--color-rdt-payment);
+}
+
 .receiptCategory {
+  display: flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  margin-inline-end: 25px;
   color: var(--color-rdt-primary);
   font-size: 16px;
   line-height: 24px;
+}
+
+.receiptIcon {
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  background-color: var(--color-rdt-ink);
 }
 
 .metrics {
@@ -310,17 +334,17 @@
 
 .metrics dt {
   color: var(--color-rdt-muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 400;
-  line-height: 16px;
+  line-height: 21px;
 }
 
 .metrics dd {
   margin: 0;
   color: var(--color-rdt-primary);
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 600;
-  line-height: 24px;
+  line-height: 32px;
 }
 
 .perforation {
@@ -352,6 +376,7 @@
 }
 
 .ticketBottom {
+  min-block-size: 197px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -360,34 +385,32 @@
   padding: 12px 20px 20px;
 }
 
-.priceLabel, .disclaimer {
+.priceLabel {
+  color: var(--color-rdt-muted);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 24px;
+  text-align: center;
+}
+
+.disclaimer {
   color: var(--color-rdt-muted);
   font-size: 12px;
   line-height: 16px;
 }
 
 .price {
-  --ticket-price-size: clamp(44px, 9vw, 64px);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  --ticket-price-size: clamp(44px, 9vw, 72px);
+  display: flex;
+  justify-content: center;
   align-items: center;
-  column-gap: 12px;
   min-inline-size: 0;
   min-block-size: 93px;
-  margin-block-start: 4px;
+  color: var(--color-rdt-payment);
   font-size: calc(var(--ticket-price-size) * var(--price-scale, 1));
   font-weight: 700;
   line-height: 72px;
   white-space: nowrap;
-}
-
-.amount {
-  grid-column: 2;
-}
-
-.currency {
-  grid-column: 3;
-  justify-self: start;
 }
 
 .pendingPrice {
@@ -476,11 +499,11 @@
   }
 
   .ticket {
-    grid-template-rows: minmax(168px, auto) 24px minmax(208px, 1fr);
+    grid-template-rows: minmax(179px, auto) 24px minmax(min-content, 1fr);
   }
 
   .summary {
-    padding: 24px;
+    padding-inline: 24px;
   }
 
   .ticketBottom {
@@ -513,8 +536,21 @@
     gap: 16px;
   }
 
+  .options {
+    margin-block-start: auto;
+  }
+
+  .ticketBottom {
+    gap: 4px;
+    padding-block-end: 32px;
+  }
+
+  .disclaimer {
+    margin-block-start: auto;
+  }
+
   .ticket {
-    --ticket-price-size: 64px;
+    --ticket-price-size: 72px;
   }
 
   .actionButton {
@@ -613,9 +649,8 @@
 
 .priceHeader {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
 }
 
@@ -634,4 +669,19 @@
   background-color: var(--color-rdt-discount);
   color: var(--color-rdt-ink);
   font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .itinerary {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .routeName {
+    flex: 1 1 100%;
+  }
+
+  .receiptCategory {
+    margin-inline: 0;
+  }
 }

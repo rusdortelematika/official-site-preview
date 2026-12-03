@@ -1,6 +1,6 @@
 // Match the camera used to export the local previews, including object-fit: cover.
 // Keep these viewports/paddings in sync with scripts/privacy/map-preview-export.astro.example.
-const desktop = { width: 1360, height: 600, top: 20, right: 320, bottom: 32, left: 32 };
+const desktop = { width: 1360, height: 600, top: 50, right: 104, bottom: 10, left: 32 };
 const mobile = { width: 320, height: 640, top: 250, right: 32, bottom: 32, left: 32 };
 const mercatorY = (latitude: number) => (1 - Math.asinh(Math.tan(latitude * Math.PI / 180)) / Math.PI) / 2;
 
