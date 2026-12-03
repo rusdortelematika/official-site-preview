@@ -151,6 +151,14 @@
   background-color: var(--color-rdt-ink);
 }
 
+.from .selectIcon {
+  background-color: var(--color-rdt-action);
+}
+
+.to .selectIcon {
+  background-color: var(--color-rdt-payment);
+}
+
 .select select {
   display: block;
   appearance: none;
@@ -302,7 +310,7 @@
   gap: 6px;
   margin-inline-start: auto;
   margin-inline-end: 25px;
-  color: var(--color-rdt-primary);
+  color: var(--color-rdt-ink);
   font-size: 16px;
   line-height: 24px;
 }
