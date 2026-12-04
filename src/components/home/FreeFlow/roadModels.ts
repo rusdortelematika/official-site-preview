@@ -57,13 +57,14 @@ export function vehicleMeshes(
   heading: number,
   travel: number,
   texture?: HTMLImageElement,
+  scale = 1,
 ): MeshInstance[] {
   const cos = Math.cos(heading);
   const sin = Math.sin(heading);
   const pose = ([along, across, height]: Point3): Point3 => [
-    x + cos * along - sin * across,
-    y + sin * along + cos * across,
-    height,
+    x + scale * (cos * along - sin * across),
+    y + scale * (sin * along + cos * across),
+    scale * height,
   ];
 
   return [

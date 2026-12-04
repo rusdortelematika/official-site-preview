@@ -185,8 +185,9 @@
 
 @media (min-width: 1280px) {
   .hero {
-    --road-height: clamp(800px, 100svh, 1060px);
-    --road-stat-gap: clamp(24px, 4.8svh, 40px);
+    /* Match the MacBook composition instead of stretching it to the viewport height. */
+    --road-height: 800px;
+    --road-stat-gap: 38px;
 
     grid-template-areas: "hero";
     gap: 0;

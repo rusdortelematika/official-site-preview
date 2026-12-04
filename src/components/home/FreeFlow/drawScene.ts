@@ -1,5 +1,6 @@
 import type { createDepthRenderer, Point3 } from './depthRenderer';
 import { vehicleMeshes, type RoadModels } from "./roadModels";
+import { officerMeshes, officerMinWidth, type OfficerModel } from "./officerModel";
 
 type Point = readonly [x: number, y: number, z?: number];
 type Screen = readonly [x: number, y: number];
@@ -9,6 +10,7 @@ interface SceneOptions {
   renderer?: ReturnType<typeof createDepthRenderer>;
   models?: RoadModels;
   modelOpacity?: number;
+  officer?: OfficerModel;
   layout?: { left: number; top: number; width: number };
 }
 
@@ -24,29 +26,27 @@ function roadCurve(x: number) {
   return 0.00015 * x * x - 0.000000022 * x * x * x;
 }
 
-function roadCurveForAspect(aspect: number) {
-  const blend = Math.min(1, Math.max(0, (aspect - 2.15) / 1.35));
-  if (!blend) return roadCurve;
+const roadStraightStart = 560;
+const roadStraightSlope = 0.0003 * roadStraightStart - 0.000000066 * roadStraightStart * roadStraightStart;
 
-  // Keep the initial pass on the original bend before extending the distant road.
-  const join = 640;
-  const transition = 230;
-  const slope = 0.0003 * join - 0.000000066 * join * join;
-  const joinY = roadCurve(join);
-  return (x: number) => {
-    const baseline = roadCurve(x);
-    if (x <= join) return baseline;
-    const distance = x - join;
-    const t = Math.min(1, distance / transition);
-    // Continue along the tangent so the distant road leaves through the top of wide screens.
-    const smooth = t * t * (3 - 2 * t);
-    const extension = joinY + slope * distance;
-    return baseline + (extension - baseline) * blend * smooth;
-  };
+// Continue along the existing tangent instead of curling the distant road upward.
+function distantRoadCurve(x: number) {
+  if (x <= roadStraightStart) return roadCurve(x);
+  return roadCurve(roadStraightStart) + roadStraightSlope * (x - roadStraightStart);
+}
+
+function distantRoadScale(x: number) {
+  const distance = Math.max(0, x - roadStraightStart);
+  const transition = 180;
+  // Ease into a linear taper, leaving both distant edges straight and proportional.
+  const taperedDistance = distance < transition
+    ? distance * distance / (2 * transition)
+    : distance - transition / 2;
+  return Math.max(.35, 1 - 0.00016 * taperedDistance);
 }
 
 function createDrawing(ctx: CanvasRenderingContext2D, project: Project,
-  deckCurve: (x: number) => number, roadEnd: number) {
+  deckCurve: (x: number) => number, depthScale: (x: number) => number, roadEnd: number) {
   function face(points: readonly Point[], color: string | CanvasGradient) {
     ctx.beginPath();
     ctx.moveTo(...project(points[0]));
@@ -64,19 +64,20 @@ function createDrawing(ctx: CanvasRenderingContext2D, project: Project,
     for (let i = 0; i <= count; i++) {
       const x = start + i / count * (end - start);
       const curve = deckCurve(x);
-      near.push([x, curve + left, leftHeight]);
-      far.push([x, curve + right, rightHeight]);
+      const size = depthScale(x);
+      near.push([x, curve + left * size, leftHeight * size]);
+      far.push([x, curve + right * size, rightHeight * size]);
     }
     face([...near, ...far.reverse()], color);
   }
 
-  return { project, face, roadBand, roadEnd };
+  return { project, face, roadBand, depthScale, roadEnd };
 }
 
 type Drawing = ReturnType<typeof createDrawing>;
 
 function drawRoad(ctx: CanvasRenderingContext2D, d: Drawing, width: number, height: number, modelOpacity: number) {
-  const { roadBand, face, roadEnd } = d;
+  const { roadBand, face, depthScale, roadEnd } = d;
   const asphalt = ctx.createLinearGradient(width * .18, height * .82, width * .88, height * .18);
   asphalt.addColorStop(0, '#2c3c50');
   asphalt.addColorStop(.52, '#35485e');
@@ -90,9 +91,10 @@ function drawRoad(ctx: CanvasRenderingContext2D, d: Drawing, width: number, heig
   roadBand(-5.7, -3.7, '#9ebacc');
   roadBand(3.7, 5.7, '#9ebacc');
 
-  for (let x = roadStart + 30; x < roadEnd - 30; x += 84) {
-    roadBand(-79, -76, '#d7e5ee', x, x + 36);
-    roadBand(76, 79, '#d7e5ee', x, x + 36);
+  for (let x = roadStart + 30; x < roadEnd - 30; x += 84 * depthScale(x)) {
+    const end = x + 36 * depthScale(x);
+    roadBand(-79, -76, '#d7e5ee', x, end);
+    roadBand(76, 79, '#d7e5ee', x, end);
   }
 
   // Reveal the truss and pier shadows together with the models.
@@ -154,7 +156,7 @@ export function drawScene(
   width: number,
   height: number,
   progress: number,
-  { renderer, models, modelOpacity = 1, layout }: SceneOptions = {},
+  { renderer, models, modelOpacity = 1, officer, layout }: SceneOptions = {},
 ) {
   const narrow = width <= 650;
   const layoutScale = layout ? layout.width / desktopView.contentWidth : 1;
@@ -172,31 +174,42 @@ export function drawScene(
     originX + scale * (.71 * x + .71 * y),
     originY + scale * (-.45 * x + .45 * y - .83 * z),
   ];
-  const deckCurve = roadCurveForAspect(width / height);
+  const deckCurve = width >= 1280 ? distantRoadCurve : roadCurve;
+  const depthScale = width >= 1280 ? distantRoadScale : () => 1;
   const roadEnd = Math.max(standardRoadEnd, Math.ceil((width - originX) / (.71 * scale) + 2 * roadLimit));
-  const d = createDrawing(ctx, project, deckCurve, roadEnd);
+  const d = createDrawing(ctx, project, deckCurve, depthScale, roadEnd);
   ctx.clearRect(0, 0, width, height);
   drawRoad(ctx, d, width, height, renderer && models ? modelOpacity : 0);
   if (!renderer || !models) return true;
 
   const { frame, car, truck, truckTexture } = models;
+  const officerX = 1050;
+  const officerDepth = depthScale(officerX);
+  const officerScale = officerDepth * 1.2;
+  const officerY = deckCurve(officerX) + (roadLimit + 24) * officerDepth;
+  const showOfficer = Boolean(officer && width >= officerMinWidth);
   const distance = narrow ? 345 : 490;
   const truckX = distance * (1 - 2 * progress);
   const carX = distance * (-.87 + 1.91 * progress);
-  const truckY = roadCurve(truckX) - 115;
-  const carY = deckCurve(carX) + 41;
+  const truckScale = depthScale(truckX);
+  const carScale = depthScale(carX);
+  const truckY = deckCurve(truckX) - 115 * truckScale;
+  const carY = deckCurve(carX) + 41 * carScale;
   const heading = (x: number) => Math.atan((deckCurve(x + 1) - deckCurve(x - 1)) / 2);
   const truckHeading = heading(truckX) + Math.PI;
   const carHeading = heading(carX);
+  const officerHeading = heading(officerX) + Math.PI / 4 - 8 * Math.PI / 180;
   const rendered = renderer.draw(ctx.canvas.width, ctx.canvas.height, width, height, project, [-.5893, .5893, .639], [
     { parts: frame },
-    ...vehicleMeshes(truck, truckX, truckY, truckHeading, distance * 2 * progress, truckTexture),
-    ...vehicleMeshes(car, carX, carY, carHeading, distance * 1.91 * progress),
+    ...(showOfficer ? officerMeshes(officer!, officerX, officerY, officerScale, officerHeading) : []),
+    ...vehicleMeshes(truck, truckX, truckY, truckHeading, distance * 2 * progress, truckTexture, truckScale),
+    ...vehicleMeshes(car, carX, carY, carHeading, distance * 1.91 * progress, undefined, carScale),
   ]);
   if (!rendered) return false;
   ctx.save();
   ctx.globalAlpha *= modelOpacity;
-  drawVehicleShadow(ctx, d, carX, carY, carHeading, 85, 42);
+  drawVehicleShadow(ctx, d, carX, carY, carHeading, 85 * carScale, 42 * carScale);
+  if (showOfficer) drawVehicleShadow(ctx, d, officerX, officerY, 0, 17 * officerScale, 13 * officerScale);
   ctx.drawImage(renderer.canvas, 0, 0, width, height);
   drawGantryLabel(ctx,project);
   ctx.restore();
