@@ -47,10 +47,11 @@ const email = "reception@rusdor-telematika.ru";
 
 interface FooterProps {
   locale?: HeaderLocale;
+  compact?: boolean;
   links?: Partial<Record<FooterDestination, string>>;
 }
 
-export function Footer({ locale = "ru", links }: FooterProps) {
+export function Footer({ locale = "ru", links, compact = false }: FooterProps) {
   const labels = copy[locale];
   const homeHref = `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}`;
   const roadHref = `${homeHref}road/`;
@@ -71,7 +72,7 @@ export function Footer({ locale = "ru", links }: FooterProps) {
   };
 
   return (
-    <footer class={styles.footer} lang={locale}>
+    <footer class={`${styles.footer}${compact ? ` ${styles.compact}` : ""}`} lang={locale}>
       <img class={styles.divider} src={divider} alt="" width="1360" height="2" />
 
       <div class={styles.identity}>

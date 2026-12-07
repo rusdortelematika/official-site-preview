@@ -3,8 +3,6 @@ import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
 import routePin from "../../../assets/icons/home/map-pin.svg?url";
 import desktopScene from "../../../assets/pages/home/free-flow/scene-desktop.webp";
 import wideScene from "../../../assets/pages/home/free-flow/scene-wide.webp";
-import officerModelUrl from "../../../assets/pages/home/free-flow/officer-model.json?url";
-import { loadOfficerModel, officerMinWidth, type OfficerModel } from "./officerModel";
 import { createDepthRenderer } from "./depthRenderer";
 import { drawScene, gantryLabel } from "./drawScene";
 import { loadRoadModels, type RoadModels } from "./roadModels";
@@ -58,15 +56,11 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
     let pendingFrame = 0;
     let models: RoadModels | undefined;
     let modelsLoadedAt = 0;
-    let officer: OfficerModel | undefined;
-    let officerRequested = false;
-    let officerFailed = false;
     let languageScroll: { left: number; top: number } | undefined;
 
     const disableModels = () => {
       loadController.abort();
       models = undefined;
-      officer = undefined;
       renderer?.canvas.removeEventListener("webglcontextlost", onContextLost);
       renderer?.dispose();
       renderer = undefined;
@@ -90,18 +84,6 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
       const layout = tariffs && tariffs.top > top && tariffs.top < bounds.bottom
         ? { left: tariffs.left - bounds.left, top: tariffs.top - top, width: tariffs.width }
         : undefined;
-      if (width >= officerMinWidth && renderer && models && !officerRequested) {
-        officerRequested = true;
-        void loadOfficerModel(officerModelUrl, signal).then(data => {
-          if (signal.aborted || disposed) return;
-          officer = data;
-          schedule();
-        }).catch(() => {
-          if (!signal.aborted) { officerFailed = true; schedule(); }
-        });
-      }
-      stage.dataset.officer = width < officerMinWidth ? "hidden"
-        : officer ? "ready" : officerFailed ? "error" : officerRequested ? "loading" : "idle";
       const viewportHeight = window.innerHeight;
       const start = Math.min(top + window.scrollY, viewportHeight);
       const distance = Math.min(height, viewportHeight * 0.7);
@@ -111,7 +93,7 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
       context.setTransform(bitmapWidth / width, 0, 0, bitmapHeight / height, 0, 0);
 
       try {
-        if (!drawScene(context, width, height, progress, { renderer, models, modelOpacity: opacity, officer, layout })) {
+        if (!drawScene(context, width, height, progress, { renderer, models, modelOpacity: opacity, layout })) {
           disableModels();
           drawScene(context, width, height, progress, { layout });
         }

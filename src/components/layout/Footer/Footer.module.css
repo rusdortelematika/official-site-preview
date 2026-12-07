@@ -140,3 +140,7 @@
     overflow-wrap: anywhere;
   }
 }
+
+@media (min-width: 1200px) {
+  .compact { margin-block-start: 30px; translate: -11px 0; }
+}

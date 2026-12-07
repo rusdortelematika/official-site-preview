@@ -40,7 +40,7 @@ const isStatusPage = page === "404" || page === "maintenance";
     <main class:list={["flex-1", isPay && "flex flex-col"]}>
       <slot />
     </main>
-    {showFooter && <Footer locale={locale} />}
+    {showFooter && <Footer locale={locale} compact={page === "rdt"} />}
     {!isPay && <FloatingActions client:load locale={locale} />}
     <CookieConsent client:load locale={locale} />
     </div>

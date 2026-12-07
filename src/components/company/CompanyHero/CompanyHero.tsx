@@ -7,21 +7,29 @@ const INITIAL_PHASE = .66;
 const LOOP_SECONDS = 7;
 const copy = {
   ru: {
-    eyebrow: "О компании",
     title: ["Русдор", "Телематика"],
     description: "Строительство и эксплуатация интеллектуальных транспортных систем для автомобильных дорог.",
     detail: "От проектирования и строительства до операторской деятельности.",
     directionsLabel: "Направления деятельности",
-    directions: ["ИТС", "СВП", "АСУДД", "ТБ"],
+    directions: [
+      { label: "СВП", description: "Система взимания платы" },
+      { label: "ИТС", description: "Информационная транспортная система" },
+      { label: "АСУДД", description: "Автоматизированная система управления дорожным движением" },
+      { label: "ТБ", description: "Транспортная безопасность" },
+    ],
     logo: "Объёмный логотип Русдор Телематика. Циклическая 3D-анимация сборки логотипа.",
   },
   en: {
-    eyebrow: "About the company",
     title: ["Rusdor", "Telematika"],
     description: "Construction and operation of intelligent transport systems for roads.",
     detail: "A comprehensive approach to road systems: from construction to day-to-day operation.",
     directionsLabel: "Areas of expertise",
-    directions: ["ITS", "ETC", "ATMS", "TS"],
+    directions: [
+      { label: "ETC", description: "Electronic toll collection system" },
+      { label: "ITS", description: "Information transport system" },
+      { label: "ATMS", description: "Automated traffic management system" },
+      { label: "TS", description: "Transport security" },
+    ],
     logo: "The three-dimensional Rusdor Telematika logo with a looping assembly animation.",
   },
 };
@@ -30,6 +38,7 @@ export default function CompanyHero({ locale = "ru" }: { locale?: "ru" | "en" })
   const sectionRef = useRef<HTMLElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState("loading");
+  const [dismissedDirection, setDismissedDirection] = useState<string | null>(null);
   const ready = status === "ready";
   const text = copy[locale];
 
@@ -95,17 +104,30 @@ export default function CompanyHero({ locale = "ru" }: { locale?: "ru" | "en" })
     <section class={styles.section} ref={sectionRef} id="company-intro" data-page-ready={status} aria-labelledby="company-intro-title">
       <div class={styles.layout}>
         <div class={styles.content}>
-          <p class={styles.eyebrow}>{text.eyebrow}</p>
-          <h1 class={styles.title} id="company-intro-title">{text.title[0]}<br />{text.title[1]}</h1>
+          <h1 class={styles.title} id="company-intro-title">{text.title.join(" ")}</h1>
           <p class={styles.description}>{text.description}</p>
           <p class={styles.detail}>{text.detail}</p>
           <ul class={styles.directions} aria-label={text.directionsLabel}>
-            {text.directions.map((direction) => <li key={direction}>{direction}</li>)}
+            {text.directions.map((direction, index) => (
+              <li
+                key={direction.label}
+                data-tooltip-dismissed={dismissedDirection === direction.label ? "" : undefined}
+                onMouseEnter={() => setDismissedDirection(null)}
+                onClick={() => setDismissedDirection(direction.label)}
+                onFocus={() => setDismissedDirection(null)}
+                onKeyDown={(event) => { if (event.key === "Escape") setDismissedDirection(direction.label); }}
+              >
+                <abbr class={styles.directionLabel} tabIndex={0} aria-describedby={`company-direction-${index}`}>{direction.label}</abbr>
+                <span class={styles.directionTooltip} id={`company-direction-${index}`} role="tooltip">{direction.description}</span>
+              </li>
+            ))}
           </ul>
         </div>
-        <div class={styles.scene} ref={hostRef} data-ready={ready ? "true" : undefined}>
-          <div class={styles.visual} role="img" aria-label={text.logo}>
-            <img class={styles.poster} src={poster} width="1600" height="1600" alt="" loading="eager" fetchpriority="high" decoding="sync" />
+        <div class={styles.sceneFrame}>
+          <div class={styles.scene} ref={hostRef} data-ready={ready ? "true" : undefined}>
+            <div class={styles.visual} role="img" aria-label={text.logo}>
+              <img class={styles.poster} src={poster} width="1600" height="1600" alt="" loading="eager" fetchpriority="high" decoding="sync" />
+            </div>
           </div>
         </div>
       </div>

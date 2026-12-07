@@ -13,6 +13,7 @@ const navigation = [
 
 const roadSections = [
   { id: "passage-recording", ru: "Фиксация проезда", en: "Passage recording" },
+  { id: "transponders", ru: "Транспондеры", en: "Transponders" },
   { id: "payment-methods", ru: "Способы оплаты", en: "Payment methods" },
   { id: "vehicle-classes", ru: "Классы авто", en: "Vehicle classes" },
   { id: "toll-fines", ru: "Штрафы", en: "Fines" },

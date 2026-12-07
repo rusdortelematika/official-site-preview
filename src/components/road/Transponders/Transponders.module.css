@@ -1,0 +1,151 @@
+.section {
+  --transponder-led-success: #16a34a;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  inline-size: min(calc(100% - 2 * var(--rdt-gutter)), var(--container-rdt-content));
+  margin: 40px auto;
+  color: var(--color-rdt-ink);
+  font-family: var(--font-rdt);
+}
+
+.heading { margin: 0; font-size: 44px; font-weight: 700; line-height: 52px; }
+
+.intro {
+  position: relative;
+  padding-inline-end: calc(36.470588% + 32px);
+}
+
+.copy { display: flex; flex-direction: column; gap: 24px; min-inline-size: 0; }
+.question { display: flex; flex-direction: column; gap: 8px; }
+.subheading { margin: 0; color: var(--color-rdt-primary); font-size: 24px; font-weight: 700; line-height: 32px; }
+.description { margin: 0; color: var(--color-rdt-muted); font-size: 18px; line-height: 26px; }
+.description strong { font-weight: 700; }
+/* The illustration must not add space above and below the text column. */
+.illustration {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: block;
+  inline-size: 36.470588%;
+  block-size: auto;
+  max-inline-size: 496px;
+  max-block-size: calc(100% + 76px);
+  object-fit: contain;
+  object-position: center top;
+}
+.operators { display: flex; flex-direction: column; gap: 20px; }
+.operatorGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.operatorItem { min-inline-size: 0; }
+
+.operator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  block-size: 100%;
+  border-radius: var(--radius-rdt-card-compact);
+  color: var(--color-rdt-ink);
+  text-decoration: none;
+}
+
+/* Keep the Figma artwork and editable label in the same 328 × 136 coordinate space. */
+.deviceStage {
+  position: relative;
+  display: block;
+  flex: none;
+  inline-size: min(100%, 328px);
+  aspect-ratio: 328 / 136;
+  transition: transform 160ms ease;
+}
+
+/* Overlay the original LED at its exact center in the 328 × 136 artwork. */
+.deviceStage::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 77.896341%;
+  inset-block-start: 31.25%;
+  inline-size: 1.371951%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-rdt-action);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: background-color 160ms ease, box-shadow 240ms ease;
+}
+
+.operator:is(:hover, :focus-visible) .deviceStage::after {
+  background: var(--transponder-led-success);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--transponder-led-success) 15%, transparent),
+    0 0 7px color-mix(in srgb, var(--transponder-led-success) 55%, transparent);
+  animation: paymentPulse 600ms ease-out;
+}
+
+@keyframes paymentPulse {
+  0% { box-shadow: 0 0 0 0 transparent, 0 0 0 transparent; }
+  45% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--transponder-led-success) 25%, transparent),
+      0 0 12px color-mix(in srgb, var(--transponder-led-success) 75%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--transponder-led-success) 15%, transparent),
+      0 0 7px color-mix(in srgb, var(--transponder-led-success) 55%, transparent);
+  }
+}
+
+.backdrop { position: absolute; inset-inline-start: 15.243902%; inset-block-start: 0; display: block; inline-size: 69.512195%; block-size: auto; }
+.device { position: absolute; inset-inline-start: 13.414634%; inset-block-start: 5.882353%; display: block; inline-size: 73.170732%; block-size: auto; }
+
+.operatorName {
+  position: absolute;
+  inset-inline-start: 17.073171%;
+  inset-block-start: 0;
+  display: grid;
+  place-content: center;
+  inline-size: 65.853659%;
+  block-size: 100%;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  text-align: center;
+}
+
+.operator[data-transponder-operator="t-pass"] .operatorName { color: var(--color-rdt-payment); }
+.company { display: block; inline-size: min(100%, 312px); min-block-size: 40px; color: var(--color-rdt-muted); font-size: 14px; line-height: 20px; text-align: center; }
+.operator:hover .deviceStage { transform: translateY(-3px); }
+.operator:focus-visible { outline: 2px solid var(--color-rdt-primary); outline-offset: 4px; }
+
+@media (max-width: 1199px) {
+  .operatorGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .heading { font-size: 40px; line-height: 48px; }
+}
+
+@media (max-width: 1023px) {
+  .intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-inline-end: 0; }
+  .illustration { position: static; justify-self: center; inline-size: 100%; max-inline-size: 392px; max-block-size: none; }
+}
+
+@media (max-width: 767px) {
+  .section { gap: 24px; margin-block: 32px; }
+  .heading { font-size: 32px; line-height: 40px; }
+  .subheading { font-size: 22px; line-height: 28px; }
+  .description { font-size: var(--text-rdt-body); line-height: var(--text-rdt-body--line-height); }
+  .illustration { max-inline-size: 328px; }
+}
+
+@media (min-width: 600px) and (max-width: 767px) {
+  .operatorName { font-size: 20px; line-height: 26px; }
+}
+
+@media (max-width: 599px) {
+  .operatorGrid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deviceStage, .deviceStage::after { transition: none; }
+  .operator:is(:hover, :focus-visible) .deviceStage::after { animation: none; }
+  .operator:hover .deviceStage { transform: none; }
+}

@@ -201,6 +201,9 @@
   }
 
   .stage {
+    /* Crop the scene on wide monitors without scaling its content. */
+    inline-size: min(100%, 1920px);
+    justify-self: center;
     border-radius: 0;
   }
 
@@ -284,5 +287,12 @@
 
   .routeLabel {
     display: inline;
+  }
+}
+
+@media (width > 1920px) {
+  .stage {
+    /* End the visible road at the right edge of the header and page content. */
+    clip-path: inset(0 calc((1920px - var(--container-rdt-content)) / 2) 0 0);
   }
 }

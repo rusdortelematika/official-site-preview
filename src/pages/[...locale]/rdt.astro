@@ -1,5 +1,4 @@
 ---
-import RoadSideTrack from "../../components/common/RoadSideTrack/RoadSideTrack";
 import companyModel from "../../assets/models/company/rdt-logo.glb?url";
 import companyPoster from "../../assets/models/company/rdt-logo-poster.webp?url";
 import CompanyDocuments from "../../components/company/CompanyDocuments/CompanyDocuments";
@@ -33,7 +32,6 @@ const titles = {
     <link rel="preload" href={companyPoster} as="image" fetchpriority="high" />
     <link rel="preload" href={companyModel} as="fetch" type="model/gltf-binary" crossorigin="anonymous" />
   </Fragment>
-  <RoadSideTrack client:load transition:persist="page-road-side-track" transition:persist-props />
   <CompanyHero client:load locale={locale} transition:animate="none" />
   <CompanyDocuments client:load locale={locale} />
 </SiteLayout>

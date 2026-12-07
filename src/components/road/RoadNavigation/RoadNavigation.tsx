@@ -9,6 +9,7 @@ const copy = {
     close: "Закрыть навигацию по странице",
     links: [
       { id: "passage-recording", label: "Фиксация поездки" },
+      { id: "transponders", label: "Транспондеры" },
       { id: "payment-methods", label: "Способы оплаты" },
       { id: "vehicle-classes", label: "Классы авто" },
       { id: "toll-fines", label: "Штрафы" },
@@ -22,6 +23,7 @@ const copy = {
     close: "Close page navigation",
     links: [
       { id: "passage-recording", label: "Passage recording" },
+      { id: "transponders", label: "Transponders" },
       { id: "payment-methods", label: "Payment methods" },
       { id: "vehicle-classes", label: "Vehicle classes" },
       { id: "toll-fines", label: "Fines" },

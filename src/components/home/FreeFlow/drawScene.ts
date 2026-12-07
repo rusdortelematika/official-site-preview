@@ -1,6 +1,5 @@
 import type { createDepthRenderer, Point3 } from './depthRenderer';
 import { vehicleMeshes, type RoadModels } from "./roadModels";
-import { officerMeshes, officerMinWidth, type OfficerModel } from "./officerModel";
 
 type Point = readonly [x: number, y: number, z?: number];
 type Screen = readonly [x: number, y: number];
@@ -10,7 +9,6 @@ interface SceneOptions {
   renderer?: ReturnType<typeof createDepthRenderer>;
   models?: RoadModels;
   modelOpacity?: number;
-  officer?: OfficerModel;
   layout?: { left: number; top: number; width: number };
 }
 
@@ -156,7 +154,7 @@ export function drawScene(
   width: number,
   height: number,
   progress: number,
-  { renderer, models, modelOpacity = 1, officer, layout }: SceneOptions = {},
+  { renderer, models, modelOpacity = 1, layout }: SceneOptions = {},
 ) {
   const narrow = width <= 650;
   const layoutScale = layout ? layout.width / desktopView.contentWidth : 1;
@@ -183,11 +181,6 @@ export function drawScene(
   if (!renderer || !models) return true;
 
   const { frame, car, truck, truckTexture } = models;
-  const officerX = 1050;
-  const officerDepth = depthScale(officerX);
-  const officerScale = officerDepth * 1.2;
-  const officerY = deckCurve(officerX) + (roadLimit + 24) * officerDepth;
-  const showOfficer = Boolean(officer && width >= officerMinWidth);
   const distance = narrow ? 345 : 490;
   const truckX = distance * (1 - 2 * progress);
   const carX = distance * (-.87 + 1.91 * progress);
@@ -198,10 +191,8 @@ export function drawScene(
   const heading = (x: number) => Math.atan((deckCurve(x + 1) - deckCurve(x - 1)) / 2);
   const truckHeading = heading(truckX) + Math.PI;
   const carHeading = heading(carX);
-  const officerHeading = heading(officerX) + Math.PI / 4 - 8 * Math.PI / 180;
   const rendered = renderer.draw(ctx.canvas.width, ctx.canvas.height, width, height, project, [-.5893, .5893, .639], [
     { parts: frame },
-    ...(showOfficer ? officerMeshes(officer!, officerX, officerY, officerScale, officerHeading) : []),
     ...vehicleMeshes(truck, truckX, truckY, truckHeading, distance * 2 * progress, truckTexture, truckScale),
     ...vehicleMeshes(car, carX, carY, carHeading, distance * 1.91 * progress, undefined, carScale),
   ]);
@@ -209,7 +200,6 @@ export function drawScene(
   ctx.save();
   ctx.globalAlpha *= modelOpacity;
   drawVehicleShadow(ctx, d, carX, carY, carHeading, 85 * carScale, 42 * carScale);
-  if (showOfficer) drawVehicleShadow(ctx, d, officerX, officerY, 0, 17 * officerScale, 13 * officerScale);
   ctx.drawImage(renderer.canvas, 0, 0, width, height);
   drawGantryLabel(ctx,project);
   ctx.restore();

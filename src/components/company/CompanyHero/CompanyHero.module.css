@@ -1,39 +1,35 @@
 .section {
   position: relative;
-  overflow: clip;
+  overflow-x: clip;
   color: var(--color-rdt-ink);
   font-family: var(--font-rdt);
 }
 
 .layout {
+  position: relative;
   box-sizing: border-box;
-  display: grid;
-  grid-template-columns: minmax(0, 650fr) minmax(0, 640fr);
-  column-gap: 50px;
-  align-items: start;
   inline-size: min(calc(100% - 2 * var(--rdt-gutter)), var(--container-rdt-content));
-  min-block-size: clamp(640px, calc(100svh - 112px), 788px);
+  min-block-size: 392px;
   margin-inline: auto;
-  padding-inline-start: 20px;
 }
 
-.content { position: relative; z-index: 1; padding-block: 124px 64px; }
-.eyebrow { margin: 0 0 24px; color: var(--color-rdt-primary); font-size: 16px; font-weight: 700; line-height: 1.4; }
-.title { margin: 0; font-size: 64px; font-weight: 700; line-height: 1.12; }
-.description { max-inline-size: 610px; margin: 24px 0 0; color: var(--color-rdt-muted); font-size: 22px; line-height: 1.45; }
-.detail { max-inline-size: 580px; margin: 24px 0 0; color: var(--color-rdt-muted); font-size: 20px; line-height: 1.45; }
+.content { position: relative; z-index: 1; inline-size: 50%; padding-block: 30px; }
+.title { inline-size: 1120px; max-inline-size: calc(100vw - 2 * var(--rdt-gutter)); margin: 0; font-size: 64px; font-weight: 700; line-height: 1.12; }
+.description { max-inline-size: 680px; margin: 30px 0 0; color: var(--color-rdt-muted); font-size: 22px; line-height: 1.45; }
+.detail { max-inline-size: 660px; margin: 30px 0 0; color: var(--color-rdt-muted); font-size: 20px; line-height: 1.45; }
 
 .directions {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 140px));
   gap: 12px;
-  margin: 24px 0 0;
+  margin: 30px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .directions > li {
-  padding: 11px 8px;
+  position: relative;
+  cursor: default;
   border-radius: var(--radius-rdt-control);
   background: var(--color-rdt-surface);
   color: var(--color-rdt-primary);
@@ -43,14 +39,46 @@
   text-align: center;
 }
 
-.scene {
-  position: relative;
-  min-inline-size: 0;
-  inline-size: 100%;
-  aspect-ratio: 1;
-  margin-block-start: 0;
-  translate: 40px 0;
+
+.directionLabel { display: block; padding: 11px 8px; border-radius: inherit; text-decoration: none; cursor: inherit; }
+.directionLabel:focus-visible { outline: 2px solid var(--color-rdt-primary); outline-offset: 4px; }
+.directionTooltip {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: calc(100% + 10px);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  inline-size: min(260px, calc(100vw - 40px));
+  padding: 12px;
+  border: 1px solid var(--color-rdt-border);
+  border-radius: var(--radius-rdt-control);
+  background: var(--color-rdt-white);
+  box-shadow: 0 6px 24px rgb(29 45 77 / 16%);
+  color: var(--color-rdt-ink);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: start;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
+.directionTooltip::after { content: ""; position: absolute; inset-inline: 0; inset-block-start: 100%; block-size: 11px; }
+.directions > li:first-child .directionTooltip { inset-inline-start: 0; translate: none; }
+.directions > li:last-child .directionTooltip { inset-inline-start: auto; inset-inline-end: 0; translate: none; }
+.directions > li:not([data-tooltip-dismissed]):is(:hover, :has(.directionLabel:focus-visible)) .directionTooltip { visibility: visible; opacity: 1; pointer-events: auto; }
+
+/* The logo shares the open space beside the document introduction. */
+.sceneFrame {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 48.529412%;
+  min-inline-size: 0;
+  inline-size: min(54.558824%, 742px);
+  aspect-ratio: 1;
+  overflow: clip;
+}
+.scene { position: absolute; inset: -11.96% 0 auto; inline-size: 100%; block-size: 100%; scale: .92; }
 .visual, .scene canvas, .poster { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; }
 .poster { object-fit: contain; }
 .scene canvas { pointer-events: none; opacity: 0; }
@@ -58,24 +86,30 @@
 .scene[data-ready="true"] .poster { visibility: hidden; }
 
 @media (min-width: 768px) and (max-width: 1199px) {
-  .layout { column-gap: 24px; padding-inline-start: 0; min-block-size: 600px; }
-  .content { padding-block-start: 64px; }
-  .title { font-size: 44px; }
-  .description { font-size: 18px; line-height: 28px; }
-  .detail { font-size: 16px; line-height: 24px; }
-  .directions { gap: 8px; }
-  .directions > li { padding: 8px 4px; font-size: 14px; line-height: 24px; }
-  .scene { align-self: center; margin-block-start: 0; translate: 16px 0; }
+  .layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; padding-inline-start: 0; min-block-size: 0; }
+  .content { inline-size: auto; padding-block: 32px; }
+  .title { inline-size: auto; max-inline-size: none; font-size: 44px; }
+  .description { margin-block-start: 24px; font-size: 18px; line-height: 28px; }
+  .detail { margin-block-start: 24px; font-size: 16px; line-height: 24px; }
+  .directions { gap: 8px; margin-block-start: 24px; }
+  .directions > li { font-size: 14px; line-height: 24px; }
+  .directionLabel { padding: 8px 4px; }
+  .scene { inset: 0; }
+  .sceneFrame { position: relative; inset: auto; align-self: center; inline-size: 100%; translate: 16px 0; }
 }
 
 @media (max-width: 767px) {
-  .layout { grid-template-columns: minmax(0, 1fr); block-size: auto; min-block-size: 0; padding-inline-start: 0; }
-  .content { padding-block: 32px 0; }
-  .eyebrow { margin-block-end: 16px; font-size: 14px; line-height: 20px; }
-  .title { font-size: clamp(36px, 10.2vw, 52px); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); block-size: auto; min-block-size: 0; padding-inline-start: 0; }
+  .content { inline-size: auto; padding-block: 32px 0; }
+  .title { inline-size: auto; max-inline-size: none; font-size: clamp(36px, 10.2vw, 52px); }
   .description { max-inline-size: 420px; margin-block-start: 20px; font-size: 16px; line-height: 24px; }
   .detail { max-inline-size: 420px; margin-block-start: 20px; font-size: 16px; line-height: 24px; }
   .directions { gap: 8px; margin-block-start: 24px; }
-  .directions > li { padding: 8px 4px; font-size: 14px; line-height: 20px; }
-  .scene { justify-self: end; inline-size: min(100%, 420px); margin-block-start: 16px; translate: 8px 0; }
+  .directions > li { font-size: 14px; line-height: 20px; }
+  .directionLabel { padding: 8px 4px; }
+  .directionTooltip { inline-size: min(240px, calc(100vw - 112px)); }
+  .directions > li:nth-child(2) .directionTooltip { inset-inline-start: 0; translate: none; }
+  .directions > li:nth-child(3) .directionTooltip { inset-inline-start: auto; inset-inline-end: 0; translate: none; }
+  .scene { inset: 0; }
+  .sceneFrame { position: relative; inset: auto; justify-self: end; inline-size: min(100%, 420px); margin-block-start: 16px; translate: 8px 0; }
 }
