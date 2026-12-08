@@ -18,7 +18,6 @@ const roadSections = [
   { id: "vehicle-classes", ru: "Классы авто", en: "Vehicle classes" },
   { id: "toll-fines", ru: "Штрафы", en: "Fines" },
   { id: "gibdd", ru: "ГИБДД", en: "Traffic police" },
-  { id: "asudd", ru: "АСУДД", en: "Traffic control" },
 ] as const;
 
 const companySections = [

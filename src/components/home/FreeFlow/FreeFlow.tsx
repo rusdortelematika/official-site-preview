@@ -1,45 +1,68 @@
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
-import routePin from "../../../assets/icons/home/map-pin.svg?url";
+import routeStart from "../../../assets/pages/home/free-flow/route-start.svg?url";
+import routeEnd from "../../../assets/pages/home/free-flow/route-end.svg?url";
+import routeDots from "../../../assets/pages/home/free-flow/route-dots.svg?url";
+import holidayTree from "../../../assets/pages/home/free-flow/holiday-tree.png";
+import holidaySnowman from "../../../assets/pages/home/free-flow/holiday-snowman.png";
+import holidayGifts from "../../../assets/pages/home/free-flow/holiday-gifts.png";
 import desktopScene from "../../../assets/pages/home/free-flow/scene-desktop.webp";
 import wideScene from "../../../assets/pages/home/free-flow/scene-wide.webp";
 import { createDepthRenderer } from "./depthRenderer";
 import { drawScene, gantryLabel } from "./drawScene";
 import { loadRoadModels, type RoadModels } from "./roadModels";
 import styles from "./FreeFlow.module.css";
+import { mountTitleSnow } from "./titleSnow";
 
 const copy = {
   ru: {
     description: "Масштабный инфраструктурный проект Московской области, в рамках которого построена современная скоростная магистраль протяжённостью 45 км, соединяющая Варшавское шоссе с федеральной трассой М-12 «Восток».",
-    metrics: [
-      { value: "45 км", label: "Протяжённость", headline: "45 км" },
-      { value: "4–6", label: "Полос движения", headline: "От 4 до 6 полос" },
-      { value: "<40 000", label: "Автомобилей в сутки", headline: "<40 000 автомобилей" },
-      { value: "2,5×", label: "Сокращение времени пути", headline: "2,5× сокращение времени пути" },
+    benefitsLabel: "Преимущества Южно-Лыткаринской автодороги",
+    benefits: [
+      { title: "45 км", description: "Новая магистраль" },
+      { title: "Безопасность", description: "Наличие информационных табло" },
+      { title: "Свободный поток", description: "Высокая пропускная способность без остановок" },
+      { title: "Удобный способ оплаты", description: "Оплата транспондером во время поездки и по госномеру после" },
     ],
-    routeLabel: "Маршрут",
-    route: "Солнцево → Железнодорожный",
+    routeLabel: "Маршрут Южно-Лыткаринской автодороги",
+    stops: ["Солнцево", "Бутово", "Видное", "Каширское шоссе", "Молоково", "Лыткарино", "Томилино", "Красково", "Железнодорожный"],
     scene: `Машины проезжают под дорожной рамкой «${gantryLabel}»`,
   },
   en: {
-    description: "A major project to improve the Moscow Region’s road network by building a modern motorway from Solntsevo through Butovo, Vidnoye, Lytkarino and Tomilino to Kraskovo, also known as the South Lytkarino Motorway.",
-    metrics: [
-      { value: "45 km", label: "Length", headline: "45 km" },
-      { value: "4–6", label: "Lanes", headline: "4 to 6 lanes" },
-      { value: "<40,000", label: "Vehicles per day", headline: "<40,000 vehicles per day" },
-      { value: "2.5×", label: "Reduction in travel time", headline: "2.5× shorter travel time" },
+    description: "A major infrastructure project in the Moscow Region: a modern 45 km motorway connecting Varshavskoye Highway with the M-12 Vostok federal motorway.",
+    benefitsLabel: "South Lytkarino Motorway benefits",
+    benefits: [
+      { title: "45 km", description: "A new motorway" },
+      { title: "Safety", description: "Road information signs" },
+      { title: "Free flow", description: "High traffic capacity without stopping" },
+      { title: "Convenient payment", description: "Pay by transponder during your trip or by number plate afterwards" },
     ],
-    routeLabel: "Route",
-    route: "Solntsevo → Zheleznodorozhny",
+    routeLabel: "South Lytkarino Motorway route",
+    stops: ["Solntsevo", "Butovo", "Vidnoye", "Kashirskoye Highway", "Molokovo", "Lytkarino", "Tomilino", "Kraskovo", "Zheleznodorozhny"],
     scene: "A car and a truck pass under a RusDor Telematika gantry",
   },
 };
 
+// These transparent model renders use the road's orthographic camera and lighting.
+const decorations = [
+  { key: "tree", asset: holidayTree, x: 282.39645, y: 417, width: 75.20708, height: 96.93671 },
+  { key: "snowman", asset: holidaySnowman, x: 260.67633, y: 462, width: 55.64735, height: 76.93038 },
+  { key: "gifts", asset: holidayGifts, x: 326.20636, y: 486, width: 40.58725, height: 43.49789 },
+  { key: "gantry-gifts", asset: holidayGifts, x: 916, y: 556, width: 43, height: 46.08366 },
+];
+
 export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en" }) {
   const [locale, setLocale] = useState(initialLocale);
+  const titleLineRef = useRef<HTMLSpanElement>(null);
+  const titleSnowRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const decorationsRef = useRef<HTMLDivElement>(null);
   const text = copy[locale];
+
+  useLayoutEffect(() => {
+    if (titleLineRef.current && titleSnowRef.current) return mountTitleSnow(titleLineRef.current, titleSnowRef.current);
+  }, [locale]);
 
   useLayoutEffect(() => {
     const stage = stageRef.current;
@@ -84,6 +107,13 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
       const layout = tariffs && tariffs.top > top && tariffs.top < bounds.bottom
         ? { left: tariffs.left - bounds.left, top: tariffs.top - top, width: tariffs.width }
         : undefined;
+      // Keep the decorations in the road's coordinate space, including wide-screen crops.
+      const decorationsLayer = decorationsRef.current;
+      if (decorationsLayer && layout) {
+        decorationsLayer.style.setProperty("--scene-left", `${layout.left}px`);
+        decorationsLayer.style.setProperty("--scene-bottom", `${layout.top}px`);
+        decorationsLayer.style.setProperty("--scene-unit", `${layout.width / 1360}px`);
+      }
       const viewportHeight = window.innerHeight;
       const start = Math.min(top + window.scrollY, viewportHeight);
       const distance = Math.min(height, viewportHeight * 0.7);
@@ -132,7 +162,7 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
       if (!reducedMotion.matches) schedule();
     };
     const onBeforeSwap = (event: TransitionBeforeSwapEvent) => {
-      const homePaths = ["/", "/en/"];
+      const homePaths = [import.meta.env.BASE_URL, `${import.meta.env.BASE_URL}en/`];
       const changingLanguage = event.navigationType !== "traverse"
         && event.from.pathname !== event.to.pathname
         && homePaths.includes(event.from.pathname)
@@ -198,16 +228,33 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
     <section id="free-flow" class={styles.hero} aria-labelledby="free-flow-title">
       <div class={styles.intro}>
         <h1 id="free-flow-title" class={styles.heading}>
-          {locale === "ru" ? (
-            <>
-              <span>Ю</span>жно-<span>Л</span>ыткаринская<br />
-              <span>А</span>втодорога
-            </>
-          ) : (
-            <>South Lytkarino<br />Motorway</>
-          )}
+          <span ref={titleLineRef} class={styles.titleLine}>
+            {locale === "ru" ? <><span class={styles.initial}>Ю</span>жно-<span class={styles.initial}>Л</span>ыткаринская</> : "South Lytkarino"}
+            <canvas ref={titleSnowRef} class={styles.titleSnow} aria-hidden="true" />
+          </span><br />
+          {locale === "ru" ? <><span class={styles.initial}>А</span>втодорога</> : "Motorway"}
         </h1>
         <p class={styles.description}>{text.description}</p>
+        <div class={styles.routeAndDecorations}>
+          <ol class={styles.routeStops} aria-label={text.routeLabel}>
+            {text.stops.map((stop, index) => (
+              <li key={stop}>
+                <span class={styles.routeMarker} aria-hidden="true">
+                  {index === 0 ? <img src={routeStart} alt="" />
+                    : index === text.stops.length - 1 ? <img src={routeEnd} alt="" />
+                      : <img src={routeDots} alt="" />}
+                </span>
+                <span>{stop}</span>
+              </li>
+            ))}
+          </ol>
+          <div class={styles.compactDecorations} aria-hidden="true">
+            {decorations.slice(0, 3).map(({ key, asset, x, y, width, height }) => (
+              <img key={key} src={asset.src} width={asset.width} height={asset.height} alt="" decoding="async"
+                style={{ left: `${(x - 260) / 106 * 100}%`, top: `${(y - 417) / 122 * 100}%`, width: `${width / 106 * 100}%`, height: `${height / 122 * 100}%` }} />
+            ))}
+          </div>
+        </div>
       </div>
 
       <div class={styles.panel}>
@@ -219,24 +266,23 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
             </picture>
           </noscript>
           <canvas ref={canvasRef} aria-hidden="true" />
-        </div>
-
-        <div class={styles.details}>
-          <ul class={styles.metrics} role="list">
-            {text.metrics.map(({ value, label, headline }) => (
-              <li class={styles.metric} key={label}>
-                <span class={styles.headline}>{headline}</span>
-                <span class={styles.value}>{value}</span>
-                <span class={styles.label}>{label}</span>
-              </li>
+          <div ref={decorationsRef} class={styles.decorations} aria-hidden="true">
+            {decorations.map(({ key, asset, x, y, width, height }) => (
+              <img key={key} data-decoration={key} src={asset.src} width={asset.width} height={asset.height} alt="" decoding="async"
+                style={{ "--x": x, "--y": y, "--width": width, "--height": height }} />
             ))}
-          </ul>
-          <p class={styles.route}>
-            <img src={routePin} width="22" height="22" alt="" />
-            <span><span class={styles.routeLabel}>{text.routeLabel}: </span>{text.route}</span>
-          </p>
+          </div>
         </div>
       </div>
+
+      <dl class={styles.benefits} aria-label={text.benefitsLabel}>
+        {text.benefits.map((benefit) => (
+          <div key={benefit.title}>
+            <dt>{benefit.title}</dt>
+            <dd>{benefit.description}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

@@ -8,7 +8,6 @@ import PaymentMethods from '../../components/road/PaymentMethods/PaymentMethods'
 import VehicleClasses from '../../components/road/VehicleClasses/VehicleClasses';
 import TollFines from '../../components/road/TollFines/TollFines';
 import TrafficPolice from '../../components/road/TrafficPolice/TrafficPolice';
-import TrafficManagement from '../../components/road/TrafficManagement/TrafficManagement';
 
 export function getStaticPaths() {
   return [{ params: { locale: undefined } }, { params: { locale: 'en' } }];
@@ -38,5 +37,4 @@ const titles = {
   <VehicleClasses locale={locale} />
   <TollFines locale={locale} />
   <TrafficPolice locale={locale} />
-  <TrafficManagement locale={locale} />
 </SiteLayout>

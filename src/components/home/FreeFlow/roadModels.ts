@@ -1,4 +1,7 @@
 import modelUrl from "../../../assets/pages/home/free-flow/road-models.json?url";
+import { createGantrySnow } from "./gantrySnow";
+import { createTruckGarland } from "./truckGarland";
+import burgundyTexture from "../../../assets/pages/home/free-flow/truck-burgundy.webp?url";
 import type { MeshInstance, MeshPart, Point3 } from "./depthRenderer";
 
 type Vehicle = {
@@ -15,7 +18,7 @@ type ModelData = {
   truck: Vehicle;
 };
 
-function prepare({ vertices, body, wheels, uv }: Vehicle, unlit = false) {
+function prepare({ vertices, body, wheels, uv }: Vehicle, unlit = false, garland?: readonly MeshPart[]) {
   return {
     body: { vertices, indices: body, uv },
     wheels: wheels.map(({ position, radius, indices }) => ({
@@ -24,6 +27,7 @@ function prepare({ vertices, body, wheels, uv }: Vehicle, unlit = false) {
       packed: { vertices, indices, uv },
     })),
     unlit,
+    garland,
   };
 }
 
@@ -35,15 +39,16 @@ export async function loadRoadModels(signal: AbortSignal) {
   let truckTexture: HTMLImageElement | undefined;
   if (data.truck.texture) {
     const image = new Image();
-    image.src = data.truck.texture;
+    image.src = burgundyTexture;
     truckTexture = await image.decode().then(() => image, () => undefined);
   }
 
   signal.throwIfAborted();
   return {
     frame: data.frame,
+    snow: createGantrySnow(data.frame),
     car: prepare(data.car),
-    truck: prepare(data.truck, true),
+    truck: prepare(data.truck, true, createTruckGarland()),
     truckTexture,
   };
 }
@@ -69,6 +74,7 @@ export function vehicleMeshes(
 
   return [
     { packed: vehicle.body, pose, unlit: vehicle.unlit, texture },
+    ...(vehicle.garland ? [{ parts: vehicle.garland, pose, unlit: true }] : []),
     ...vehicle.wheels.map(({ packed, position, radius }) => {
       const angle = -travel / radius;
       const wheelCos = Math.cos(angle);

@@ -8,13 +8,12 @@ const copy = {
     open: "Открыть навигацию по странице",
     close: "Закрыть навигацию по странице",
     links: [
-      { id: "passage-recording", label: "Фиксация поездки" },
+      { id: "passage-recording", label: "Фиксация проезда" },
       { id: "transponders", label: "Транспондеры" },
       { id: "payment-methods", label: "Способы оплаты" },
       { id: "vehicle-classes", label: "Классы авто" },
       { id: "toll-fines", label: "Штрафы" },
       { id: "gibdd", label: "ГИБДД" },
-      { id: "asudd", label: "АСУДД" },
     ],
   },
   en: {
@@ -28,7 +27,6 @@ const copy = {
       { id: "vehicle-classes", label: "Vehicle classes" },
       { id: "toll-fines", label: "Fines" },
       { id: "gibdd", label: "Traffic police" },
-      { id: "asudd", label: "Traffic control" },
     ],
   },
 };

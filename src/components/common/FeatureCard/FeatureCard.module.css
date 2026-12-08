@@ -86,7 +86,7 @@
 }
 
 .title {
-  max-inline-size: 100%;
+  max-inline-size: var(--card-title-max-width, 100%);
   font-size: var(--card-title-size, var(--text-rdt-card));
   font-weight: 700;
   line-height: var(--card-title-line-height, var(--text-rdt-card--line-height));

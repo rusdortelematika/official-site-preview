@@ -22,7 +22,7 @@ const navigation = [
   [
     { key: "trafficPolice", ru: "ГИБДД", en: "Traffic Police" },
     { key: "mobileApp", ru: "Мобильное приложение", en: "Mobile App" },
-    { key: "trafficManagement", ru: "АСУДД", en: "Traffic Management" },
+    { key: "feedback", ru: "Форма обратной связи", en: "Feedback form" },
   ],
 ] as const;
 
@@ -64,10 +64,10 @@ export function Footer({ locale = "ru", links, compact = false }: FooterProps) {
     passageRecording: `${roadHref}#passage-recording`,
     contacts: `${homeHref}contacts/`,
     mobileApp: `${homeHref}app/`,
+    feedback: `${homeHref}contacts/#feedback-form`,
     company: companyHref,
     documents: `${companyHref}#company-documents`,
     trafficPolice: `${roadHref}#gibdd`,
-    trafficManagement: `${roadHref}#asudd`,
     ...links,
   };
 

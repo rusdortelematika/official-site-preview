@@ -22,9 +22,9 @@
   grid-template-areas:
     "mobileApp mobileApp"
     "police police"
-    "safety safety"
+    "recording recording"
     "payment tariffs"
-    "traffic traffic";
+    "transponders transponders";
   grid-template-rows: minmax(290px, auto) minmax(152px, auto) minmax(158px, auto) minmax(170px, auto) minmax(148px, auto);
 }
 
@@ -40,16 +40,17 @@
   grid-area: police;
 }
 
-.safety,
+.recording,
 .tariffs {
   --card-icon-scale: 83%;
 }
 
-.safety {
+.recording {
+  --card-title-max-width: 60%;
   --art-width: 28%;
   --art-ratio: 98 / 96.23;
 
-  grid-area: safety;
+  grid-area: recording;
 }
 
 .payment,
@@ -84,14 +85,14 @@
   grid-area: tariffs;
 }
 
-.traffic {
-  --card-icon-scale: 91%;
-  --art-width: 30%;
-  --art-right: 20px;
-  --art-bottom: -9px;
-  --art-ratio: 176 / 213;
+.transponders {
+  --card-icon-scale: 100%;
+  --art-width: 44%;
+  --art-right: 4px;
+  --art-bottom: 20px;
+  --art-ratio: 4 / 3;
 
-  grid-area: traffic;
+  grid-area: transponders;
 }
 
 .art {
@@ -160,8 +161,8 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
     grid-template-areas:
       "mobileApp mobileApp mobileApp police police police"
-      "mobileApp mobileApp mobileApp safety safety safety"
-      "payment payment tariffs tariffs traffic traffic";
+      "mobileApp mobileApp mobileApp recording recording recording"
+      "payment payment tariffs tariffs transponders transponders";
     grid-template-rows: repeat(2, minmax(179px, auto)) minmax(178px, auto);
   }
 
@@ -169,7 +170,7 @@
     --art-width: 48.89%;
   }
 
-  .safety {
+  .recording {
     --art-width: 29.167%;
     --art-right: 12px;
   }
@@ -197,9 +198,10 @@
     --art-top: 67.54px;
   }
 
-  .traffic {
-    --art-width: 46.875%;
-    --art-right: 8px;
+  .transponders {
+    --art-width: 44%;
+    --art-right: 4px;
+    --art-bottom: 28px;
   }
 }
 
@@ -236,10 +238,10 @@
     --art-bottom: 5px;
   }
 
-  .safety {
+  .recording {
     --card-label-gap: 11px;
     --art-width: 24.85%;
-    --art-right: 18.114%;
+    --art-right: 9%;
     --art-bottom: 11px;
   }
 
@@ -262,16 +264,22 @@
   .tariffs {
     --card-icon-size: 33px;
     --card-label-gap: 19px;
-    --art-width: 47.955%;
-    --art-right: 9%;
+    --art-width: 43%;
+    --art-right: 2%;
     --art-top: 35px;
   }
 
-  .traffic {
+  .transponders {
     --card-icon-size: 34px;
     --card-label-gap: 18px;
-    --art-width: 40.37%;
-    --art-right: 13.76%;
-    --art-bottom: -27px;
+    --art-width: 44%;
+    --art-right: 4px;
+    --art-bottom: 28px;
+  }
+}
+
+@media (min-width: 1120px) and (max-width: 1279px) {
+  .transponders {
+    --art-width: 36%;
   }
 }

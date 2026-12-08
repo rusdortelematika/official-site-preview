@@ -17,7 +17,6 @@ export function getStaticPaths() {
 }
 
 const locale = Astro.params.locale === "en" ? "en" : "ru";
-const notFoundHref = locale === "en" ? `${import.meta.env.BASE_URL}en/404/` : `${import.meta.env.BASE_URL}404.html`;
 const titles = {
   ru: "РусДор Телематика",
   en: "RusDor Telematika",
@@ -31,7 +30,7 @@ const titles = {
     <Tariffs client:load locale={locale} />
   </DevelopmentRibbon>
   <RouteMap client:load locale={locale} />
-  <AboutRoad locale={locale} notFoundHref={notFoundHref} />
+  <AboutRoad locale={locale} />
   <AboutCompany locale={locale} href={`${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}rdt/#company-documents`} />
   <Contacts locale={locale} />
 </SiteLayout>

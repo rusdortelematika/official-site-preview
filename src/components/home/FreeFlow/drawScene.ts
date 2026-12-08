@@ -180,7 +180,7 @@ export function drawScene(
   drawRoad(ctx, d, width, height, renderer && models ? modelOpacity : 0);
   if (!renderer || !models) return true;
 
-  const { frame, car, truck, truckTexture } = models;
+  const { frame, snow, car, truck, truckTexture } = models;
   const distance = narrow ? 345 : 490;
   const truckX = distance * (1 - 2 * progress);
   const carX = distance * (-.87 + 1.91 * progress);
@@ -193,6 +193,7 @@ export function drawScene(
   const carHeading = heading(carX);
   const rendered = renderer.draw(ctx.canvas.width, ctx.canvas.height, width, height, project, [-.5893, .5893, .639], [
     { parts: frame },
+    { parts: snow, unlit: true },
     ...vehicleMeshes(truck, truckX, truckY, truckHeading, distance * 2 * progress, truckTexture, truckScale),
     ...vehicleMeshes(car, carX, carY, carHeading, distance * 1.91 * progress, undefined, carScale),
   ]);
