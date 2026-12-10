@@ -78,6 +78,7 @@
 }
 
 .categoryIcon {
+  mask-image: var(--category-icon);
   flex: none;
   inline-size: 40px;
   block-size: 40px;
@@ -138,6 +139,7 @@
 }
 
 .selectIcon {
+  mask-image: var(--field-icon);
   position: absolute;
   inset-inline-start: 16px;
   inset-block-start: 50%;
@@ -371,15 +373,21 @@
 }
 
 .perforation img {
-  position: absolute;
-  inset-block-start: 0;
+  display: block;
 }
 
-.perforation img:first-child {
+.perforation picture {
+  position: absolute;
+  inset-block-start: 0;
+  inline-size: 24px;
+  block-size: 24px;
+}
+
+.perforation picture:first-child {
   inset-inline-start: -12px;
 }
 
-.perforation img:last-child {
+.perforation picture:last-child {
   inset-inline-end: -12px;
 }
 
@@ -692,4 +700,129 @@
   .receiptCategory {
     margin-inline: 0;
   }
+}
+
+
+@media (max-width: 767px) {
+  .section {
+    --tariff-unit: clamp(.835821px, calc((100vw - 40px) / 335), 1.19403px);
+  }
+
+  .panels { gap: calc(10 * var(--tariff-unit)); }
+
+  .form {
+    gap: 0;
+    padding: calc(20 * var(--tariff-unit) - 1px);
+    border-radius: calc(20 * var(--tariff-unit));
+  }
+
+  .categories legend {
+    inline-size: 100%;
+    margin-block-end: calc(18 * var(--tariff-unit));
+    text-align: center;
+    font-size: clamp(16px, calc(18 * var(--tariff-unit)), 21.5px);
+    line-height: calc(12 * var(--tariff-unit));
+  }
+
+  .categoryList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(11 * var(--tariff-unit));
+  }
+
+  .category {
+    justify-content: flex-start;
+    gap: calc(12 * var(--tariff-unit));
+    min-block-size: calc(50 * var(--tariff-unit));
+    padding: calc(8 * var(--tariff-unit)) calc(16 * var(--tariff-unit));
+    border-radius: calc(10 * var(--tariff-unit));
+    font-size: clamp(13px, calc(15 * var(--tariff-unit)), 17.91px);
+    line-height: calc(24 * var(--tariff-unit));
+  }
+
+  .categoryIcon {
+    inline-size: calc(40 * var(--tariff-unit));
+    block-size: calc(26.6667 * var(--tariff-unit));
+    mask-image: var(--mobile-category-icon);
+  }
+
+  .routeFields {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .field {
+    gap: calc(1 * var(--tariff-unit));
+    font-size: clamp(14px, calc(16 * var(--tariff-unit)), 19.1px);
+    line-height: calc(24 * var(--tariff-unit));
+  }
+
+  .select { border-radius: calc(12 * var(--tariff-unit)); }
+  .selectIcon {
+    inset-inline-start: calc(13 * var(--tariff-unit));
+    inline-size: calc(24 * var(--tariff-unit));
+    block-size: calc(24 * var(--tariff-unit));
+    mask-size: calc(15.9 * var(--tariff-unit)) calc(19.9 * var(--tariff-unit));
+  }
+  .from .selectIcon { mask-image: url("../../../assets/pages/home/tariffs/mobile/pin-from.svg"); }
+  .to .selectIcon { mask-image: url("../../../assets/pages/home/tariffs/mobile/pin-to.svg"); }
+  .select select {
+    block-size: calc(50 * var(--tariff-unit));
+    padding-inline: calc(42 * var(--tariff-unit)) calc(44 * var(--tariff-unit));
+    background-image: url("../../../assets/pages/home/tariffs/mobile/chevron.svg");
+    background-position: right calc(18 * var(--tariff-unit)) center;
+    background-size: calc(13.9 * var(--tariff-unit)) calc(7.9 * var(--tariff-unit));
+    font-size: clamp(16px, calc(16 * var(--tariff-unit)), 19.1px);
+  }
+  .paymentField .selectIcon {
+    mask-image: var(--mobile-payment-icon);
+    mask-size: calc(20.3615 * var(--tariff-unit)) calc(13.9 * var(--tariff-unit));
+  }
+  .paymentField[data-payment="transponder"] .selectIcon {
+    mask-size: calc(20 * var(--tariff-unit)) calc(20 * var(--tariff-unit));
+  }
+  .swap { display: none; }
+  .options { gap: calc(25 * var(--tariff-unit)); }
+  .actionButton {
+    min-block-size: calc(50 * var(--tariff-unit));
+    padding: calc(12 * var(--tariff-unit)) calc(20 * var(--tariff-unit));
+    border-radius: calc(12 * var(--tariff-unit));
+    font-size: clamp(16px, calc(18 * var(--tariff-unit)), 21.5px);
+    line-height: calc(24 * var(--tariff-unit));
+  }
+
+  .ticket {
+    grid-template-rows: calc(59 * var(--tariff-unit)) calc(24 * var(--tariff-unit)) minmax(min-content, 1fr);
+    min-block-size: calc(222 * var(--tariff-unit));
+    border-radius: calc(20 * var(--tariff-unit));
+  }
+  .summary { gap: 0; padding: calc(20 * var(--tariff-unit)) calc(20 * var(--tariff-unit)) 0; }
+  .itinerary { display: none; }
+  .metrics { gap: calc(24 * var(--tariff-unit)); }
+  .metrics div { gap: 0; }
+  .metrics dt { font-size: calc(14 * var(--tariff-unit)); line-height: calc(21 * var(--tariff-unit)); }
+  .metrics dd { font-size: calc(24 * var(--tariff-unit)); line-height: calc(16 * var(--tariff-unit)); }
+  .perforation { block-size: calc(24 * var(--tariff-unit)); }
+  .perforation span { margin-inline: calc(24 * var(--tariff-unit)); }
+  .perforation picture, .perforation img { inline-size: calc(24 * var(--tariff-unit)); block-size: calc(24 * var(--tariff-unit)); }
+  .perforation picture:first-child { inset-inline-start: calc(-12 * var(--tariff-unit)); }
+  .perforation picture:last-child { inset-inline-end: calc(-12 * var(--tariff-unit)); }
+  .ticketBottom {
+    min-block-size: 0;
+    gap: calc(15 * var(--tariff-unit));
+    padding: 0 calc(20 * var(--tariff-unit)) calc(13 * var(--tariff-unit));
+  }
+  .estimate { display: flex; flex-direction: column; gap: calc(7 * var(--tariff-unit)); }
+  .priceLabel { font-size: calc(20 * var(--tariff-unit)); line-height: calc(24 * var(--tariff-unit)); }
+  .price {
+    --ticket-price-size: calc(44 * var(--tariff-unit));
+    align-items: flex-start;
+    min-block-size: calc(32 * var(--tariff-unit));
+    line-height: calc(28 * var(--tariff-unit));
+  }
+  .disclaimer { text-align: center; font-size: calc(10 * var(--tariff-unit)); line-height: calc(16 * var(--tariff-unit)); }
+  .disclaimerMark { font-weight: 900; }
+  .saving { flex-wrap: wrap; justify-content: center; }
+  .pendingPrice { min-block-size: calc(32 * var(--tariff-unit)); font-size: calc(24 * var(--tariff-unit)); }
+  .error { margin-block-start: 12px; }
 }

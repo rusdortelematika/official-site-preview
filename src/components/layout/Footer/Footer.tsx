@@ -1,32 +1,42 @@
 import envelopeIcon from "../../../assets/icons/home/footer-envelope.svg?url";
 import type { HeaderLocale } from "../Header/Header";
 import divider from "../../../assets/components/footer/divider.svg?url";
+import mobileDivider from "../../../assets/components/footer/mobile-divider.svg?url";
+import mobileBrandMark from "../../../assets/components/footer/mobile-brand-mark.svg?url";
 import styles from "./Footer.module.css";
 
+const navigationItems = {
+  cookies: { ru: "Настройки cookie", en: "Cookie settings" },
+  road: { ru: "О дороге", en: "About the Road" },
+  map: { ru: "Карта", en: "Map" },
+  tariffs: { ru: "Тарифы", en: "Tolls" },
+  passageRecording: { ru: "Фиксация проезда", en: "Passage Recording" },
+  contacts: { ru: "Контакты", en: "Contacts" },
+  company: { ru: "О компании", en: "About Us" },
+  security: { ru: "Транспортная безопасность", en: "Transport Security" },
+  documents: { ru: "Документы компании", en: "Company Documents" },
+  trafficPolice: { ru: "ГИБДД", en: "Traffic Police" },
+  mobileApp: { ru: "Мобильное приложение", en: "Mobile App" },
+  feedback: { ru: "Форма обратной связи", en: "Feedback form" },
+  transponders: { ru: "Транспондеры", en: "Transponders" },
+  vehicleClasses: { ru: "Классы авто", en: "Vehicle classes" },
+  fines: { ru: "Штрафы", en: "Fines" },
+} as const;
+
+type FooterItem = keyof typeof navigationItems;
+type FooterDestination = FooterItem | "max" | "vk";
+
 const navigation = [
-  [
-    { key: "cookies", ru: "Настройки cookie", en: "Cookie settings" },
-    { key: "road", ru: "О дороге", en: "About the Road" },
-    { key: "map", ru: "Карта", en: "Map" },
-  ],
-  [
-    { key: "tariffs", ru: "Тарифы", en: "Tolls" },
-    { key: "passageRecording", ru: "Фиксация проезда", en: "Passage Recording" },
-    { key: "contacts", ru: "Контакты", en: "Contacts" },
-  ],
-  [
-    { key: "company", ru: "О компании", en: "About Us" },
-    { key: "security", ru: "Транспортная безопасность", en: "Transport Security" },
-    { key: "documents", ru: "Документы компании", en: "Company Documents" },
-  ],
-  [
-    { key: "trafficPolice", ru: "ГИБДД", en: "Traffic Police" },
-    { key: "mobileApp", ru: "Мобильное приложение", en: "Mobile App" },
-    { key: "feedback", ru: "Форма обратной связи", en: "Feedback form" },
-  ],
+  ["cookies", "road", "map"],
+  ["tariffs", "passageRecording", "contacts"],
+  ["company", "security", "documents"],
+  ["trafficPolice", "mobileApp", "feedback"],
 ] as const;
 
-type FooterDestination = (typeof navigation)[number][number]["key"] | "max" | "vk";
+const mobileNavigation = [
+  ["cookies", "road", "company", "tariffs", "map", "contacts"],
+  ["mobileApp", "feedback", "documents", "transponders", "vehicleClasses", "fines"],
+] as const;
 
 const copy = {
   ru: {
@@ -68,41 +78,44 @@ export function Footer({ locale = "ru", links, compact = false }: FooterProps) {
     company: companyHref,
     documents: `${companyHref}#company-documents`,
     trafficPolice: `${roadHref}#gibdd`,
+    transponders: `${roadHref}#transponders`,
+    vehicleClasses: `${roadHref}#vehicle-classes`,
+    fines: `${roadHref}#toll-fines`,
     ...links,
   };
+
+  const renderColumns = (columns: readonly (readonly FooterItem[])[]) => columns.map(column => (
+    <ul class={styles.column} key={column[0]}>
+      {column.map(key => {
+        const href = destinations[key];
+        return <li key={key}>
+          <a href={href} role={href ? undefined : "link"} aria-disabled={href ? undefined : true}>
+            {navigationItems[key][locale]}
+          </a>
+        </li>;
+      })}
+    </ul>
+  ));
 
   return (
     <footer class={`${styles.footer}${compact ? ` ${styles.compact}` : ""}`} lang={locale}>
       <img class={styles.divider} src={divider} alt="" width="1360" height="2" />
+      <img class={styles.mobileDivider} src={mobileDivider} alt="" width="335" height="1" />
 
       <div class={styles.identity}>
         <a class={styles.brand} href={homeHref}>
-          <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width="80" height="80" />
+          <img class={styles.desktopBrandMark} src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width="80" height="80" />
+          <img class={styles.mobileBrandMark} src={mobileBrandMark} alt="" width="43" height="43" />
           <span>{labels.brand}</span>
         </a>
         <p class={styles.copyright}>{labels.copyright}</p>
       </div>
 
       <nav class={styles.navigation} aria-label={labels.navigation}>
-        {navigation.map((column) => (
-          <ul class={styles.column} key={column[0].key}>
-            {column.map((item) => {
-              const href = destinations[item.key];
-
-              return (
-                <li key={item.key}>
-                  <a
-                    href={href}
-                    role={href ? undefined : "link"}
-                    aria-disabled={href ? undefined : true}
-                  >
-                    {item[locale]}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        ))}
+        {renderColumns(navigation)}
+      </nav>
+      <nav class={styles.mobileNavigation} aria-label={labels.navigation}>
+        {renderColumns(mobileNavigation)}
       </nav>
 
       <div class={styles.contacts}>

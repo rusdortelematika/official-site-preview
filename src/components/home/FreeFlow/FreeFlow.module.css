@@ -271,3 +271,56 @@
 @media (width > 1920px) {
   .stage { clip-path: inset(0 calc((1920px - var(--container-rdt-content)) / 2) 0 0); }
 }
+
+
+@media (max-width: 767px) {
+  .hero {
+    --mobile-hero-unit: clamp(.835821px, calc((100vw - 40px) / 335), 1.19403px);
+    gap: 0;
+    margin-block: calc(5 * var(--mobile-hero-unit)) calc(20 * var(--mobile-hero-unit));
+  }
+
+  .heading {
+    font-size: clamp(20px, calc(24 * var(--mobile-hero-unit)), 28.66px);
+    line-height: calc(24 * var(--mobile-hero-unit));
+  }
+  .titleSnow, .panel, .benefits { display: none; }
+
+  .description {
+    inline-size: calc(332 * var(--mobile-hero-unit));
+    max-inline-size: 100%;
+    margin-block-start: calc(7 * var(--mobile-hero-unit));
+    margin-inline-start: 0;
+    padding-inline: calc(12 * var(--mobile-hero-unit)) calc(15.7 * var(--mobile-hero-unit));
+    border-inline-start-width: calc(3 * var(--mobile-hero-unit));
+    font-size: clamp(13px, calc(15 * var(--mobile-hero-unit)), 17.91px);
+    line-height: calc(22 * var(--mobile-hero-unit));
+  }
+
+  .routeAndDecorations {
+    display: grid;
+    grid-template-columns: calc(166 * var(--mobile-hero-unit)) minmax(0, 1fr);
+    gap: calc(25 * var(--mobile-hero-unit));
+    margin-block-start: calc(5 * var(--mobile-hero-unit));
+  }
+  .routeStops {
+    display: grid;
+    grid-template-rows: repeat(7, calc(20 * var(--mobile-hero-unit))) calc(24 * var(--mobile-hero-unit));
+    padding-block-end: calc(1 * var(--mobile-hero-unit));
+    font-size: clamp(12px, calc(14 * var(--mobile-hero-unit)), 16.72px);
+    line-height: calc(24 * var(--mobile-hero-unit));
+  }
+  .routeStops li { min-block-size: calc(24 * var(--mobile-hero-unit)); gap: calc(8 * var(--mobile-hero-unit)); }
+  .routeStops li > span:last-child { white-space: nowrap; }
+  .routeMarker { inline-size: calc(24 * var(--mobile-hero-unit)); block-size: calc(24 * var(--mobile-hero-unit)); }
+  .routeMarker picture { display: grid; place-items: center; }
+  .routeMarker img { inline-size: calc(16 * var(--mobile-hero-unit)); block-size: auto; }
+  .routeStops li:not(:first-child):not(:last-child) img { inline-size: calc(3 * var(--mobile-hero-unit)); }
+  .compactDecorations {
+    inline-size: calc(144 * var(--mobile-hero-unit));
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    justify-self: end;
+    margin-block-start: calc(1 * var(--mobile-hero-unit));
+  }
+}

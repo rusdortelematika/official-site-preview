@@ -96,10 +96,11 @@
 
 @media (max-width: 767px) {
   .actions {
-    --floating-button-size: 56px;
-    --floating-edge: max(16px, env(safe-area-inset-right, 0px));
+    --floating-button-size: clamp(40px, calc(20vw - 32px), 56px);
+    --floating-chat-size: clamp(22px, calc(12.307692vw - 22.153846px), 32px);
+    --floating-edge: max(20px, env(safe-area-inset-right, 0px));
     inset-inline-end: var(--floating-edge);
-    inset-block-end: max(16px, env(safe-area-inset-bottom, 0px));
+    inset-block-end: max(20px, env(safe-area-inset-bottom, 0px));
   }
 
   .scrollTop {
@@ -196,4 +197,12 @@
   .channel { transition: transform 160ms ease; }
   .channelLabel { transition: opacity 160ms ease, transform 160ms ease, visibility 160ms; }
   .channel:hover, .channel:focus-visible { transform: scale(1.06); }
+}
+
+@media (max-width: 767px) {
+  :global(html[data-mobile-menu-open]) .actions {
+    z-index: 30;
+  }
+  :global(html[data-mobile-menu-open]) .scrollTop,
+  .actions[data-footer-visible] .scrollTop { display: none; }
 }

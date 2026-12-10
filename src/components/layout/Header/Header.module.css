@@ -444,3 +444,11 @@
 }
 
 .navigation a[aria-current="page"] { color: var(--color-rdt-primary); font-weight: 600; }
+
+/* The new phone bar replaces only the old two-row mobile navigation. */
+@media (max-width: 767px) {
+  .responsive:not(.paymentHeader) { display: block; inline-size: 100%; min-inline-size: 0; min-block-size: 0; margin: 0; padding: 0; }
+  .responsive:not(.paymentHeader) > .brand,
+  .responsive:not(.paymentHeader) > .navigation,
+  .responsive:not(.paymentHeader) > .actions { display: none; }
+}

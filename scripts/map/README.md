@@ -1,6 +1,6 @@
 # Route comparison data
 
-`public/data/map/alternatives.geojson` contains 42 precomputed, directional routes for the seven development tariff stops. The browser selects an exact `from` / `to` pair locally and never calls a routing provider.
+`public/data/map/alternatives.geojson` contains 30 precomputed, directional routes for the six development tariff stops. The browser selects an exact `from` / `to` pair locally and never calls a routing provider.
 
 Source: Valhalla / OpenStreetMap, ODbL-1.0. Snapshot date, routing profile and access points are recorded in the collection metadata. Access points are on nearby public streets rather than the toll-road deck. Reverse directions have independent geometry and travel times.
 
@@ -9,3 +9,5 @@ The snapshot avoids sections of the supplied YULA geometry and was checked for `
 When stops or the road network change, regenerate/review every affected ordered pair using the recorded access points and an automobile route excluding YULA and tolled segments. Save the full road geometry, routing-engine distance and time, bilingual label, `price: 0` and `hasToll: false`. Never substitute the full route, draw straight connectors, or reverse the other direction as a fallback. Missing/invalid data is shown as unavailable.
 
 Verify with `node --experimental-strip-types --test scripts/map/*.test.mjs scripts/tariffs/*.test.mjs`.
+
+The selected route defaults to Butovo → Zheleznodorozhny. Butovo marks the western road entrance, so the full selected trip covers the entire carriageway in either direction. Toll-free alternatives use the corresponding western public-road access point.

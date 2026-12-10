@@ -9,6 +9,8 @@ const config = validateConfig(data);
 test('default route has one price and route metrics, without weekday or time bands', () => {
   const result = calculate(config, config.defaults);
   assert.equal(config.defaults.payment, 'card');
+  assert.equal(config.defaults.from, 'butovo');
+  assert.equal(config.defaults.to, 'zheleznodorozhny');
   assert.equal(result.price, 25000);
   assert.equal(result.discount, 0);
   assert.equal(result.distanceKm, 45);

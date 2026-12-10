@@ -587,12 +587,15 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
               <p class={styles.selectedStops}>
                 {selectedRoute ? <>
                   <span class={styles.stopLabel}>
-                    <span class={styles.pinSlot} data-stop="start" style={{ maskImage: `url("${pinIcon}")` }} aria-hidden="true" />
+                    <span class={styles.pinSlot} data-stop="start" style={{ "--pin-icon": `url("${pinIcon}")` }} aria-hidden="true" />
                     <span>{selectedRoute.fromLabel}</span>
                   </span>
-                  <span aria-hidden="true">→</span>
+                  <span class={styles.routeArrow} aria-hidden="true">→</span>
+                  <button type="button" class={styles.mobileSwapDirection} aria-label={text.swap} title={text.swap}
+                    disabled={selectedRoute.from === selectedRoute.to}
+                    onClick={() => document.dispatchEvent(new Event("rdt:tariff-swap-direction"))}>→</button>
                   <span class={styles.stopLabel}>
-                    <span class={styles.pinSlot} data-stop="end" style={{ maskImage: `url("${pinIcon}")` }} aria-hidden="true" />
+                    <span class={styles.pinSlot} data-stop="end" style={{ "--pin-icon": `url("${pinIcon}")` }} aria-hidden="true" />
                     <span>{selectedRoute.toLabel}</span>
                   </span>
                 </> : text.chooseRoute}

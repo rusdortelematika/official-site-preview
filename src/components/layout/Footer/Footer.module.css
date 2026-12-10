@@ -144,3 +144,41 @@
 @media (min-width: 1200px) {
   .compact { margin-block-start: 30px; translate: -11px 0; }
 }
+
+.mobileDivider, .mobileBrandMark, .mobileNavigation { display: none; }
+
+@media (max-width: 767px) {
+  .footer {
+    --footer-unit: clamp(.835821px, calc((100vw - 40px) / 335), 1.19403px);
+    margin-block: 24px 25px;
+    padding-block-start: calc(10 * var(--footer-unit));
+  }
+
+  .divider, .desktopBrandMark, .navigation { display: none; }
+  .mobileDivider { position: absolute; display: block; inset-block-start: -1px; inset-inline-start: 0; inline-size: 100%; block-size: 1px; }
+  .identity { gap: 0; }
+  .brand { gap: 0; font-size: clamp(12px, calc(14 * var(--footer-unit)), 16.72px); font-weight: 600; line-height: calc(32 * var(--footer-unit)); }
+  .mobileBrandMark { display: block; inline-size: calc(43 * var(--footer-unit)); block-size: auto; aspect-ratio: 1; object-fit: contain; }
+  /* The large text line boxes overlap in the reference; the glyphs stay separate. */
+  .copyright { margin-block-start: calc(-13 * var(--footer-unit)); font-size: clamp(9px, calc(10 * var(--footer-unit)), 12px); line-height: calc(24 * var(--footer-unit)); }
+  .mobileNavigation {
+    display: grid;
+    grid-template-columns: minmax(0, 31fr) minmax(0, 35fr);
+    margin-block-start: calc(2 * var(--footer-unit));
+    padding-inline-start: calc(5 * var(--footer-unit));
+    color: var(--color-rdt-primary);
+    font-size: clamp(12px, calc(14 * var(--footer-unit)), 16.72px);
+    font-weight: 600;
+    line-height: calc(20 * var(--footer-unit));
+  }
+  .mobileNavigation .column { align-content: start; gap: calc(5 * var(--footer-unit)); margin: 0; padding: 0; list-style: none; }
+  .mobileNavigation a { position: relative; display: block; min-block-size: calc(20 * var(--footer-unit)); overflow-wrap: anywhere; }
+  .mobileNavigation a::before { content: ""; position: absolute; inset-inline: 0; inset-block: -2px; }
+  .contacts { display: grid; grid-template-columns: minmax(0, 31fr) minmax(0, 35fr); column-gap: 0; row-gap: calc(16 * var(--footer-unit)); margin-block-start: calc(15 * var(--footer-unit)); padding-inline-start: calc(5 * var(--footer-unit)); }
+  .maxLogo, .vkLogo { block-size: calc(24 * var(--footer-unit)); mask-size: contain; }
+  .maxLogo { inline-size: calc(88.1552 * var(--footer-unit)); mask-image: url("../../../assets/components/footer/mobile-max-logo.svg"); }
+  .vkLogo { inline-size: calc(138 * var(--footer-unit)); }
+  .email { grid-column: 1 / -1; gap: calc(6 * var(--footer-unit)); font-size: calc(16 * var(--footer-unit)); line-height: calc(24 * var(--footer-unit)); white-space: nowrap; }
+  .emailIcon { inline-size: calc(24 * var(--footer-unit)); block-size: calc(24 * var(--footer-unit)); border-radius: calc(7 * var(--footer-unit)); }
+  .emailIcon img { inline-size: calc(15 * var(--footer-unit)); block-size: auto; }
+}

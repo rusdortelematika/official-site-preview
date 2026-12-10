@@ -46,10 +46,10 @@
 
 @media (max-width: 767px) {
   .button {
-    inline-size: 56px;
-    block-size: 56px;
+    inline-size: var(--floating-button-size, 56px);
+    block-size: var(--floating-button-size, 56px);
   }
 
-  .chatIcon { inline-size: 32px; block-size: 32px; }
+  .chatIcon { inline-size: var(--floating-chat-size, 32px); block-size: var(--floating-chat-size, 32px); }
   .closeIcon { inline-size: 28px; }
 }

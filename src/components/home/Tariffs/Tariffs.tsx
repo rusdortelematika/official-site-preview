@@ -6,6 +6,12 @@ import fourAxleTruckIcon from "../../../assets/icons/home/vehicle-classes/class-
 import pinIcon from "../../../assets/icons/home/map-pin.svg?url";
 import swapIcon from "../../../assets/icons/home/swap-directions.svg?url";
 import paymentIcon from "../../../assets/icons/home/fare-payment-card.svg?url";
+import mobileCarIcon from "../../../assets/pages/home/tariffs/mobile/class-1.svg?url";
+import mobileMinibusIcon from "../../../assets/pages/home/tariffs/mobile/class-2.svg?url";
+import mobileTruckIcon from "../../../assets/pages/home/tariffs/mobile/class-3.svg?url";
+import mobileHeavyTruckIcon from "../../../assets/pages/home/tariffs/mobile/class-4.svg?url";
+import mobilePaymentIcon from "../../../assets/pages/home/tariffs/mobile/card.svg?url";
+import mobileTicketNotch from "../../../assets/pages/home/tariffs/mobile/notch.svg?url";
 import ticketNotch from "../../../assets/pages/home/tariffs/ticket-notch.svg?url";
 import transponderIcon from "../../../assets/components/contact-topics/transponder.svg?url";
 import { calculate, validateConfig, type Locale, type Selection, type TariffConfig } from "./calculator";
@@ -18,6 +24,13 @@ const categoryIcons: Record<string, string> = {
   minibus: minibusIcon,
   truck: miniTruckIcon,
   "heavy-truck": fourAxleTruckIcon,
+};
+
+const mobileCategoryIcons: Record<string, string> = {
+  car: mobileCarIcon,
+  minibus: mobileMinibusIcon,
+  truck: mobileTruckIcon,
+  "heavy-truck": mobileHeavyTruckIcon,
 };
 
 const copy = {
@@ -242,7 +255,7 @@ export default function Tariffs({
                             }}
                           />
                           <span class={styles.categoryIcons} aria-hidden="true">
-                            <span class={styles.categoryIcon} style={{ maskImage: `url("${categoryIcons[category.id]}")` }} />
+                            <span class={styles.categoryIcon} style={{ "--category-icon": `url("${categoryIcons[category.id]}")`, "--mobile-category-icon": `url("${mobileCategoryIcons[category.id]}")` }} />
                           </span>
                           <span>{category.label[locale]}</span>
                         </label>
@@ -270,7 +283,7 @@ export default function Tariffs({
                 <label class={`${styles.field} ${styles.from}`}>
                   <span>{text.from}</span>
                   <span class={styles.select}>
-                    <span class={styles.selectIcon} style={{ maskImage: `url("${pinIcon}")` }} aria-hidden="true" />
+                    <span class={styles.selectIcon} style={{ "--field-icon": `url("${pinIcon}")` }} aria-hidden="true" />
                     <select
                       name="from"
                       value={selection.from}
@@ -295,7 +308,7 @@ export default function Tariffs({
                 <label class={`${styles.field} ${styles.to}`}>
                   <span>{text.to}</span>
                   <span class={styles.select}>
-                    <span class={styles.selectIcon} style={{ maskImage: `url("${pinIcon}")` }} aria-hidden="true" />
+                    <span class={styles.selectIcon} style={{ "--field-icon": `url("${pinIcon}")` }} aria-hidden="true" />
                     <select
                       name="to"
                       value={selection.to}
@@ -310,10 +323,10 @@ export default function Tariffs({
               </div>
 
               <div class={styles.options}>
-                <label class={styles.field}>
+                <label class={`${styles.field} ${styles.paymentField}`} data-payment={selection.payment}>
                   <span>{text.payment}</span>
                   <span class={styles.select}>
-                    <span class={styles.selectIcon} style={{ maskImage: `url("${paymentIsTransponder ? transponderIcon : paymentIcon}")` }} aria-hidden="true" />
+                    <span class={styles.selectIcon} style={{ "--field-icon": `url("${paymentIsTransponder ? transponderIcon : paymentIcon}")`, "--mobile-payment-icon": `url("${paymentIsTransponder ? transponderIcon : mobilePaymentIcon}")` }} aria-hidden="true" />
                     <select
                       name="payment" value={selection.payment}
                       aria-describedby={paymentIsTransponder ? `${id}-transponder` : undefined}
@@ -357,9 +370,15 @@ export default function Tariffs({
                     </dl>
                   </div>
                   <div class={styles.perforation} aria-hidden="true">
-                    <img src={ticketNotch} width="24" height="24" alt="" />
+                    <picture>
+                      <source media="(max-width: 767px)" srcSet={mobileTicketNotch} />
+                      <img src={ticketNotch} width="24" height="24" alt="" />
+                    </picture>
                     <span />
-                    <img src={ticketNotch} width="24" height="24" alt="" />
+                    <picture>
+                      <source media="(max-width: 767px)" srcSet={mobileTicketNotch} />
+                      <img src={ticketNotch} width="24" height="24" alt="" />
+                    </picture>
                   </div>
                   <div class={styles.ticketBottom}>
                     <div class={styles.estimate} aria-live="polite" aria-atomic="true">
@@ -379,7 +398,7 @@ export default function Tariffs({
                         </p>
                       )}
                     </div>
-                    <p class={styles.disclaimer}>{text.disclaimer}</p>
+                    <p class={styles.disclaimer}><span class={styles.disclaimerMark}>{text.disclaimer[0]}</span>{text.disclaimer.slice(1)}</p>
                   </div>
                 </>
               ) : (

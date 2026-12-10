@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import cardIcon from "../../../assets/icons/home/header-payment-card.svg?url";
 import brandMark from "../../../assets/images/brand/rdt-header-mark.svg?url";
 import styles from "./Header.module.css";
+import { MobileHeader } from "./MobileHeader";
 
 const navigation = [
   { key: "road", sectionId: "about-road", ru: "О дороге", en: "About the Road", mobile: { ru: "О дороге", en: "Road" } },
-  { key: "company", sectionId: "about-company", ru: "О Компании", en: "About Us", mobile: { ru: "Компания", en: "Company" } },
+  { key: "company", sectionId: "about-company", ru: "О компании", en: "About Us", mobile: { ru: "Компания", en: "Company" } },
   { key: "tariffs", sectionId: "tariffs", ru: "Тарифы", en: "Tolls" },
   { key: "map", sectionId: "road-map", ru: "Карта", en: "Map" },
   { key: "contacts", sectionId: "contacts", ru: "Контакты", en: "Contacts" },
@@ -82,7 +83,7 @@ export function Header({ locale = "ru", links = {}, responsive = false, variant 
   const labels = copy[locale];
   const isPaymentHeader = variant === "payment";
   const paymentHref = links.payment ?? `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}pay/`;
-  const homeHref = locale === "ru" ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}en/`;
+  const homeHref = `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}`;
   const roadHref = links.road ?? `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}road/`;
   const companyHref = links.company ?? `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}rdt/`;
   const [openMenu, setOpenMenu] = useState<DropdownKey | null>(null);
@@ -116,6 +117,19 @@ export function Header({ locale = "ru", links = {}, responsive = false, variant 
 
   return (
     <header class={[styles.header, responsive && styles.responsive, isPaymentHeader && styles.paymentHeader].filter(Boolean).join(" ")} lang={locale}>
+      {responsive && !isPaymentHeader && <MobileHeader locale={locale} homeHref={homeHref} paymentHref={paymentHref}
+        languages={languages.map(language => ({ code: language.code, label: language.label, href: links[language.key] ?? language.href }))}
+        items={navigation.map(item => ({
+          key: item.key,
+          label: item[locale],
+          href: item.key === "road" ? roadHref : item.key === "company" ? companyHref
+            : links[item.key] ?? (item.key === "contacts" ? `${homeHref}contacts/` : `${homeHref}#${item.sectionId}`),
+          sections: item.key === "road"
+            ? [{ label: locale === "ru" ? "Описание дороги" : "About the motorway", href: roadHref },
+              ...roadSections.map(section => ({ label: section[locale], href: `${roadHref}#${section.id}` }))]
+            : item.key === "company" ? companySections.map(section => ({ label: section[locale], href: `${companyHref}#${section.id}` })) : undefined,
+        }))} />}
+
       <a class={styles.brand} href={homeHref}>
         <img src={brandMark} alt="" width="48" height="48" />
         <span>

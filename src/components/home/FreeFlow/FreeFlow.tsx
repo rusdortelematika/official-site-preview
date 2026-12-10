@@ -3,6 +3,9 @@ import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
 import routeStart from "../../../assets/pages/home/free-flow/route-start.svg?url";
 import routeEnd from "../../../assets/pages/home/free-flow/route-end.svg?url";
 import routeDots from "../../../assets/pages/home/free-flow/route-dots.svg?url";
+import mobileRouteStart from "../../../assets/pages/home/free-flow/mobile/route-start.svg?url";
+import mobileRouteEnd from "../../../assets/pages/home/free-flow/mobile/route-end.svg?url";
+import mobileRouteDots from "../../../assets/pages/home/free-flow/mobile/route-dots.svg?url";
 import holidayTree from "../../../assets/pages/home/free-flow/holiday-tree.png";
 import holidaySnowman from "../../../assets/pages/home/free-flow/holiday-snowman.png";
 import holidayGifts from "../../../assets/pages/home/free-flow/holiday-gifts.png";
@@ -25,7 +28,7 @@ const copy = {
       { title: "Удобный способ оплаты", description: "Оплата транспондером во время поездки и по госномеру после" },
     ],
     routeLabel: "Маршрут Южно-Лыткаринской автодороги",
-    stops: ["Солнцево", "Бутово", "Видное", "Каширское шоссе", "Молоково", "Лыткарино", "Томилино", "Красково", "Железнодорожный"],
+    stops: ["Бутово", "Видное", "Каширское шоссе", "Молоково", "Лыткарино", "Томилино", "Красково", "Железнодорожный"],
     scene: `Машины проезжают под дорожной рамкой «${gantryLabel}»`,
   },
   en: {
@@ -38,7 +41,7 @@ const copy = {
       { title: "Convenient payment", description: "Pay by transponder during your trip or by number plate afterwards" },
     ],
     routeLabel: "South Lytkarino Motorway route",
-    stops: ["Solntsevo", "Butovo", "Vidnoye", "Kashirskoye Highway", "Molokovo", "Lytkarino", "Tomilino", "Kraskovo", "Zheleznodorozhny"],
+    stops: ["Butovo", "Vidnoye", "Kashirskoye Highway", "Molokovo", "Lytkarino", "Tomilino", "Kraskovo", "Zheleznodorozhny"],
     scene: "A car and a truck pass under a RusDor Telematika gantry",
   },
 };
@@ -61,7 +64,17 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
   const text = copy[locale];
 
   useLayoutEffect(() => {
-    if (titleLineRef.current && titleSnowRef.current) return mountTitleSnow(titleLineRef.current, titleSnowRef.current);
+    const title = titleLineRef.current, canvas = titleSnowRef.current;
+    if (!title || !canvas) return;
+    const desktop = window.matchMedia("(min-width: 768px)");
+    let disposeSnow: (() => void) | undefined;
+    const syncSnow = () => {
+      if (desktop.matches) disposeSnow ??= mountTitleSnow(title, canvas);
+      else { disposeSnow?.(); disposeSnow = undefined; }
+    };
+    syncSnow();
+    desktop.addEventListener("change", syncSnow);
+    return () => { desktop.removeEventListener("change", syncSnow); disposeSnow?.(); };
   }, [locale]);
 
   useLayoutEffect(() => {
@@ -70,8 +83,8 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
     const context = canvas?.getContext("2d");
     if (!stage || !canvas || !context) return;
 
-    const loadController = new AbortController();
-    const { signal } = loadController;
+    let loadController = new AbortController();
+    const desktopLayout = window.matchMedia("(min-width: 768px)");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let renderer: ReturnType<typeof createDepthRenderer>;
     let visible = true;
@@ -92,6 +105,7 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
     const paint = (time: number) => {
       pendingFrame = 0;
       if (disposed) return;
+      if (!desktopLayout.matches) { stage.dataset.pageReady = "ready"; return; }
 
       const { clientWidth: width, clientHeight: height } = stage;
       if (!width || !height) return;
@@ -192,24 +206,41 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
 
     // Paint the road at its final scale before downloading or preparing the models.
     paint(performance.now());
-    try {
-      renderer = createDepthRenderer();
-    } catch {
-      // The 2D road remains available when WebGL cannot be initialized.
-    }
-    if (!renderer) stage.dataset.pageReady = "error";
-    if (renderer) {
-      renderer.canvas.addEventListener("webglcontextlost", onContextLost);
-      void loadRoadModels(signal).then((data) => {
-        if (signal.aborted || disposed) return;
-        models = data;
-        // Prepare the complete first frame while the page loader covers the scene.
-        modelsLoadedAt = performance.now() - (document.documentElement.dataset.pageState === "loading" ? 200 : 0);
-        paint(performance.now());
-      }).catch(() => {
-        if (!signal.aborted) { disableModels(); stage.dataset.pageReady = "error"; }
-      });
-    }
+    const enableModels = () => {
+      if (!desktopLayout.matches || renderer || disposed) return;
+      loadController = new AbortController();
+      const { signal } = loadController;
+      stage.dataset.pageReady = "loading";
+      try {
+        renderer = createDepthRenderer();
+      } catch {
+        // The 2D road remains available when WebGL cannot be initialized.
+      }
+      if (!renderer) stage.dataset.pageReady = "error";
+      if (renderer) {
+        renderer.canvas.addEventListener("webglcontextlost", onContextLost);
+        void loadRoadModels(signal).then((data) => {
+          if (signal.aborted || disposed) return;
+          models = data;
+          // Prepare the complete first frame while the page loader covers the scene.
+          modelsLoadedAt = performance.now() - (document.documentElement.dataset.pageState === "loading" ? 200 : 0);
+          paint(performance.now());
+        }).catch(() => {
+          if (!signal.aborted) { disableModels(); stage.dataset.pageReady = "error"; }
+        });
+      }
+    };
+    const onLayoutChange = () => {
+      if (desktopLayout.matches) enableModels();
+      else {
+        disableModels();
+        delete stage.dataset.ready;
+        stage.dataset.pageReady = "ready";
+      }
+      schedule();
+    };
+    enableModels();
+    desktopLayout.addEventListener("change", onLayoutChange);
 
     return () => {
       disposed = true;
@@ -218,6 +249,7 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
       resize.disconnect();
       window.removeEventListener("scroll", onScroll);
       reducedMotion.removeEventListener("change", schedule);
+      desktopLayout.removeEventListener("change", onLayoutChange);
       document.removeEventListener("astro:before-swap", onBeforeSwap);
       document.removeEventListener("astro:after-swap", onAfterSwap);
       disableModels();
@@ -240,9 +272,10 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
             {text.stops.map((stop, index) => (
               <li key={stop}>
                 <span class={styles.routeMarker} aria-hidden="true">
-                  {index === 0 ? <img src={routeStart} alt="" />
-                    : index === text.stops.length - 1 ? <img src={routeEnd} alt="" />
-                      : <img src={routeDots} alt="" />}
+                  <picture>
+                    <source media="(max-width: 767px)" srcSet={index === 0 ? mobileRouteStart : index === text.stops.length - 1 ? mobileRouteEnd : mobileRouteDots} />
+                    <img src={index === 0 ? routeStart : index === text.stops.length - 1 ? routeEnd : routeDots} alt="" />
+                  </picture>
                 </span>
                 <span>{stop}</span>
               </li>

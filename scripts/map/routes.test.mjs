@@ -8,8 +8,9 @@ const alternatives=json('alternatives.geojson');
 const data=validateAlternatives(alternatives,ids);
 const path=buildTariffPath(road,stops);
 const selection=(from,to)=>({from,to,fromLabel:from,toLabel:to,distanceKm:null,durationMinutes:null,price:null});
-test('all 42 directional stop pairs have their own toll-free road geometry and metrics',()=>{
- assert.equal(data.features.length,42);
+test('all 30 directional stop pairs have their own toll-free road geometry and metrics',()=>{
+ assert.deepEqual(ids,['butovo','vidnoye','lytkarino','tomilino','kraskovo','zheleznodorozhny']);
+ assert.equal(data.features.length,30);
  for(const from of ids)for(const to of ids){
   const a=getAlternativeRoute(data,selection(from,to));
   if(from===to){assert.equal(a,null);continue;}
@@ -21,6 +22,15 @@ test('all 42 directional stop pairs have their own toll-free road geometry and m
   const close=(a,b)=>Math.hypot((a[0]-b[0])*.565,a[1]-b[1])<.001;
   assert.ok(close(a.geometry.coordinates[0],src));assert.ok(close(a.geometry.coordinates.at(-1),dst));
  }
+});
+test('Butovo is the western entrance and the full trip covers the entire road in both directions',()=>{
+ assert.deepEqual(stops.stops[0].coordinates,stops.roadStart);
+ assert.equal(path.indices.get('butovo'),0);
+ assert.equal(path.reverseIndices.get('butovo'),0);
+ assert.equal(path.indices.get(ids.at(-1)),path.path.length-1);
+ assert.equal(path.reverseIndices.get(ids.at(-1)),path.reversePath.length-1);
+ assert.deepEqual(getSelectedTariffRoute(path,selection('butovo',ids.at(-1)),gantries).coordinates,path.path);
+ assert.deepEqual(getSelectedTariffRoute(path,selection(ids.at(-1),'butovo'),gantries).coordinates,[...path.reversePath].reverse());
 });
 test('short routes and reverse routes use independent alternatives, not the original full trip',()=>{
  const full=getAlternativeRoute(data,selection(ids[0],ids.at(-1))),short=getAlternativeRoute(data,selection('lytkarino','tomilino')),reverse=getAlternativeRoute(data,selection('tomilino','lytkarino'));

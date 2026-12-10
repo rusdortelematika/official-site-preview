@@ -11,17 +11,10 @@
   ],
   "stops": [
     {
-      "id": "solntsevo",
+      "id": "butovo",
       "coordinates": [
         37.5974911,
         55.5441666
-      ]
-    },
-    {
-      "id": "butovo",
-      "coordinates": [
-        37.6467025,
-        55.5341014
       ]
     },
     {
