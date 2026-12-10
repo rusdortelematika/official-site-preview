@@ -135,3 +135,18 @@
 @media (prefers-reduced-motion: reduce) {
   .input, .submit { transition: none; }
 }
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.section { padding-block: var(--rdt-mobile-section-gap); }
+  .card { padding: var(--rdt-mobile-inset); border-radius: var(--rdt-mobile-radius); }
+  .title { margin-block-end: var(--rdt-mobile-section-gap); font-size: var(--rdt-mobile-card-title); line-height: var(--rdt-mobile-card-line); }
+  .form { gap: var(--rdt-mobile-section-gap); }
+  .vehicle, .action { gap: var(--rdt-mobile-gap); }
+  .field { gap: 6px; }
+  .field > label { font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .input { block-size: var(--rdt-mobile-control); padding: 10px 12px; font-size: 16px; }
+  .checkbox { min-block-size: 44px; gap: 8px; font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .hint, .consent { font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+  .submit { min-block-size: var(--rdt-mobile-control); padding: 10px 16px; font-size: 16px; }
+}

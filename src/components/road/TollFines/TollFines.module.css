@@ -92,3 +92,22 @@
 @media (prefers-reduced-motion: reduce) {
   .link { transition: none; }
 }
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.section { gap: var(--rdt-mobile-gap); margin-block: var(--rdt-mobile-section-gap); padding-block-start: 0; }
+  .heading { font-size: var(--rdt-mobile-title); line-height: var(--rdt-mobile-title-line); overflow-wrap: anywhere; }
+
+  .description { font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+}
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.intro { gap: var(--rdt-mobile-gap); }
+  .tableShell { margin-block-start: 0; border-radius: var(--rdt-mobile-radius); }
+  .table tbody tr { gap: var(--rdt-mobile-gap); padding: calc(16 * var(--rdt-mobile-unit)); }
+  .situation { font-size: max(16px, calc(16 * var(--rdt-mobile-unit))); line-height: var(--rdt-mobile-lead-line); }
+  .action { font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .links { gap: var(--rdt-mobile-gap); margin-block-start: 0; }
+  .link { min-block-size: 44px; text-align: center; font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+}

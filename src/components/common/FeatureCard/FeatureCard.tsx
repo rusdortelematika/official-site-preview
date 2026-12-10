@@ -6,6 +6,7 @@ interface FeatureCardProps {
   title: string;
   tone?: "light" | "burgundy" | "dark";
   icon?: string;
+  mobileIcon?: string;
   number?: string;
   outlined?: boolean;
   className?: string;
@@ -17,6 +18,7 @@ export function FeatureCard({
   title,
   tone = "light",
   icon,
+  mobileIcon,
   number,
   outlined = false,
   className,
@@ -31,7 +33,10 @@ export function FeatureCard({
       <span class={styles.content}>
         {(icon || number) && (
           <span class={styles.mark}>
-            {icon && <span class={styles.icon}><img src={icon} alt="" /></span>}
+            {icon && <span class={styles.icon}><picture>
+              {mobileIcon && <source media="(max-width: 767px)" srcSet={mobileIcon} />}
+              <img src={icon} alt="" />
+            </picture></span>}
             {number && <span class={styles.number}>{number}</span>}
           </span>
         )}

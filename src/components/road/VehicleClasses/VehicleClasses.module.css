@@ -77,3 +77,19 @@
   .fee { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
   .amount { font-size: 22px; line-height: 30px; }
 }
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.section { gap: var(--rdt-mobile-gap); margin-block: var(--rdt-mobile-section-gap); padding-block-start: 0; }
+  .heading { font-size: var(--rdt-mobile-title); line-height: var(--rdt-mobile-title-line); overflow-wrap: anywhere; }
+}
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.tableShell { border-radius: var(--rdt-mobile-radius); }
+  .table tbody tr { grid-template-columns: calc(32 * var(--rdt-mobile-unit)) minmax(0, 1fr); gap: 6px var(--rdt-mobile-gap); padding: calc(14 * var(--rdt-mobile-unit)); }
+  .classBadge { inline-size: calc(32 * var(--rdt-mobile-unit)); block-size: calc(32 * var(--rdt-mobile-unit)); font-size: var(--rdt-mobile-card-title); line-height: var(--rdt-mobile-card-line); border-radius: 8px; }
+  .table .vehicleDescription { font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); padding-inline-end: 0; }
+  .amount { font-size: var(--rdt-mobile-card-title); line-height: var(--rdt-mobile-card-line); }
+  .vat { font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+}

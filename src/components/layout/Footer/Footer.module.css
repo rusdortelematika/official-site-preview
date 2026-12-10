@@ -34,6 +34,22 @@
   text-align: center;
 }
 
+.brandMark {
+  display: block;
+  flex: none;
+  inline-size: 80px;
+  block-size: 80px;
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  background-color: var(--color-rdt-primary);
+  transition: background-color 160ms ease;
+}
+
+.brand:hover .brandMark {
+  background-color: var(--color-rdt-action);
+}
+
 .brand,
 .email {
   font-size: var(--text-rdt-value);

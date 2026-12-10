@@ -188,4 +188,16 @@ const copy = {
       max-width: none;
     }
   }
+
+  @media (max-width: 767px) {
+
+    .not-found { gap: var(--rdt-mobile-section-gap); padding-block: var(--rdt-mobile-section-gap); color: var(--color-rdt-ink); }
+    .message > p:first-child { color: var(--color-rdt-primary); font-size: calc(44 * var(--rdt-mobile-unit)); line-height: 1; }
+    h1 { margin-block-start: var(--rdt-mobile-gap); font-size: var(--rdt-mobile-title); line-height: var(--rdt-mobile-title-line); }
+    .title-break { display: none; }
+    .description { color: var(--color-rdt-muted); margin-block-start: var(--rdt-mobile-gap); font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+    .home-link { background-color: var(--color-rdt-primary); margin-block-start: var(--rdt-mobile-section-gap); min-height: var(--rdt-mobile-control); font-size: 16px; }
+    .illustration { justify-self: center; width: min(100%, 42svh); border-radius: var(--rdt-mobile-radius); }
+
+  }
 </style>

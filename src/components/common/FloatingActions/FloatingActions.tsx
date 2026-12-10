@@ -39,9 +39,9 @@ export default function FloatingActions({ locale = "ru" }: { locale?: "ru" | "en
 
   useEffect(() => {
     const updateVisibility = () => {
-      setShowScrollTop(window.scrollY > window.innerHeight * 1.5);
       const footer = document.querySelector("footer")?.getBoundingClientRect();
-      rootRef.current?.toggleAttribute("data-footer-visible", Boolean(footer && footer.top < window.innerHeight && footer.bottom > 0));
+      const footerVisible = Boolean(footer && footer.top < window.innerHeight && footer.bottom > 0);
+      setShowScrollTop(window.scrollY > 0 && (footerVisible || window.scrollY > window.innerHeight * 1.5));
     };
     const pageLoaded = () => { setOpen(false); updateVisibility(); };
     updateVisibility();

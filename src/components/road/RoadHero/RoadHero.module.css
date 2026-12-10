@@ -83,3 +83,18 @@
 @media (prefers-reduced-motion: reduce) {
   .control { transition: none; }
 }
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.section { gap: var(--rdt-mobile-gap); margin-block: var(--rdt-mobile-section-gap); padding-block-start: 0; }
+  .heading { font-size: var(--rdt-mobile-title); line-height: var(--rdt-mobile-title-line); overflow-wrap: anywhere; }
+}
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.section { margin-block-start: calc(5 * var(--rdt-mobile-unit)); }
+  .media { border-radius: var(--rdt-mobile-radius); }
+  .stage { aspect-ratio: 16 / 9; }
+  .control { inline-size: 44px; block-size: 44px; }
+  .media:has([aria-controls="road-page-navigation"][aria-expanded="true"]) .stage { min-block-size: max(210px, calc(210 * var(--rdt-mobile-unit))); }
+}

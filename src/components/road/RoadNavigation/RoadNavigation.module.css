@@ -199,3 +199,11 @@
   .panel,
   .link { transition: none; }
 }
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.navigation { inset-block-start: 6px; inset-inline-start: 6px; inline-size: calc(100% - 12px); }
+  .links { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 48px 8px 8px; gap: 0 4px; }
+  .link { min-block-size: 44px; padding: 4px 6px; font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .panel { border-radius: calc(16 * var(--rdt-mobile-unit)); background: color-mix(in srgb, var(--color-rdt-white) 94%, transparent); }
+}

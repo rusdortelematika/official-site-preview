@@ -10,12 +10,9 @@ const navigationItems = {
   road: { ru: "О дороге", en: "About the Road" },
   map: { ru: "Карта", en: "Map" },
   tariffs: { ru: "Тарифы", en: "Tolls" },
-  passageRecording: { ru: "Фиксация проезда", en: "Passage Recording" },
   contacts: { ru: "Контакты", en: "Contacts" },
   company: { ru: "О компании", en: "About Us" },
-  security: { ru: "Транспортная безопасность", en: "Transport Security" },
   documents: { ru: "Документы компании", en: "Company Documents" },
-  trafficPolice: { ru: "ГИБДД", en: "Traffic Police" },
   mobileApp: { ru: "Мобильное приложение", en: "Mobile App" },
   feedback: { ru: "Форма обратной связи", en: "Feedback form" },
   transponders: { ru: "Транспондеры", en: "Transponders" },
@@ -26,17 +23,13 @@ const navigationItems = {
 type FooterItem = keyof typeof navigationItems;
 type FooterDestination = FooterItem | "max" | "vk";
 
-const navigation = [
-  ["cookies", "road", "map"],
-  ["tariffs", "passageRecording", "contacts"],
-  ["company", "security", "documents"],
-  ["trafficPolice", "mobileApp", "feedback"],
-] as const;
-
 const mobileNavigation = [
   ["cookies", "road", "company", "tariffs", "map", "contacts"],
   ["mobileApp", "feedback", "documents", "transponders", "vehicleClasses", "fines"],
 ] as const;
+
+// Keep the same reading order in two mobile columns and four desktop columns.
+const navigation = mobileNavigation.flatMap(column => [column.slice(0, 3), column.slice(3)]);
 
 const copy = {
   ru: {
@@ -71,13 +64,11 @@ export function Footer({ locale = "ru", links, compact = false }: FooterProps) {
     road: roadHref,
     map: `${homeHref}#road-map`,
     tariffs: `${homeHref}#tariffs`,
-    passageRecording: `${roadHref}#passage-recording`,
     contacts: `${homeHref}contacts/`,
     mobileApp: `${homeHref}app/`,
     feedback: `${homeHref}contacts/#feedback-form`,
     company: companyHref,
     documents: `${companyHref}#company-documents`,
-    trafficPolice: `${roadHref}#gibdd`,
     transponders: `${roadHref}#transponders`,
     vehicleClasses: `${roadHref}#vehicle-classes`,
     fines: `${roadHref}#toll-fines`,
@@ -104,8 +95,8 @@ export function Footer({ locale = "ru", links, compact = false }: FooterProps) {
 
       <div class={styles.identity}>
         <a class={styles.brand} href={homeHref}>
-          <img class={styles.desktopBrandMark} src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width="80" height="80" />
-          <img class={styles.mobileBrandMark} src={mobileBrandMark} alt="" width="43" height="43" />
+          <span class={`${styles.brandMark} ${styles.desktopBrandMark}`} style={{ maskImage: `url("${import.meta.env.BASE_URL}logo.svg")` }} aria-hidden="true" />
+          <span class={`${styles.brandMark} ${styles.mobileBrandMark}`} style={{ maskImage: `url("${mobileBrandMark}")` }} aria-hidden="true" />
           <span>{labels.brand}</span>
         </a>
         <p class={styles.copyright}>{labels.copyright}</p>

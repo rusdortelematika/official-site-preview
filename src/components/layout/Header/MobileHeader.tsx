@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import mobileBrand from "../../../assets/components/mobile-header/mobile-brand.svg?url";
-import mobileBrandSmall from "../../../assets/components/mobile-header/mobile-brand-se.svg?url";
+import brandMark from "../../../assets/images/brand/rdt-header-mark.svg?url";
 import accountIcon from "../../../assets/components/mobile-header/account.svg?url";
 import accountIconSmall from "../../../assets/components/mobile-header/account-se.svg?url";
 import chevronIcon from "../../../assets/components/mobile-header/chevron.svg?url";
@@ -106,7 +105,7 @@ export function MobileHeader({ locale, homeHref, paymentHref, items, languages }
             </div>
           </div>
           <a class={styles.brand} href={homeHref} aria-label={text.home} onClick={close}>
-            <picture><source media="(max-width: 375px)" srcSet={mobileBrandSmall} /><img src={mobileBrand} width="56" height="56" alt="" /></picture>
+            <img src={brandMark} width="56" height="56" alt="" />
           </a>
           <div class={styles.end}>
             <a class={styles.payment} href={paymentHref} onClick={close}>{text.pay}</a>

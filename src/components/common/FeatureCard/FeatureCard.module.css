@@ -59,7 +59,7 @@
 }
 
 .mark {
-  display: flex;
+  display: var(--card-mark-display, flex);
   align-items: center;
   gap: var(--card-mark-gap, 12px);
 }
@@ -70,8 +70,10 @@
   inline-size: var(--card-icon-size, 24px);
   block-size: var(--card-icon-size, 24px);
   place-items: center;
-  translate: 0 var(--card-icon-offset, 0);
+  translate: var(--card-icon-offset-x, 0px) var(--card-icon-offset, 0px);
 }
+
+.icon picture { display: contents; }
 
 .icon img {
   inline-size: var(--card-icon-scale, 100%);
@@ -86,6 +88,7 @@
 }
 
 .title {
+  margin-block-start: var(--card-title-offset, 0px);
   max-inline-size: var(--card-title-max-width, 100%);
   font-size: var(--card-title-size, var(--text-rdt-card));
   font-weight: 700;

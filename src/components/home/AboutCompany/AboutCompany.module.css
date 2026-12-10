@@ -53,7 +53,7 @@
   display: block;
 }
 
-.companyArtwork > img {
+.companyArtwork img {
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
@@ -144,5 +144,33 @@
     --art-width: 51.655%;
     --art-right: 5px;
     --art-bottom: 20px;
+  }
+}
+
+
+@media (max-width: 767px) {
+  .section {
+    --home-card-unit: clamp(.835821px, calc((100vw - 40px) / 335), 1.19403px);
+    margin-block-start: calc(15 * var(--home-card-unit));
+  }
+  .heading { margin-block-end: calc(7 * var(--home-card-unit)); font-size: calc(24 * var(--home-card-unit)); line-height: calc(24 * var(--home-card-unit)); }
+  .companyGrid {
+    --card-inset: calc(20 * var(--home-card-unit));
+    --card-top: calc(20 * var(--home-card-unit));
+    --card-radius: calc(20 * var(--home-card-unit));
+    gap: calc(10 * var(--home-card-unit));
+    grid-auto-rows: minmax(calc(150 * var(--home-card-unit)), auto);
+  }
+  .company { --card-title-size: calc(20 * var(--home-card-unit)); --card-title-line-height: calc(24 * var(--home-card-unit)); }
+  .documents {
+    --card-mark-display: none;
+    --card-outline-width: 0px;
+    --card-title-size: calc(20 * var(--home-card-unit));
+    --card-title-line-height: calc(27 * var(--home-card-unit));
+    --art-width: calc(131 * var(--home-card-unit));
+    --art-top: calc(11 * var(--home-card-unit));
+    --art-right: calc(20 * var(--home-card-unit));
+    --art-bottom: auto;
+    --art-ratio: 131 / 127;
   }
 }

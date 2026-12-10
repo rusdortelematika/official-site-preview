@@ -42,3 +42,19 @@
   .card:is(:hover, :focus-visible) .phone { transform: translate(-3px, -4px); }
   .card:is(:hover, :focus-visible) .mobileLink img { transform: translate(2px, -2px); }
 }
+
+
+.mobileLink picture { display: contents; }
+
+@media (max-width: 767px) {
+  .card { min-block-size: 0; aspect-ratio: auto; border-radius: calc(20 * var(--home-card-unit, 1px)); }
+  .content { padding: calc(20 * var(--home-card-unit, 1px)); }
+  .platforms { gap: calc(5 * var(--home-card-unit, 1px)); font-size: calc(14 * var(--home-card-unit, 1px)); line-height: calc(20 * var(--home-card-unit, 1px)); }
+  .iosPlatform { display: none; }
+  .androidIcon { inline-size: calc(20 * var(--home-card-unit, 1px)); block-size: calc(20 * var(--home-card-unit, 1px)); mask-image: url("../../../assets/pages/home/road/mobile/android.svg"); }
+  .title { max-inline-size: calc(153 * var(--home-card-unit, 1px)); margin-block-start: 0; font-size: calc(24 * var(--home-card-unit, 1px)); line-height: calc(24 * var(--home-card-unit, 1px)); }
+  .phone { inset-block-start: calc(9 * var(--home-card-unit, 1px)); inset-inline-start: auto; inset-inline-end: calc(-42 * var(--home-card-unit, 1px)); inline-size: calc(239 * var(--home-card-unit, 1px)); block-size: calc(135 * var(--home-card-unit, 1px)); object-fit: cover; }
+  .mobileLink { inset-inline-start: calc(20 * var(--home-card-unit, 1px)); inset-block-start: calc(112 * var(--home-card-unit, 1px)); inset-block-end: auto; gap: 0; font-size: calc(16 * var(--home-card-unit, 1px)); line-height: calc(24 * var(--home-card-unit, 1px)); }
+  .mobileLink picture { display: grid; place-items: center; inline-size: calc(16 * var(--home-card-unit, 1px)); block-size: calc(16 * var(--home-card-unit, 1px)); translate: 0 calc(-2 * var(--home-card-unit, 1px)); }
+  .mobileLink img { inline-size: calc(11.187 * var(--home-card-unit, 1px)); block-size: calc(11.187 * var(--home-card-unit, 1px)); rotate: 135deg; }
+}

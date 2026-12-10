@@ -56,3 +56,11 @@
 @media (prefers-reduced-motion: no-preference) {
   .banner button, .settings button { transition: color 160ms ease, background-color 160ms ease; }
 }
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.settings { margin-block-start: var(--rdt-mobile-section-gap); padding: var(--rdt-mobile-inset); border-radius: var(--rdt-mobile-radius); }
+  .settings h2 { font-size: var(--rdt-mobile-card-title); line-height: var(--rdt-mobile-card-line); }
+  .settings p { font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .settings .saved { font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+}

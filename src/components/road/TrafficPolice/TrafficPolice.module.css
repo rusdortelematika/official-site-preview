@@ -229,3 +229,34 @@
 @media (prefers-reduced-motion: reduce) {
   .section a { transition: none; }
 }
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.section { gap: var(--rdt-mobile-gap); margin-block: var(--rdt-mobile-section-gap); padding-block-start: 0; }
+  .heading { font-size: var(--rdt-mobile-title); line-height: var(--rdt-mobile-title-line); overflow-wrap: anywhere; }
+
+  .description { font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+}
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.intro { gap: var(--rdt-mobile-gap); }
+  .tableShell { border-radius: var(--rdt-mobile-radius); }
+  .mobileTableTitle { padding: calc(14 * var(--rdt-mobile-unit)) calc(16 * var(--rdt-mobile-unit)); font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .table tbody tr { gap: var(--rdt-mobile-gap); padding: calc(16 * var(--rdt-mobile-unit)); }
+  .district { font-size: max(16px, calc(16 * var(--rdt-mobile-unit))); line-height: var(--rdt-mobile-lead-line); }
+  .departmentName, .address { font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .mobileDuty, .source { font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+  .phone { font-size: 16px; line-height: 24px; }
+  .section .phone, .section .source { display: inline-flex; align-items: center; min-block-size: 44px; }
+  .contacts { flex-wrap: wrap; align-items: center; }
+  .services { gap: var(--rdt-mobile-gap); }
+  .authority { gap: var(--rdt-mobile-gap); min-block-size: 0; padding: var(--rdt-mobile-inset); border-radius: var(--rdt-mobile-radius); }
+  .authorityTitle, .emergencyTitle { font-size: var(--rdt-mobile-card-title); line-height: var(--rdt-mobile-card-line); }
+  .authorityDescription { font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .patrolCar { inline-size: calc(150 * var(--rdt-mobile-unit)); max-block-size: 18svh; object-fit: contain; }
+  .section .divisions { font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .emergency { min-block-size: calc(150 * var(--rdt-mobile-unit)); padding: var(--rdt-mobile-inset); border-radius: var(--rdt-mobile-radius); }
+  .emergencyNumber { font-size: calc(44 * var(--rdt-mobile-unit)); line-height: 1; }
+  .emergencyCall img { inline-size: calc(42 * var(--rdt-mobile-unit)); block-size: auto; }
+}

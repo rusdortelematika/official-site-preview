@@ -133,3 +133,25 @@
 @media (prefers-reduced-motion: reduce) {
   .payment { transition: none; }
 }
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.section { gap: var(--rdt-mobile-gap); margin-block: var(--rdt-mobile-section-gap); padding-block-start: 0; }
+  .heading { font-size: var(--rdt-mobile-title); line-height: var(--rdt-mobile-title-line); overflow-wrap: anywhere; }
+
+  .description { font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+}
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.intro { gap: var(--rdt-mobile-gap); }
+  .grid { gap: var(--rdt-mobile-gap); }
+  .card { grid-template-columns: minmax(0, 1fr) calc(84 * var(--rdt-mobile-unit)); gap: var(--rdt-mobile-gap); min-block-size: calc(150 * var(--rdt-mobile-unit)); padding: calc(16 * var(--rdt-mobile-unit)); border-radius: var(--rdt-mobile-radius); }
+  .cardTitle { font-size: var(--rdt-mobile-card-title); line-height: var(--rdt-mobile-card-line); }
+  .cardDescription, .hint { font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .illustration { inline-size: calc(84 * var(--rdt-mobile-unit)); block-size: calc(84 * var(--rdt-mobile-unit)); }
+  .bankIllustration { block-size: calc(77 * var(--rdt-mobile-unit)); }
+  .action { gap: var(--rdt-mobile-gap); }
+  .payment { min-block-size: var(--rdt-mobile-control); font-size: 16px; }
+  .hint { gap: 6px; font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+}

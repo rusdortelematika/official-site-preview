@@ -73,3 +73,28 @@
   .field input { block-size: 52px; }
   .submit { inline-size: 100%; }
 }
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.card { gap: var(--rdt-mobile-section-gap); padding: calc(16 * var(--rdt-mobile-unit)); border-radius: var(--rdt-mobile-radius); }
+  .heading h2 { font-size: var(--rdt-mobile-card-title); line-height: var(--rdt-mobile-card-line); }
+  .fields, .inputGrid, .messageGroup, .topicRow { gap: var(--rdt-mobile-gap); }
+  .topicRow, .inputGrid, .messageGroup { grid-template-columns: minmax(0, 1fr); }
+  .field { gap: 4px; font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+  .field input { block-size: var(--rdt-mobile-control); padding: 10px 12px; font-size: 16px; }
+  .field textarea { min-block-size: calc(100 * var(--rdt-mobile-unit)); padding: 10px 12px; font-size: 16px; }
+  .topicInformation { gap: 4px; }
+  .informationLabel, .uploadHeading { font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+  .topicAdvice { padding: var(--rdt-mobile-gap); }
+  .adviceContent { gap: 6px; }
+  .topicAdvice p, .topicAdvice .required { font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+  .sizingCopy { display: none; }
+  .uploadField { gap: 4px; }
+  .upload { inline-size: 100%; min-block-size: 60px; }
+  .uploadLabel { flex-direction: row; justify-content: flex-start; gap: var(--rdt-mobile-gap); padding: 10px 12px; text-align: start; }
+  .attachmentIcon { inline-size: 28px; block-size: 28px; }
+  .attachmentIcon img { inline-size: 28px; block-size: auto; }
+  .fileText { align-items: flex-start; }
+  .consent { gap: 8px; min-block-size: 44px; align-items: center; font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+  .submit { align-self: stretch; inline-size: 100%; min-block-size: var(--rdt-mobile-control); padding: 10px 12px; font-size: 16px; }
+}

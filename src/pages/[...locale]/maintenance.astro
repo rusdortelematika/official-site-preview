@@ -256,4 +256,15 @@ const copy = {
       max-width: none;
     }
   }
+
+  @media (max-width: 767px) {
+
+    .maintenance { gap: var(--rdt-mobile-section-gap); padding-block: var(--rdt-mobile-section-gap); color: var(--color-rdt-ink); }
+    .message::before { margin-block-end: var(--rdt-mobile-gap); }
+    h1 { font-size: var(--rdt-mobile-title); line-height: var(--rdt-mobile-title-line); }
+    p { color: var(--color-rdt-muted); margin-block-start: var(--rdt-mobile-gap); font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+    .reload { background-color: var(--color-rdt-primary); margin-block-start: var(--rdt-mobile-section-gap); min-height: var(--rdt-mobile-control); font-size: 16px; }
+    .illustration { justify-self: center; width: min(100%, 48svh); border-radius: var(--rdt-mobile-radius); }
+
+  }
 </style>

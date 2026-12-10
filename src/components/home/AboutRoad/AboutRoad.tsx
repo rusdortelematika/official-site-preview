@@ -5,6 +5,13 @@ import recordingIcon from "../../../assets/pages/home/map/gantry.svg?url";
 import paymentIcon from "../../../assets/icons/home/payment-card.svg?url";
 import tariffsIcon from "../../../assets/icons/home/tariff-coins.svg?url";
 import transponderIcon from "../../../assets/icons/home/transponder.svg?url";
+import mobileCarIcon from "../../../assets/pages/home/road/mobile/police-icon.svg?url";
+import mobileRecordingIcon from "../../../assets/pages/home/road/mobile/recording-icon.svg?url";
+import mobilePaymentIcon from "../../../assets/pages/home/road/mobile/payment-icon.svg?url";
+import mobileTariffsIcon from "../../../assets/pages/home/road/mobile/tariffs-icon.svg?url";
+import mobileTransponderIcon from "../../../assets/pages/home/road/mobile/transponder-icon.svg?url";
+import mobileLeftCoin from "../../../assets/pages/home/road/mobile/coin-left.svg?url";
+import mobileRightCoin from "../../../assets/pages/home/road/mobile/coin-right.svg?url";
 import policeCar from "../../../assets/pages/home/road/police-car.png";
 import securityCamera from "../../../assets/pages/home/road/security-camera.png";
 import bankCard from "../../../assets/pages/home/road/bank-card.png";
@@ -43,34 +50,34 @@ export function AboutRoad({ locale }: { locale: "ru" | "en" }) {
       <div class={styles.roadGrid}>
         <AppPromoCard locale={locale} className={styles.mobileApp} />
 
-        <FeatureCard className={styles.police} title={text.police} icon={carIcon} href={`${roadHref}#gibdd`}>
+        <FeatureCard className={styles.police} title={text.police} icon={carIcon} mobileIcon={mobileCarIcon} href={`${roadHref}#gibdd`}>
           <span class={styles.art}>
             <img src={policeCar.src} width={policeCar.width} height={policeCar.height} alt="" loading="lazy" decoding="async" />
           </span>
         </FeatureCard>
 
-        <FeatureCard className={styles.recording} title={text.recording} icon={recordingIcon} href={`${roadHref}#passage-recording`}>
+        <FeatureCard className={styles.recording} title={text.recording} icon={recordingIcon} mobileIcon={mobileRecordingIcon} href={`${roadHref}#passage-recording`}>
           <span class={styles.art}>
             <img src={securityCamera.src} width={securityCamera.width} height={securityCamera.height} alt="" loading="lazy" decoding="async" />
           </span>
         </FeatureCard>
 
-        <FeatureCard className={styles.payment} title={text.payment} icon={paymentIcon} href={`${roadHref}#payment-methods`}>
+        <FeatureCard className={styles.payment} title={text.payment} icon={paymentIcon} mobileIcon={mobilePaymentIcon} href={`${roadHref}#payment-methods`}>
           <span class={styles.art}>
             <span class={styles.cardBacking} />
             <img src={bankCard.src} width={bankCard.width} height={bankCard.height} alt="" loading="lazy" decoding="async" />
           </span>
         </FeatureCard>
 
-        <FeatureCard className={styles.tariffs} title={text.tariffs} icon={tariffsIcon} href={`${roadHref}#vehicle-classes`}>
+        <FeatureCard className={styles.tariffs} title={text.tariffs} icon={tariffsIcon} mobileIcon={mobileTariffsIcon} href={`${roadHref}#vehicle-classes`}>
           <span class={styles.art}>
             <img src={tollReceipt.src} width={tollReceipt.width} height={tollReceipt.height} alt="" loading="lazy" decoding="async" />
-            <img class={styles.coinLeft} src={leftCoin} width="56" height="51" alt="" />
-            <img class={styles.coinRight} src={rightCoin} width="53" height="49" alt="" />
+            <picture><source media="(max-width: 767px)" srcSet={mobileLeftCoin} /><img class={styles.coinLeft} src={leftCoin} width="56" height="51" alt="" /></picture>
+            <picture><source media="(max-width: 767px)" srcSet={mobileRightCoin} /><img class={styles.coinRight} src={rightCoin} width="53" height="49" alt="" /></picture>
           </span>
         </FeatureCard>
 
-        <FeatureCard className={styles.transponders} title={text.transponders} icon={transponderIcon} tone="dark" href={`${roadHref}#transponders`}>
+        <FeatureCard className={styles.transponders} title={text.transponders} icon={transponderIcon} mobileIcon={mobileTransponderIcon} tone="dark" href={`${roadHref}#transponders`}>
           <span class={styles.art}>
             <img src={transponders.src} width={transponders.width} height={transponders.height} alt="" loading="lazy" decoding="async" />
           </span>

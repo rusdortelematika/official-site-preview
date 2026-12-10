@@ -92,3 +92,27 @@ a.download:focus-visible, .contact:focus-visible { outline: 2px solid var(--colo
   .help { margin-block-start: 28px; }
   .contact { font-size: 18px; }
 }
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.page { margin-block: calc(5 * var(--rdt-mobile-unit)) var(--rdt-mobile-section-gap); }
+  .heading { gap: var(--rdt-mobile-gap); margin-block-end: var(--rdt-mobile-section-gap); }
+  .heading h1 { font-size: var(--rdt-mobile-title); line-height: var(--rdt-mobile-title-line); }
+  .intro h2, .directText h2, .help h2, .platformLabel, .choose, .iphone { font-size: var(--rdt-mobile-card-title); line-height: var(--rdt-mobile-card-line); }
+  .intro p, .directText p, .iosDescription { font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .intro p, .directText p { margin-block-start: var(--rdt-mobile-gap); }
+  .platforms, .stores { grid-template-columns: minmax(0, 1fr); gap: var(--rdt-mobile-gap); }
+  .platform { min-block-size: 0; padding: var(--rdt-mobile-inset); border-radius: var(--rdt-mobile-radius); }
+  .ios, .android, .iosIntro { gap: var(--rdt-mobile-gap); }
+  .icon { inline-size: 24px; block-size: 24px; }
+  .monogram { font-size: 20px; line-height: 24px; }
+  .apkIcon { font-size: 12px; }
+  .download { min-block-size: calc(64 * var(--rdt-mobile-unit)); padding: var(--rdt-mobile-gap); gap: var(--rdt-mobile-gap); border-radius: calc(12 * var(--rdt-mobile-unit)); }
+  .downloadText { gap: 2px; }
+  .downloadName { font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .caption { font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+  .direct { grid-template-columns: minmax(0, 1fr); margin-block-start: var(--rdt-mobile-section-gap); padding: var(--rdt-mobile-inset); gap: var(--rdt-mobile-gap); border-radius: var(--rdt-mobile-radius); }
+  .help { margin-block-start: var(--rdt-mobile-section-gap); gap: var(--rdt-mobile-gap); }
+  .contact { justify-self: start; min-block-size: 44px; font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .availability { margin-block-start: var(--rdt-mobile-gap); font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+}

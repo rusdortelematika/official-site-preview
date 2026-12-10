@@ -38,3 +38,18 @@
   .description { font-size: 12px; line-height: 18px; }
   .check { inline-size: 24px; }
 }
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.label { margin-block-end: 4px; font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+  .trigger { min-block-size: calc(64 * var(--rdt-mobile-unit)); gap: 8px; padding: 10px; }
+  .triggerIcon { inline-size: 32px; block-size: 32px; }
+  .triggerIcon img, .optionIcon img { max-inline-size: 24px; max-block-size: 24px; }
+  .value, .optionTitle { font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .description { font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+  .text { gap: 4px; }
+  .sizingCopy { display: none; }
+  .option { gap: 8px; min-block-size: 60px; padding: 10px 8px; }
+  .optionIcon { inline-size: 32px; block-size: 32px; }
+  .chevron, .check { inline-size: 20px; block-size: 20px; }
+}

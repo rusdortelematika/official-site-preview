@@ -89,4 +89,20 @@ const title = ru ? "Cookie и конфиденциальность" : "Cookies a
   code { overflow-wrap: anywhere; }
   a:focus-visible { outline: 2px solid var(--color-rdt-primary); outline-offset: 4px; }
   @media (max-width: 767px) { .cookie-page { margin-block: 32px 40px; } .lead { font-size: 18px; line-height: 28px; } h2 { font-size: 22px; line-height: 30px; } .policy-content p { font-size: 16px; line-height: 26px; } th, td { padding: 12px; } }
+
+  @media (max-width: 767px) {
+
+    .cookie-page { margin-block: calc(5 * var(--rdt-mobile-unit)) var(--rdt-mobile-section-gap); }
+    h1 { font-size: var(--rdt-mobile-title); line-height: var(--rdt-mobile-title-line); letter-spacing: normal; }
+    .intro { padding-block-end: var(--rdt-mobile-section-gap); }
+    .lead { margin-block-start: var(--rdt-mobile-gap); font-size: var(--rdt-mobile-lead); line-height: var(--rdt-mobile-lead-line); }
+    .updated { margin-block-start: var(--rdt-mobile-gap); font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+    .policy-content section { margin-block-start: var(--rdt-mobile-section-gap); }
+    h2 { margin-block-end: var(--rdt-mobile-gap); font-size: var(--rdt-mobile-card-title); line-height: var(--rdt-mobile-card-line); }
+    .policy-content p { margin-block-end: var(--rdt-mobile-gap); font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); overflow-wrap: anywhere; }
+    .storage-table { margin-block: var(--rdt-mobile-gap); }
+    table { font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+    th, td { padding: 10px; }
+
+  }
 </style>

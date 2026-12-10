@@ -100,7 +100,7 @@
     --floating-chat-size: clamp(22px, calc(12.307692vw - 22.153846px), 32px);
     --floating-edge: max(20px, env(safe-area-inset-right, 0px));
     inset-inline-end: var(--floating-edge);
-    inset-block-end: max(20px, env(safe-area-inset-bottom, 0px));
+    inset-block-end: max(12px, calc(env(safe-area-inset-bottom, 0px) - 8px));
   }
 
   .scrollTop {
@@ -203,6 +203,5 @@
   :global(html[data-mobile-menu-open]) .actions {
     z-index: 30;
   }
-  :global(html[data-mobile-menu-open]) .scrollTop,
-  .actions[data-footer-visible] .scrollTop { display: none; }
+  :global(html[data-mobile-menu-open]) .scrollTop { display: none; }
 }

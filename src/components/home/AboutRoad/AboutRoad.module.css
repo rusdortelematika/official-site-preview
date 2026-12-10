@@ -122,19 +122,19 @@
   z-index: -1;
 }
 
-.art > .coinLeft,
-.art > .coinRight {
+.art .coinLeft,
+.art .coinRight {
   position: absolute;
   block-size: auto;
 }
 
-.art > .coinLeft {
+.art .coinLeft {
   inset-block-start: 86.875%;
   inset-inline-start: 22.75%;
   inline-size: 26.54%;
 }
 
-.art > .coinRight {
+.art .coinRight {
   inset-block-start: 75%;
   inset-inline-start: 52.13%;
   inline-size: 25.12%;
@@ -281,5 +281,94 @@
 @media (min-width: 1120px) and (max-width: 1279px) {
   .transponders {
     --art-width: 36%;
+  }
+}
+
+
+.art picture { display: contents; }
+
+@media (max-width: 767px) {
+  .section {
+    --home-card-unit: clamp(.835821px, calc((100vw - 40px) / 335), 1.19403px);
+    padding-block-start: calc(10 * var(--home-card-unit));
+  }
+  .heading {
+    min-block-size: calc(24 * var(--home-card-unit));
+    margin-block-end: calc(10 * var(--home-card-unit));
+    font-size: calc(24 * var(--home-card-unit));
+    line-height: calc(20 * var(--home-card-unit));
+  }
+  .roadGrid {
+    --card-inset: calc(20 * var(--home-card-unit));
+    --card-top: calc(20 * var(--home-card-unit));
+    --card-radius: calc(16 * var(--home-card-unit));
+    --card-icon-size: calc(20 * var(--home-card-unit));
+    --card-arrow-size: calc(36 * var(--home-card-unit));
+    --card-arrow-bottom: calc(16 * var(--home-card-unit));
+    --card-label-gap: 0px;
+    --card-title-size: calc(20 * var(--home-card-unit));
+    --card-title-line-height: calc(25 * var(--home-card-unit));
+    grid-template-rows: repeat(5, minmax(calc(150 * var(--home-card-unit)), auto));
+    gap: calc(10 * var(--home-card-unit)) calc(11 * var(--home-card-unit));
+  }
+  .police {
+    --card-title-offset: calc(-2 * var(--home-card-unit));
+    --art-width: calc(164.6 * var(--home-card-unit));
+    --art-top: calc(28 * var(--home-card-unit));
+    --art-bottom: auto;
+    --art-right: calc(14.4 * var(--home-card-unit));
+    --art-ratio: 164.6 / 94.4;
+  }
+  .recording {
+    --card-icon-scale: 100%;
+    --card-title-max-width: calc(104 * var(--home-card-unit));
+    --art-width: calc(93.8 * var(--home-card-unit));
+    --art-top: calc(28 * var(--home-card-unit));
+    --art-bottom: auto;
+    --art-right: calc(30.2 * var(--home-card-unit));
+    --art-ratio: 93.8 / 92.1;
+  }
+  .payment, .tariffs {
+    --card-arrow-size: calc(32 * var(--home-card-unit));
+    --card-arrow-bottom: calc(14 * var(--home-card-unit));
+    --card-inset: calc(16 * var(--home-card-unit));
+    --card-top: calc(12 * var(--home-card-unit));
+    --card-icon-size: calc(21 * var(--home-card-unit));
+    --card-label-gap: 0px;
+    --card-title-size: calc(18 * var(--home-card-unit));
+    --card-title-line-height: calc(22 * var(--home-card-unit));
+    --art-bottom: auto;
+    --art-right: calc(-.5 * var(--home-card-unit));
+  }
+  .payment {
+    --card-icon-scale: calc(18.3 * var(--home-card-unit));
+    --card-icon-offset-x: calc(-2 * var(--home-card-unit));
+    --card-title-offset: calc(-3 * var(--home-card-unit));
+    --card-title-max-width: calc(82.1 * var(--home-card-unit));
+    --art-width: calc(97.5 * var(--home-card-unit));
+    --art-top: calc(80 * var(--home-card-unit));
+    --art-ratio: 97.5 / 69.9;
+  }
+  .tariffs {
+    --card-inset: calc(17 * var(--home-card-unit));
+    --card-icon-scale: calc(17.4 * var(--home-card-unit));
+    --card-icon-offset-x: calc(-3 * var(--home-card-unit));
+    --card-title-offset: calc(-1 * var(--home-card-unit));
+    --card-title-max-width: calc(91 * var(--home-card-unit));
+    --art-width: calc(91.7 * var(--home-card-unit));
+    --art-top: calc(69 * var(--home-card-unit));
+    --art-right: calc(-6.7 * var(--home-card-unit));
+    --art-ratio: 91.7 / 69.6;
+  }
+  .tariffs .coinLeft { inset-inline-start: calc(17 * var(--home-card-unit)); inset-block-start: calc(55.0355 * var(--home-card-unit)); inline-size: calc(24.3 * var(--home-card-unit)); }
+  .tariffs .coinRight { inset-inline-start: calc(50 * var(--home-card-unit)); inset-block-start: calc(49.017 * var(--home-card-unit)); inline-size: calc(23 * var(--home-card-unit)); }
+  .transponders {
+    --card-icon-size: calc(24 * var(--home-card-unit));
+    --card-title-max-width: calc(150 * var(--home-card-unit));
+    --art-width: calc(164 * var(--home-card-unit));
+    --art-top: calc(20 * var(--home-card-unit));
+    --art-bottom: auto;
+    --art-right: 0px;
+    --art-ratio: 4 / 3;
   }
 }

@@ -309,3 +309,30 @@
 @media (prefers-reduced-motion: reduce) {
   .videoControl { transition: none; }
 }
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.section { gap: var(--rdt-mobile-gap); margin-block: var(--rdt-mobile-section-gap); padding-block-start: 0; }
+  .heading { font-size: var(--rdt-mobile-title); line-height: var(--rdt-mobile-title-line); overflow-wrap: anywhere; }
+
+  .description { font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+}
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.intro { gap: var(--rdt-mobile-gap); }
+  .card { border-radius: var(--rdt-mobile-radius); }
+  .content { padding: var(--rdt-mobile-inset); gap: var(--rdt-mobile-section-gap); }
+  .switcher { gap: 4px; }
+  .mode { flex: 1; flex-direction: row; gap: 6px; min-block-size: 44px; padding: 8px 4px; font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+  .mode img { inline-size: 20px; block-size: 20px; }
+  .detailPane, .explanation { gap: var(--rdt-mobile-gap); }
+  .title { font-size: var(--rdt-mobile-card-title); line-height: var(--rdt-mobile-card-line); }
+  .body, .benefitTitle { font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .benefit { gap: var(--rdt-mobile-gap); }
+  .benefitCopy { gap: 4px; }
+  .art { inline-size: calc(80 * var(--rdt-mobile-unit)); block-size: calc(68 * var(--rdt-mobile-unit)); }
+  .hint { font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+  .scene { aspect-ratio: 16 / 9; max-block-size: 30svh; }
+  .videoControl { inline-size: 44px; block-size: 44px; inset-inline-end: 10px; inset-block-end: 10px; }
+}

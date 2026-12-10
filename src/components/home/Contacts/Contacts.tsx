@@ -1,6 +1,9 @@
 import emailIcon from "../../../assets/icons/home/contact-email.svg?url";
 import phoneIcon from "../../../assets/icons/home/contact-phone.svg?url";
 import chatIcon from "../../../assets/icons/home/contact-chat.svg?url";
+import mobileEmailIcon from "../../../assets/pages/home/contacts/mobile/email.svg?url";
+import mobilePhoneIcon from "../../../assets/pages/home/contacts/mobile/phone.svg?url";
+import mobileChatIcon from "../../../assets/pages/home/contacts/mobile/chat.svg?url";
 import headset from "../../../assets/pages/home/contacts/headset.png";
 import styles from "./Contacts.module.css";
 
@@ -37,8 +40,8 @@ export function Contacts({ locale = "ru", socialLinks = {} }: ContactsProps) {
   const text = copy[locale];
   const feedbackHref = `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}contacts/#feedback-form`;
   const contacts = [
-    { label: text.email, value: "reception@rusdor-telematika.ru", href: "mailto:reception@rusdor-telematika.ru", icon: emailIcon },
-    { label: text.assistance, value: "Скоро", href: "", icon: phoneIcon },
+    { id: "email", mobileIcon: mobileEmailIcon, mobileValue: undefined, label: text.email, value: "reception@rusdor-telematika.ru", href: "mailto:reception@rusdor-telematika.ru", icon: emailIcon },
+    { id: "phone", mobileIcon: mobilePhoneIcon, mobileValue: "0-000-000-00-00", label: text.assistance, value: "Скоро", href: "", icon: phoneIcon },
   ];
   const socials = [
     { label: "MAX", href: socialLinks.max, className: styles.maxLogo },
@@ -50,20 +53,25 @@ export function Contacts({ locale = "ru", socialLinks = {} }: ContactsProps) {
       <h2 id="contacts-title" class={styles.heading}>{text.heading}</h2>
       <div class={styles.grid}>
         <ul class={styles.list}>
-          {contacts.map(({ label, value, href, icon }) => (
-            <li class={styles.card} key={href}>
-              <span class={styles.icon} aria-hidden="true">
-                <img src={icon} width="24" height="24" alt="" />
+          {contacts.map(({ id, label, value, mobileValue, href, icon, mobileIcon }) => (
+            <li class={styles.card} key={id}>
+              <span class={styles.icon} data-icon={id} aria-hidden="true">
+                <picture><source media="(max-width: 767px)" srcSet={mobileIcon} /><img src={icon} width="24" height="24" alt="" /></picture>
               </span>
               <div class={styles.content}>
                 <p class={styles.label}>{label}</p>
-                <a class={styles.value} href={href}>{value}</a>
+                {href ? <a class={styles.value} href={href}>{value}</a> : (
+                  <span class={styles.value}>
+                    <span class={styles.desktopValue}>{value}</span>
+                    <span class={styles.mobileValue}>{mobileValue ?? value}</span>
+                  </span>
+                )}
               </div>
             </li>
           ))}
           <li class={styles.card}>
-            <span class={styles.icon} aria-hidden="true">
-              <img src={chatIcon} width="24" height="24" alt="" />
+            <span class={styles.icon} data-icon="chat" aria-hidden="true">
+              <picture><source media="(max-width: 767px)" srcSet={mobileChatIcon} /><img src={chatIcon} width="24" height="24" alt="" /></picture>
             </span>
             <div class={styles.content}>
               <p class={styles.label}>{text.social}</p>

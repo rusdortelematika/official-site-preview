@@ -113,3 +113,16 @@
   .scene { inset: 0; }
   .sceneFrame { position: relative; inset: auto; justify-self: end; inline-size: min(100%, 420px); margin-block-start: 16px; translate: 8px 0; }
 }
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.content { padding-block: calc(5 * var(--rdt-mobile-unit)) 0; }
+  .title { font-size: var(--rdt-mobile-title); line-height: var(--rdt-mobile-title-line); }
+  .description { margin-block-start: var(--rdt-mobile-section-gap); font-size: var(--rdt-mobile-lead); line-height: var(--rdt-mobile-lead-line); }
+  .detail { margin-block-start: var(--rdt-mobile-gap); font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .directions { margin-block-start: var(--rdt-mobile-section-gap); gap: 6px; }
+  .directions > li { font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .directionLabel { display: grid; place-items: center; min-block-size: 44px; padding: 6px 4px; }
+  .directionTooltip { font-size: 14px; line-height: 20px; }
+  .sceneFrame { justify-self: center; inline-size: min(70%, calc(210 * var(--rdt-mobile-unit)), 30svh); margin-block-start: var(--rdt-mobile-gap); translate: none; }
+}

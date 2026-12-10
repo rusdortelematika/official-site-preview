@@ -34,6 +34,10 @@
 .open { display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; min-block-size: 44px; padding: 12px; border-radius: var(--radius-rdt-control); background: var(--color-rdt-surface); color: var(--color-rdt-primary); font-size: 14px; font-weight: 500; line-height: 1.4; text-decoration: none; white-space: nowrap; }
 .open:hover { background: var(--color-rdt-border); }
 
+@media (min-width: 1024px) {
+  .section { margin-block-start: 20px; }
+}
+
 @media (min-width: 1200px) {
   .section { margin-block-end: 0; translate: -11px 0; }
 }
@@ -61,4 +65,22 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .category, .open, .document { transition: background-color 160ms ease, color 160ms ease; }
+}
+
+/* Mobile rhythm shared with the approved home page. */
+@media (max-width: 767px) {
+.section { margin-block: var(--rdt-mobile-section-gap); }
+  .intro { margin-block-end: var(--rdt-mobile-gap); }
+  .heading { font-size: var(--rdt-mobile-title); line-height: var(--rdt-mobile-title-line); }
+  .description { margin-block-start: var(--rdt-mobile-gap); font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .categories { gap: var(--rdt-mobile-gap); margin-block-end: var(--rdt-mobile-gap); }
+  .category { min-block-size: var(--rdt-mobile-control); padding: 10px calc(16 * var(--rdt-mobile-unit)); font-size: var(--rdt-mobile-body); line-height: var(--rdt-mobile-body-line); }
+  .panels { display: block; }
+  .panel[hidden] { display: none; }
+  .documents { gap: var(--rdt-mobile-gap); }
+  .document { grid-template-columns: 24px minmax(0, 1fr); gap: 6px var(--rdt-mobile-gap); padding: calc(16 * var(--rdt-mobile-unit)); border-radius: calc(16 * var(--rdt-mobile-unit)); background: var(--color-rdt-surface); }
+  .icon { inline-size: 24px; block-size: 24px; }
+  .documentTitle { font-size: var(--rdt-mobile-lead); line-height: var(--rdt-mobile-lead-line); }
+  .documentDescription, .meta { font-size: var(--rdt-mobile-small); line-height: var(--rdt-mobile-small-line); }
+  .document > .open { justify-self: stretch; min-block-size: 44px; padding: 8px 12px; background: var(--color-rdt-white); font-size: var(--rdt-mobile-body); }
 }
