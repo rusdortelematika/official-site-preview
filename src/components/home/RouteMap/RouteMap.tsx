@@ -23,6 +23,7 @@ import zoomThumb from "../../../assets/components/map-panel/zoom-thumb.svg?url";
 import styles from "./RouteMap.module.css";
 
 type Locale = "ru" | "en";
+type MapFailure = "webgl" | "timeout" | "load";
 
 interface RouteMapProps {
   locale?: Locale;
@@ -31,6 +32,7 @@ interface RouteMapProps {
 
 const minZoom = 8;
 const maxZoom = 16;
+const startupTimeout = 45000;
 const copy = {
   ru: {
     title: "Карта Южно-Лыткаринской автодороги",
@@ -51,6 +53,8 @@ const copy = {
     consentButton: "Настройки cookie",
     loading: "Загружаем карту…",
     error: "Не удалось загрузить карту.",
+    webglError: "Браузер не смог запустить интерактивную карту. Проверьте графическое ускорение в настройках браузера.",
+    timeoutError: "Карта загружается слишком долго. Проверьте соединение и попробуйте снова.",
     retry: "Попробовать снова",
     outer: "Внешнее направление",
     inner: "Внутреннее направление",
@@ -80,6 +84,8 @@ const copy = {
     consentButton: "Cookie settings",
     loading: "Loading the map…",
     error: "Unable to load the map.",
+    webglError: "Your browser could not start the interactive map. Check graphics acceleration in your browser settings.",
+    timeoutError: "The map is taking too long to load. Check your connection and try again.",
     retry: "Try again",
     outer: "Outer carriageway",
     inner: "Inner carriageway",
@@ -109,6 +115,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
   const alternativesRef = useRef(false);
   const [showAlternatives, setShowAlternatives] = useState(false);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [failure, setFailure] = useState<MapFailure | null>(null);
   const [zoom, setZoom] = useState(10);
   const [attempt, setAttempt] = useState(0);
   const text = copy[locale];
@@ -144,13 +151,16 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
     let ready = false;
     let readinessTimer: number | undefined;
     setStatus("loading");
+    setFailure(null);
     setAlternativeRoute(null);
     alternativeDataRef.current = emptyRoutes();
     selectedDataRef.current = { type: "FeatureCollection", features: [] };
 
-    const fail = () => {
+    const fail = (reason: MapFailure, error?: unknown) => {
       if (signal.aborted || failed) return;
       failed = true;
+      console.error("[RDT map] Initialization failed", { reason, error });
+      setFailure(reason);
       window.clearTimeout(readinessTimer);
       controller.abort();
       observer?.disconnect();
@@ -163,9 +173,9 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
       setStatus("error");
     };
 
-    document.addEventListener("rdt:page-load-timeout", fail);
-    if (document.documentElement.dataset.pageLoadResult === "timeout" && attempt === 0) fail();
-    else readinessTimer = window.setTimeout(fail, 10000);
+    // The page loader may reveal the static preview while this attempt continues.
+    // Slow external tiles must not share a deadline with the rest of the page.
+    readinessTimer = window.setTimeout(() => fail("timeout"), startupTimeout);
 
     void (async () => {
       try {
@@ -173,7 +183,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
         const readJson = async (url: string) => {
           if (readConsent() !== "accepted") throw new Error("Map consent required");
           const response = await fetch(url, { signal, cache: url.startsWith(dataBaseUrl) ? "no-store" : "default", credentials: "omit", referrerPolicy: "no-referrer" });
-          if (!response.ok) throw new Error(`Map request failed (${response.status})`);
+          if (!response.ok) throw new Error(`Map request failed (${response.status}): ${url}`);
           return response.json();
         };
         const [lib, rawStyle, rawRoad, rawAlternatives, rawGantries, rawTariffStops] = await Promise.all([
@@ -293,235 +303,252 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
             currentMap.fitBounds(bounds, { padding: padding(), maxZoom: 12, duration });
           }
         };
-        currentMap.on("error", () => { if (!ready) fail(); });
-        currentMap.on("zoom", () => setZoom(currentMap.getZoom()));
-        currentMap.on("load", () => {
-          if (signal.aborted || failed) return;
-          const colors = getComputedStyle(container);
-          const roadColor = colors.getPropertyValue("--color-rdt-primary").trim();
-          const white = colors.getPropertyValue("--color-rdt-white").trim();
-          currentMap.addSource("yula", { type: "geojson", data: road });
-          currentMap.addSource("alternatives", { type: "geojson", data: alternativeDataRef.current });
-          currentMap.addSource("tariff-route", { type: "geojson", data: selectedDataRef.current });
-          currentMap.addSource("tariff-endpoints", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-          const selectedColor = colors.getPropertyValue("--color-rdt-payment").trim();
-          const alternativeColor = colors.getPropertyValue("--rdt-map-alternative").trim();
-          const layers: AddLayerObject[] = [
-            {
-              id: "alternative-outline", type: "line", source: "alternatives",
-              layout: { visibility: alternativesRef.current ? "visible" : "none", "line-join": "round", "line-cap": "round" },
-              paint: { "line-color": white, "line-width": 5 },
-            },
-            {
-              id: "alternative-line", type: "line", source: "alternatives",
-              layout: { visibility: alternativesRef.current ? "visible" : "none", "line-join": "round", "line-cap": "round" },
-              paint: { "line-color": alternativeColor, "line-width": 3 },
-            },
-            {
-              id: "yula-outline", type: "line", source: "yula",
-              layout: { "line-join": "round", "line-cap": "round" },
-              paint: { "line-color": white, "line-width": 10 },
-            },
-            {
-              id: "yula-line", type: "line", source: "yula",
-              layout: { "line-join": "round", "line-cap": "round" },
-              paint: { "line-color": roadColor, "line-width": 5 },
-            },
-            {
-              id: "tariff-route-outline", type: "line", source: "tariff-route",
-              layout: { "line-join": "round", "line-cap": "round" },
-              paint: { "line-color": white, "line-width": 12 },
-            },
-            {
-              id: "tariff-route-line", type: "line", source: "tariff-route",
-              layout: { "line-join": "round", "line-cap": "round" },
-              paint: { "line-color": selectedColor, "line-width": 7 },
-            },
-          ];
-          layers.push({
-            id: "tariff-route-endpoints", type: "circle", source: "tariff-endpoints",
-            paint: { "circle-color": white, "circle-radius": 6, "circle-stroke-color": selectedColor, "circle-stroke-width": 3 },
-          });
-          for (const layer of layers) currentMap.addLayer(layer);
-
-          const endpointMarkers = (["start", "end"] as const).map(kind => {
-            const element = document.createElement("div");
-            element.className = styles.endpoint;
-            element.dataset.endpoint = kind;
-            element.setAttribute("role", "img");
-            // Trusted local SVG: the same pin shape used in the tariff ticket.
-            element.innerHTML = endpointPin;
-            return new lib.Marker({ element, anchor: "bottom", offset: [0, -11] });
-          });
-          const gantryButtons: { element: HTMLButtonElement; gantries: Gantry[] }[] = [];
-          let passedGantryIds = new Set<string>();
-          let selectedRouteVisible = false;
-          updateSelectedRef.current = (animate = true, refit = true) => {
-            const selection = selectedRouteRef.current;
-            const selected = getSelectedTariffRoute(tariffPath, selection, gantries.items);
-            const { coordinates } = selected;
-            selectedRouteVisible = coordinates.length > 1;
-            passedGantryIds = selectedRouteVisible ? selected.gantryIds : new Set<string>();
-            for (const marker of gantryButtons) {
-              const active = marker.gantries.filter(gantry => passedGantryIds.has(gantry.id));
-              const visible = selectedRouteVisible ? active : marker.gantries;
-              marker.element.hidden = visible.length === 0;
-              const label = visible.map(gantry => gantry.label[locale]).join(", ");
-              marker.element.setAttribute("aria-label", label);
-              marker.element.title = label;
-              marker.element.dataset.onRoute = active.length ? "true" : "false";
-              marker.element.dataset.onRouteIds = active.map(gantry => gantry.id).join(",");
-              if (active.length) marker.element.setAttribute("aria-description", text.onRoute);
-              else marker.element.removeAttribute("aria-description");
-            }
-            const route: FeatureCollection<LineString> = {
-              type: "FeatureCollection",
-              features: coordinates.length > 1 ? [{ type: "Feature", properties: { from: selection!.from, to: selection!.to }, geometry: { type: "LineString", coordinates } }] : [],
-            };
-            endpointMarkers.forEach((marker, index) => {
-              if (!selectedRouteVisible || !selection) {
-                marker.remove();
-                return;
-              }
-              const point = coordinates[index === 0 ? 0 : coordinates.length - 1];
-              const label = `${index === 0 ? text.routeStart : text.routeEnd}: ${index === 0 ? selection.fromLabel : selection.toLabel}`;
-              marker.getElement().setAttribute("aria-label", label);
-              marker.getElement().title = label;
-              marker.setLngLat([point[0], point[1]]).addTo(currentMap);
-            });
-            const endpoints: FeatureCollection<Point> = {
-              type: "FeatureCollection",
-              features: selectedRouteVisible ? [coordinates[0], coordinates[coordinates.length - 1]].map(point => ({
-                type: "Feature", properties: {}, geometry: { type: "Point", coordinates: point },
-              })) : [],
-            };
-            currentMap.getSource<GeoJSONSource>("tariff-endpoints")?.setData(endpoints);
-            selectedDataRef.current = route;
-            currentMap.getSource<GeoJSONSource>("tariff-route")?.setData(route);
-            const alternative = coordinates.length > 1 ? getAlternativeRoute(alternatives, selection) : null;
-            setAlternativeRoute(alternative);
-            alternativeDataRef.current = { type: "FeatureCollection", features: alternative ? [alternative] : [] };
-            currentMap.getSource<GeoJSONSource>("alternatives")?.setData(alternativeDataRef.current);
-            for (const id of ["alternative-outline", "alternative-line"]) {
-              currentMap.setLayoutProperty(id, "visibility", alternativesRef.current && alternative ? "visible" : "none");
-            }
-            for (const id of ["tariff-route-outline", "tariff-route-line", "tariff-route-endpoints"]) {
-              currentMap.setLayoutProperty(id, "visibility", coordinates.length > 1 ? "visible" : "none");
-            }
-            if (refit && ready) fitRef.current?.(alternativesRef.current, animate, route.features.length > 0);
-          };
-
-          // One marker for identical supplied positions (RVP-11 / RVP-12 share PK 210+00).
-          const gantryGroups = new Map<string, Gantry[]>();
-          for (const gantry of gantries.items) {
-            const key = gantry.coordinates.join(",");
-            const group = gantryGroups.get(key) ?? [];
-            group.push(gantry);
-            gantryGroups.set(key, group);
+        let resourceWarnings = 0;
+        currentMap.on("error", event => {
+          if (signal.aborted) return;
+          if (event.error?.name === "GPUInitializationError") {
+            fail("webgl", event.error);
+          } else if (resourceWarnings++ < 5) {
+            // A missing tile, glyph or sprite does not invalidate the local road.
+            console.warn("[RDT map] Map resource failed; continuing to load the route", event.error);
           }
-          for (const group of gantryGroups.values()) {
-            const position = group[0].coordinates;
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = styles.gantry;
-            button.dataset.gantryId = group[0].id;
-            button.dataset.gantryIds = group.map(item => item.id).join(",");
-            button.setAttribute("aria-label", group.map(item => item.label[locale]).join(", "));
-            button.setAttribute("aria-haspopup", "dialog");
-            button.title = group.map(item => item.label[locale]).join(", ");
-            gantryButtons.push({ element: button, gantries: group });
-            const icon = document.createElement("img");
-            icon.src = gantryIcon;
-            icon.alt = "";
-            icon.width = 14;
-            icon.height = 14;
-            button.append(icon);
-            button.addEventListener("click", event => {
-              event.stopPropagation();
-              popupRef.current?.remove();
-              // Only include visible gantries, including overlapping ones at overview zoom.
-              const center = currentMap.project(position);
-              const nearby = gantries.items.filter(item => {
-                if (selectedRouteVisible && !passedGantryIds.has(item.id)) return false;
-                const point = currentMap.project(item.coordinates);
-                return Math.hypot(point.x - center.x, point.y - center.y) <= 16;
-              });
-              const visibleItems = nearby.length ? nearby : group.filter(item => !selectedRouteVisible || passedGantryIds.has(item.id));
-              const content = document.createElement("div");
-              const heading = document.createElement("h3");
-              heading.className = styles.popupTitle;
-              heading.textContent = visibleItems.map(item => item.label[locale]).join(" · ");
-              content.append(heading);
-              const details = document.createElement("div");
-              details.className = styles.popupItems;
-              for (const gantry of visibleItems) {
-                const item = document.createElement("article");
-                item.className = styles.popupItem;
-                item.dataset.onRoute = passedGantryIds.has(gantry.id) ? "true" : "false";
-                if (visibleItems.length > 1) {
-                  const title = document.createElement("h4");
-                  title.className = styles.popupItemTitle;
-                  title.textContent = gantry.label[locale];
-                  item.append(title);
-                }
-                const section = document.createElement("p");
-                section.className = styles.popupSection;
-                section.textContent = gantry.section[locale];
-                const metadata = document.createElement("p");
-                metadata.className = styles.popupMetadata;
-                metadata.textContent = `${text[gantry.carriageway]} · ${text.kilometer} ${gantry.kilometer} · ${text.picket} ${gantry.picket}`;
-                const coordinates = document.createElement("p");
-                coordinates.className = styles.popupCoordinates;
-                coordinates.textContent = `${gantry.coordinates[1].toFixed(6)}, ${gantry.coordinates[0].toFixed(6)}`;
-                item.append(section, metadata, coordinates);
-                if (gantry.note) {
-                  const note = document.createElement("p");
-                  note.className = styles.popupNote;
-                  note.textContent = gantry.note[locale];
-                  item.append(note);
-                }
-                details.append(item);
-              }
-              content.append(details);
-              const popup = new lib.Popup({ offset: 14, maxWidth: "300px", focusAfterOpen: true })
-                .setLngLat(position).setDOMContent(content).addTo(currentMap);
-              popup.on("close", () => { if (button.isConnected) button.focus({ preventScroll: true }); });
-              popupRef.current = popup;
-            });
-            new lib.Marker({ element: button, anchor: "center" }).setLngLat(position).addTo(currentMap);
-          }
-          // Keep the preview camera on the first frame; only update route highlighting.
-          updateSelectedRef.current(false, false);
-          currentMap.once("idle", () => {
-            if (signal.aborted || failed) return;
-            ready = true;
-            window.clearTimeout(readinessTimer);
-            setZoom(currentMap.getZoom());
-            setStatus("ready");
-          });
-          let width = container.clientWidth, height = container.clientHeight;
-          observer = new ResizeObserver(() => {
-            if (width === container.clientWidth && height === container.clientHeight) return;
-            width = container.clientWidth;
-            height = container.clientHeight;
-            const keepOverview = overview;
-            currentMap.resize();
-            if (keepOverview) {
-              currentMap.jumpTo(overviewCamera());
-              overview = true;
-            }
-          });
-          observer.observe(container);
         });
-      } catch {
-        fail();
+        currentMap.on("zoom", () => setZoom(currentMap.getZoom()));
+        currentMap.once("style.load", () => {
+          if (signal.aborted || failed) return;
+          try {
+            const colors = getComputedStyle(container);
+            const roadColor = colors.getPropertyValue("--color-rdt-primary").trim();
+            const white = colors.getPropertyValue("--color-rdt-white").trim();
+            currentMap.addSource("yula", { type: "geojson", data: road });
+            currentMap.addSource("alternatives", { type: "geojson", data: alternativeDataRef.current });
+            currentMap.addSource("tariff-route", { type: "geojson", data: selectedDataRef.current });
+            currentMap.addSource("tariff-endpoints", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+            const selectedColor = colors.getPropertyValue("--color-rdt-payment").trim();
+            const alternativeColor = colors.getPropertyValue("--rdt-map-alternative").trim();
+            const layers: AddLayerObject[] = [
+              {
+                id: "alternative-outline", type: "line", source: "alternatives",
+                layout: { visibility: alternativesRef.current ? "visible" : "none", "line-join": "round", "line-cap": "round" },
+                paint: { "line-color": white, "line-width": 5 },
+              },
+              {
+                id: "alternative-line", type: "line", source: "alternatives",
+                layout: { visibility: alternativesRef.current ? "visible" : "none", "line-join": "round", "line-cap": "round" },
+                paint: { "line-color": alternativeColor, "line-width": 3 },
+              },
+              {
+                id: "yula-outline", type: "line", source: "yula",
+                layout: { "line-join": "round", "line-cap": "round" },
+                paint: { "line-color": white, "line-width": 10 },
+              },
+              {
+                id: "yula-line", type: "line", source: "yula",
+                layout: { "line-join": "round", "line-cap": "round" },
+                paint: { "line-color": roadColor, "line-width": 5 },
+              },
+              {
+                id: "tariff-route-outline", type: "line", source: "tariff-route",
+                layout: { "line-join": "round", "line-cap": "round" },
+                paint: { "line-color": white, "line-width": 12 },
+              },
+              {
+                id: "tariff-route-line", type: "line", source: "tariff-route",
+                layout: { "line-join": "round", "line-cap": "round" },
+                paint: { "line-color": selectedColor, "line-width": 7 },
+              },
+            ];
+            layers.push({
+              id: "tariff-route-endpoints", type: "circle", source: "tariff-endpoints",
+              paint: { "circle-color": white, "circle-radius": 6, "circle-stroke-color": selectedColor, "circle-stroke-width": 3 },
+            });
+            for (const layer of layers) currentMap.addLayer(layer);
+
+            const endpointMarkers = (["start", "end"] as const).map(kind => {
+              const element = document.createElement("div");
+              element.className = styles.endpoint;
+              element.dataset.endpoint = kind;
+              element.setAttribute("role", "img");
+              // Trusted local SVG: the same pin shape used in the tariff ticket.
+              element.innerHTML = endpointPin;
+              return new lib.Marker({ element, anchor: "bottom", offset: [0, -11] });
+            });
+            const gantryButtons: { element: HTMLButtonElement; gantries: Gantry[] }[] = [];
+            let passedGantryIds = new Set<string>();
+            let selectedRouteVisible = false;
+            updateSelectedRef.current = (animate = true, refit = true) => {
+              const selection = selectedRouteRef.current;
+              const selected = getSelectedTariffRoute(tariffPath, selection, gantries.items);
+              const { coordinates } = selected;
+              selectedRouteVisible = coordinates.length > 1;
+              passedGantryIds = selectedRouteVisible ? selected.gantryIds : new Set<string>();
+              for (const marker of gantryButtons) {
+                const active = marker.gantries.filter(gantry => passedGantryIds.has(gantry.id));
+                const visible = selectedRouteVisible ? active : marker.gantries;
+                marker.element.hidden = visible.length === 0;
+                const label = visible.map(gantry => gantry.label[locale]).join(", ");
+                marker.element.setAttribute("aria-label", label);
+                marker.element.title = label;
+                marker.element.dataset.onRoute = active.length ? "true" : "false";
+                marker.element.dataset.onRouteIds = active.map(gantry => gantry.id).join(",");
+                if (active.length) marker.element.setAttribute("aria-description", text.onRoute);
+                else marker.element.removeAttribute("aria-description");
+              }
+              const route: FeatureCollection<LineString> = {
+                type: "FeatureCollection",
+                features: coordinates.length > 1 ? [{ type: "Feature", properties: { from: selection!.from, to: selection!.to }, geometry: { type: "LineString", coordinates } }] : [],
+              };
+              endpointMarkers.forEach((marker, index) => {
+                if (!selectedRouteVisible || !selection) {
+                  marker.remove();
+                  return;
+                }
+                const point = coordinates[index === 0 ? 0 : coordinates.length - 1];
+                const label = `${index === 0 ? text.routeStart : text.routeEnd}: ${index === 0 ? selection.fromLabel : selection.toLabel}`;
+                marker.getElement().setAttribute("aria-label", label);
+                marker.getElement().title = label;
+                marker.setLngLat([point[0], point[1]]).addTo(currentMap);
+              });
+              const endpoints: FeatureCollection<Point> = {
+                type: "FeatureCollection",
+                features: selectedRouteVisible ? [coordinates[0], coordinates[coordinates.length - 1]].map(point => ({
+                  type: "Feature", properties: {}, geometry: { type: "Point", coordinates: point },
+                })) : [],
+              };
+              currentMap.getSource<GeoJSONSource>("tariff-endpoints")?.setData(endpoints);
+              selectedDataRef.current = route;
+              currentMap.getSource<GeoJSONSource>("tariff-route")?.setData(route);
+              const alternative = coordinates.length > 1 ? getAlternativeRoute(alternatives, selection) : null;
+              setAlternativeRoute(alternative);
+              alternativeDataRef.current = { type: "FeatureCollection", features: alternative ? [alternative] : [] };
+              currentMap.getSource<GeoJSONSource>("alternatives")?.setData(alternativeDataRef.current);
+              for (const id of ["alternative-outline", "alternative-line"]) {
+                currentMap.setLayoutProperty(id, "visibility", alternativesRef.current && alternative ? "visible" : "none");
+              }
+              for (const id of ["tariff-route-outline", "tariff-route-line", "tariff-route-endpoints"]) {
+                currentMap.setLayoutProperty(id, "visibility", coordinates.length > 1 ? "visible" : "none");
+              }
+              if (refit && ready) fitRef.current?.(alternativesRef.current, animate, route.features.length > 0);
+            };
+
+            // One marker for identical supplied positions (RVP-11 / RVP-12 share PK 210+00).
+            const gantryGroups = new Map<string, Gantry[]>();
+            for (const gantry of gantries.items) {
+              const key = gantry.coordinates.join(",");
+              const group = gantryGroups.get(key) ?? [];
+              group.push(gantry);
+              gantryGroups.set(key, group);
+            }
+            for (const group of gantryGroups.values()) {
+              const position = group[0].coordinates;
+              const button = document.createElement("button");
+              button.type = "button";
+              button.className = styles.gantry;
+              button.dataset.gantryId = group[0].id;
+              button.dataset.gantryIds = group.map(item => item.id).join(",");
+              button.setAttribute("aria-label", group.map(item => item.label[locale]).join(", "));
+              button.setAttribute("aria-haspopup", "dialog");
+              button.title = group.map(item => item.label[locale]).join(", ");
+              gantryButtons.push({ element: button, gantries: group });
+              const icon = document.createElement("img");
+              icon.src = gantryIcon;
+              icon.alt = "";
+              icon.width = 14;
+              icon.height = 14;
+              button.append(icon);
+              button.addEventListener("click", event => {
+                event.stopPropagation();
+                popupRef.current?.remove();
+                // Only include visible gantries, including overlapping ones at overview zoom.
+                const center = currentMap.project(position);
+                const nearby = gantries.items.filter(item => {
+                  if (selectedRouteVisible && !passedGantryIds.has(item.id)) return false;
+                  const point = currentMap.project(item.coordinates);
+                  return Math.hypot(point.x - center.x, point.y - center.y) <= 16;
+                });
+                const visibleItems = nearby.length ? nearby : group.filter(item => !selectedRouteVisible || passedGantryIds.has(item.id));
+                const content = document.createElement("div");
+                const heading = document.createElement("h3");
+                heading.className = styles.popupTitle;
+                heading.textContent = visibleItems.map(item => item.label[locale]).join(" · ");
+                content.append(heading);
+                const details = document.createElement("div");
+                details.className = styles.popupItems;
+                for (const gantry of visibleItems) {
+                  const item = document.createElement("article");
+                  item.className = styles.popupItem;
+                  item.dataset.onRoute = passedGantryIds.has(gantry.id) ? "true" : "false";
+                  if (visibleItems.length > 1) {
+                    const title = document.createElement("h4");
+                    title.className = styles.popupItemTitle;
+                    title.textContent = gantry.label[locale];
+                    item.append(title);
+                  }
+                  const section = document.createElement("p");
+                  section.className = styles.popupSection;
+                  section.textContent = gantry.section[locale];
+                  const metadata = document.createElement("p");
+                  metadata.className = styles.popupMetadata;
+                  metadata.textContent = `${text[gantry.carriageway]} · ${text.kilometer} ${gantry.kilometer} · ${text.picket} ${gantry.picket}`;
+                  const coordinates = document.createElement("p");
+                  coordinates.className = styles.popupCoordinates;
+                  coordinates.textContent = `${gantry.coordinates[1].toFixed(6)}, ${gantry.coordinates[0].toFixed(6)}`;
+                  item.append(section, metadata, coordinates);
+                  if (gantry.note) {
+                    const note = document.createElement("p");
+                    note.className = styles.popupNote;
+                    note.textContent = gantry.note[locale];
+                    item.append(note);
+                  }
+                  details.append(item);
+                }
+                content.append(details);
+                const popup = new lib.Popup({ offset: 14, maxWidth: "300px", focusAfterOpen: true })
+                  .setLngLat(position).setDOMContent(content).addTo(currentMap);
+                popup.on("close", () => { if (button.isConnected) button.focus({ preventScroll: true }); });
+                popupRef.current = popup;
+              });
+              new lib.Marker({ element: button, anchor: "center" }).setLngLat(position).addTo(currentMap);
+            }
+            // Keep the preview camera on the first frame; only update route highlighting.
+            updateSelectedRef.current(false, false);
+            // Enable interaction after the local route has actually been rendered.
+            // Global load/idle also wait for external basemap tiles, glyphs and sprites.
+            const onRouteFrame = () => {
+              if (signal.aborted || failed || ready) return;
+              if (!["yula", "tariff-route", "tariff-endpoints"].every(id => currentMap.isSourceLoaded(id))) return;
+              currentMap.off("render", onRouteFrame);
+              ready = true;
+              window.clearTimeout(readinessTimer);
+              setZoom(currentMap.getZoom());
+              setStatus("ready");
+            };
+            currentMap.on("render", onRouteFrame);
+            let width = container.clientWidth, height = container.clientHeight;
+            observer = new ResizeObserver(() => {
+              if (width === container.clientWidth && height === container.clientHeight) return;
+              width = container.clientWidth;
+              height = container.clientHeight;
+              const keepOverview = overview;
+              currentMap.resize();
+              if (keepOverview) {
+                currentMap.jumpTo(overviewCamera());
+                overview = true;
+              }
+            });
+            observer.observe(container);
+          } catch (error) {
+            fail("load", error);
+          }
+        });
+      } catch (error) {
+        fail(error instanceof Error && error.name === "GPUInitializationError" ? "webgl" : "load", error);
       }
     })();
 
     return () => {
       controller.abort();
       window.clearTimeout(readinessTimer);
-      document.removeEventListener("rdt:page-load-timeout", fail);
       observer?.disconnect();
       popupRef.current?.remove();
       popupRef.current = null;
@@ -555,7 +582,7 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
   }).format(value / 100);
 
   return (
-    <section class={styles.section} id="road-map" aria-labelledby="road-map-title" data-map-status={!resolved ? "consent-pending" : allowed ? status : "consent-required"} aria-busy={allowed && !mapReady && status !== "error"}>
+    <section class={styles.section} id="road-map" aria-labelledby="road-map-title" data-map-status={!resolved ? "consent-pending" : allowed ? status : "consent-required"} data-map-error={allowed && status === "error" ? failure ?? undefined : undefined} aria-busy={allowed && !mapReady && status !== "error"}>
       <h2 id="road-map-title" class="sr-only">{text.title}</h2>
       <div class={styles.frame}>
         <div ref={containerRef} class={styles.canvas} data-ready={mapReady ? "" : undefined} />
@@ -575,9 +602,10 @@ export default function RouteMap({ locale = "ru", dataBaseUrl = `${import.meta.e
             <button type="button" onClick={openConsentSettings}>{text.consentButton}</button>
           </div>
         )}
+        {allowed && status === "loading" && <p class={styles.loading} role="status">{text.loading}</p>}
         {allowed && status === "error" && (
           <div class={styles.status} role="alert">
-            <p>{text.error}</p>
+            <p>{failure === "webgl" ? text.webglError : failure === "timeout" ? text.timeoutError : text.error}</p>
             <button type="button" onClick={() => setAttempt(value => value + 1)}>{text.retry}</button>
           </div>
         )}

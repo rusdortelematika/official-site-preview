@@ -15,6 +15,22 @@
   background-color: var(--color-rdt-surface);
 }
 
+.loading {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: 16px;
+  inset-inline: 16px;
+  inline-size: fit-content;
+  margin: 0 auto;
+  padding: 8px 12px;
+  border-radius: var(--radius-rdt-control);
+  background: var(--color-rdt-white);
+  color: var(--color-rdt-muted);
+  font-size: var(--text-rdt-body);
+  line-height: var(--text-rdt-body--line-height);
+  pointer-events: none;
+}
+
 .canvas,
 .status {
   position: absolute;

@@ -11,3 +11,14 @@ When stops or the road network change, regenerate/review every affected ordered 
 Verify with `node --experimental-strip-types --test scripts/map/*.test.mjs scripts/tariffs/*.test.mjs`.
 
 The selected route defaults to Butovo → Zheleznodorozhny. Butovo marks the western road entrance, so the full selected trip covers the entire carriageway in either direction. Toll-free alternatives use the corresponding western public-road access point.
+
+## Interactive startup
+
+The local road sources and markers are added on `style.load`. Interaction starts
+after their first rendered frame; it does not wait for every basemap tile or the
+global `idle` event. Basemap resource errors are logged without destroying the map.
+The 45-second startup deadline is independent of the page loader's 14-second
+deadline. A timeout of the page loader never cancels a map attempt or a ready map.
+Fatal startup errors remain retryable. `data-map-error` distinguishes `webgl`,
+`timeout` and `load`; the console retains the underlying error under `[RDT map]`.
+Consent withdrawal still removes the map and aborts local startup requests.
