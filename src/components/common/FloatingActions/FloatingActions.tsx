@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { FeedbackButton } from "../FeedbackButton/FeedbackButton";
 import maxIcon from "../../../assets/images/brand/max-logo.svg?url";
 import vkIcon from "../../../assets/images/brand/vk-logo.svg?url";
+import mobileMaxIcon from "../../../assets/components/contact-topics/max.svg?url";
+import mobileVkIcon from "../../../assets/components/contact-topics/vk.svg?url";
 import formIcon from "../../../assets/components/feedback-button/chat.svg?url";
 import emailIcon from "../../../assets/icons/home/contact-email.svg?url";
 import styles from "./FloatingActions.module.css";
@@ -83,8 +85,8 @@ export default function FloatingActions({ locale = "ru" }: { locale?: "ru" | "en
   };
 
   const channels = [
-    { id: "max", label: "Max", icon: maxIcon, width: 100 },
-    { id: "vk", label: text.vk, icon: vkIcon, width: 184 },
+    { id: "max", label: "Max", icon: maxIcon, mobileIcon: mobileMaxIcon, width: 100 },
+    { id: "vk", label: text.vk, icon: vkIcon, mobileIcon: mobileVkIcon, width: 184 },
     { id: "email", label: text.email, icon: emailIcon, width: 32 },
     { id: "form", label: text.form, icon: formIcon, width: 36 },
   ];
@@ -132,7 +134,12 @@ export default function FloatingActions({ locale = "ru" }: { locale?: "ru" | "en
                   aria-label={`${channel.label} — ${text.soon}`}
                   aria-disabled="true" tabIndex={open ? 0 : -1}
                 >
-                  <span class={styles.brandCrop}><img src={channel.icon} width={channel.width} height="32" alt="" /></span>
+                  <span class={styles.brandCrop}>
+                    <picture>
+                      <source media="(max-width: 767px)" srcSet={channel.mobileIcon} />
+                      <img src={channel.icon} width={channel.width} height="32" alt="" />
+                    </picture>
+                  </span>
                 </button>
               )}
               <span class={styles.channelLabel} aria-hidden="true">{channel.label}</span>

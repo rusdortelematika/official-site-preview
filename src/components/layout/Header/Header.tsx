@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import cardIcon from "../../../assets/icons/home/header-payment-card.svg?url";
+import accountIcon from "../../../assets/components/desktop-header/account.svg?url";
 import brandMark from "../../../assets/images/brand/rdt-header-mark.svg?url";
 import styles from "./Header.module.css";
 import { MobileHeader } from "./MobileHeader";
@@ -37,7 +38,7 @@ const languages = [
 export type HeaderLocale = (typeof languages)[number]["code"];
 
 type HeaderDestination = (typeof navigation)[number]["key"] |
-  (typeof languages)[number]["key"] | "payment";
+  (typeof languages)[number]["key"] | "payment" | "account";
 
 const copy = {
   ru: {
@@ -49,6 +50,7 @@ const copy = {
     closeCompanySections: "Закрыть разделы страницы о компании",
     languages: "Язык сайта",
     payment: "Оплатить",
+    account: "Личный кабинет",
   },
   en: {
     brand: ["RUSDOR", "TELEMATIKA"],
@@ -59,6 +61,7 @@ const copy = {
     closeCompanySections: "Close company page sections",
     languages: "Site language",
     payment: "Pay",
+    account: "Personal account",
   },
 } satisfies Record<HeaderLocale, {
   brand: [string, string];
@@ -69,13 +72,14 @@ const copy = {
   closeCompanySections: string;
   languages: string;
   payment: string;
+  account: string;
 }>;
 
 interface HeaderProps {
   locale?: HeaderLocale;
   activePage?: "contacts";
   responsive?: boolean;
-  variant?: "default" | "payment";
+  variant?: "default" | "payment" | "account";
   links?: Partial<Record<HeaderDestination, string>>;
 }
 
@@ -84,6 +88,7 @@ export function Header({ locale = "ru", links = {}, responsive = false, variant 
   const isPaymentHeader = variant === "payment";
   const paymentHref = links.payment ?? `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}pay/`;
   const homeHref = `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}`;
+  const accountHref = links.account ?? `${homeHref}account/`;
   const roadHref = links.road ?? `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}road/`;
   const companyHref = links.company ?? `${import.meta.env.BASE_URL}${locale === "en" ? "en/" : ""}rdt/`;
   const [openMenu, setOpenMenu] = useState<DropdownKey | null>(null);
@@ -117,7 +122,7 @@ export function Header({ locale = "ru", links = {}, responsive = false, variant 
 
   return (
     <header class={[styles.header, responsive && styles.responsive, isPaymentHeader && styles.paymentHeader].filter(Boolean).join(" ")} lang={locale}>
-      {responsive && !isPaymentHeader && <MobileHeader locale={locale} homeHref={homeHref} paymentHref={paymentHref}
+      {responsive && !isPaymentHeader && <MobileHeader locale={locale} homeHref={homeHref} paymentHref={paymentHref} accountHref={accountHref}
         languages={languages.map(language => ({ code: language.code, label: language.label, href: links[language.key] ?? language.href }))}
         items={navigation.map(item => ({
           key: item.key,
@@ -252,6 +257,10 @@ export function Header({ locale = "ru", links = {}, responsive = false, variant 
         {!isPaymentHeader && <a class={styles.payment} href={paymentHref}>
           <img src={cardIcon} alt="" />
           {labels.payment}
+        </a>}
+
+        {!isPaymentHeader && <a class={styles.account} href={accountHref} aria-label={labels.account} title={labels.account}>
+          <img src={accountIcon} width="48" height="48" alt="" />
         </a>}
       </div>
     </header>

@@ -218,6 +218,11 @@
     line-height: calc(24 * var(--hero-unit));
   }
 
+  .descriptionEnglish {
+    inline-size: calc(340 * var(--hero-unit));
+    text-wrap: balance;
+  }
+
   .benefits {
     position: relative;
     z-index: 1;
@@ -264,7 +269,7 @@
   }
 
   .decorations img:not([data-decoration="gantry-gifts"]) {
-    translate: calc(6 * var(--scene-unit)) calc(-4 * var(--scene-unit));
+    translate: calc(34 * var(--scene-unit)) calc(-4 * var(--scene-unit));
   }
 }
 

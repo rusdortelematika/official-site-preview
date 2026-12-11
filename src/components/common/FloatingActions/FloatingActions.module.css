@@ -97,20 +97,21 @@
 @media (max-width: 767px) {
   .actions {
     --floating-button-size: clamp(40px, calc(20vw - 32px), 56px);
-    --floating-chat-size: clamp(22px, calc(12.307692vw - 22.153846px), 32px);
+    --floating-icon-size: calc(var(--floating-button-size) * .5);
     --floating-edge: max(20px, env(safe-area-inset-right, 0px));
     inset-inline-end: var(--floating-edge);
     inset-block-end: max(12px, calc(env(safe-area-inset-bottom, 0px) - 8px));
   }
 
   .scrollTop {
-    inline-size: 48px;
+    inline-size: max(44px, var(--floating-button-size));
     block-size: 44px;
   }
 
   .arrow {
-    inline-size: 48px;
-    block-size: 32px;
+    inline-size: calc(var(--floating-button-size) * .75);
+    block-size: auto;
+    aspect-ratio: 32 / 20;
   }
 }
 
@@ -183,10 +184,15 @@
 .emailIcon { display: block; inline-size: 32px; block-size: 32px; filter: brightness(0) invert(1); }
 .form { background: var(--color-rdt-ink); cursor: pointer; }
 .brandCrop { display: block; inline-size: 32px; block-size: 32px; overflow: hidden; }
+.brandCrop picture { display: contents; }
 .brandCrop img { display: block; max-width: none; max-inline-size: none; filter: brightness(0) invert(1); }
 .formIcon { display: block; inline-size: 36px; block-size: 36px; }
 @media (max-width: 767px) {
-  .formIcon { inline-size: 32px; block-size: 32px; }
+  .emailIcon, .formIcon, .brandCrop {
+    inline-size: var(--floating-icon-size);
+    block-size: var(--floating-icon-size);
+  }
+  .brandCrop img { inline-size: 100%; block-size: 100%; object-fit: contain; }
 }
 .channel:focus-visible { outline: 2px solid var(--color-rdt-primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) {

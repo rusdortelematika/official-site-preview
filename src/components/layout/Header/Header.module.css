@@ -141,6 +141,55 @@
   gap: 16px;
 }
 
+.header:not(.paymentHeader) .actions {
+  gap: 15px;
+}
+
+.account {
+  box-sizing: border-box;
+  flex: none;
+  inline-size: 48px;
+  block-size: 48px;
+  padding: 0;
+  border: 2px solid var(--color-rdt-action);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--color-rdt-action);
+  opacity: 1;
+  cursor: pointer;
+}
+
+.account img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* Retain the desktop navigation position while making room for the account. */
+@media (min-width: 1120px) {
+  .header:not(.paymentHeader) .navigation {
+    margin-inline-start: clamp(0px, calc(47.5vw - 608px), 76px);
+    margin-inline-end: 14px;
+  }
+
+  .header:not(.paymentHeader) .payment {
+    inline-size: 156px;
+    block-size: 48px;
+  }
+}
+
+@media (min-width: 1120px) and (max-width: 1279px) {
+  .responsive .navigation {
+    inline-size: 440px;
+    font-size: var(--text-rdt-small);
+    line-height: var(--text-rdt-small--line-height);
+  }
+
+  .responsive {
+    gap: 16px;
+  }
+}
+
 .languages {
   display: flex;
   align-items: center;

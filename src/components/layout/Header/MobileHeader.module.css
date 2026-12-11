@@ -57,7 +57,7 @@
   .language { display: grid; place-items: center; inline-size: 31px; block-size: 100%; border-radius: 5px; color: var(--color-rdt-muted); font-size: 12px; font-weight: 500; line-height: 16px; text-decoration: none; }
   .language[aria-current] { color: var(--color-rdt-primary); background: var(--color-rdt-surface); }
   .payment { display: grid; flex: none; place-items: center; inline-size: 70px; block-size: var(--mobile-control-size); border-radius: clamp(5px, calc(7.692308vw - 23.846154px), 10px); background: var(--color-rdt-payment); color: var(--color-rdt-white); font-size: 12px; font-weight: 500; line-height: 16px; text-decoration: none; }
-  .account { flex: none; inline-size: var(--mobile-control-size); block-size: var(--mobile-control-size); padding: 0; border: 0; border-radius: 50%; background: transparent; opacity: 1; cursor: default; }
+  .account { flex: none; inline-size: var(--mobile-control-size); block-size: var(--mobile-control-size); padding: 0; border: 0; border-radius: 50%; background: transparent; opacity: 1; cursor: pointer; }
   .account img { display: block; inline-size: var(--mobile-control-size); block-size: auto; aspect-ratio: 1; object-fit: contain; }
 
   .menu { flex: 1; min-block-size: 0; padding: 15px 30px max(20px, env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }

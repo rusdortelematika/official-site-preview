@@ -136,14 +136,18 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
       const opacity = reducedMotion.matches ? 1 : Math.min(1, Math.max(0, (time - modelsLoadedAt) / 200));
       context.setTransform(bitmapWidth / width, 0, 0, bitmapHeight / height, 0, 0);
 
+      const onGantryOffset = ([x, y]: readonly [number, number]) => {
+        const gifts = decorationsLayer?.querySelector<HTMLImageElement>('[data-decoration="gantry-gifts"]');
+        if (gifts) gifts.style.translate = `${x}px ${y}px`;
+      };
       try {
-        if (!drawScene(context, width, height, progress, { renderer, models, modelOpacity: opacity, layout })) {
+        if (!drawScene(context, width, height, progress, { renderer, models, modelOpacity: opacity, layout, onGantryOffset })) {
           disableModels();
-          drawScene(context, width, height, progress, { layout });
+          drawScene(context, width, height, progress, { layout, onGantryOffset });
         }
       } catch {
         disableModels();
-        drawScene(context, width, height, progress, { layout });
+        drawScene(context, width, height, progress, { layout, onGantryOffset });
       }
 
       stage.dataset.ready = renderer && models ? "models" : "road";
@@ -261,12 +265,12 @@ export default function FreeFlow({ locale: initialLocale }: { locale: "ru" | "en
       <div class={styles.intro}>
         <h1 id="free-flow-title" class={styles.heading}>
           <span ref={titleLineRef} class={styles.titleLine}>
-            {locale === "ru" ? <><span class={styles.initial}>Ю</span>жно-<span class={styles.initial}>Л</span>ыткаринская</> : "South Lytkarino"}
+            {locale === "ru" ? <><span class={styles.initial}>Ю</span>жно-<span class={styles.initial}>Л</span>ыткаринская</> : <><span class={styles.initial}>S</span>outh <span class={styles.initial}>L</span>ytkarino</>}
             <canvas ref={titleSnowRef} class={styles.titleSnow} aria-hidden="true" />
           </span><br />
-          {locale === "ru" ? <><span class={styles.initial}>А</span>втодорога</> : "Motorway"}
+          {locale === "ru" ? <><span class={styles.initial}>А</span>втодорога</> : <><span class={styles.initial}>M</span>otorway</>}
         </h1>
-        <p class={styles.description}>{text.description}</p>
+        <p class={[styles.description, locale === "en" && styles.descriptionEnglish].filter(Boolean).join(" ")}>{text.description}</p>
         <div class={styles.routeAndDecorations}>
           <ol class={styles.routeStops} aria-label={text.routeLabel}>
             {text.stops.map((stop, index) => (

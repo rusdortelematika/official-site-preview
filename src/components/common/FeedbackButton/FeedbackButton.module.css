@@ -50,6 +50,9 @@
     block-size: var(--floating-button-size, 56px);
   }
 
-  .chatIcon { inline-size: var(--floating-chat-size, 32px); block-size: var(--floating-chat-size, 32px); }
-  .closeIcon { inline-size: 28px; }
+  .chatIcon {
+    inline-size: var(--floating-icon-size, 50%);
+    block-size: var(--floating-icon-size, 50%);
+  }
+  .closeIcon { inline-size: calc(var(--floating-button-size, 56px) * .4375); }
 }

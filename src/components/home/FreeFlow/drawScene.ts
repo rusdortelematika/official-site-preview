@@ -10,6 +10,7 @@ interface SceneOptions {
   models?: RoadModels;
   modelOpacity?: number;
   layout?: { left: number; top: number; width: number };
+  onGantryOffset?: (offset: Screen) => void;
 }
 
 const desktopView = { width: 1440, height: 800, contentWidth: 1360, overlap: 18 };
@@ -24,27 +25,31 @@ function roadCurve(x: number) {
   return 0.00015 * x * x - 0.000000022 * x * x * x;
 }
 
-const roadStraightStart = 560;
-const roadStraightSlope = 0.0003 * roadStraightStart - 0.000000066 * roadStraightStart * roadStraightStart;
-
-// Continue along the existing tangent instead of curling the distant road upward.
-function distantRoadCurve(x: number) {
-  if (x <= roadStraightStart) return roadCurve(x);
-  return roadCurve(roadStraightStart) + roadStraightSlope * (x - roadStraightStart);
+// Straight desktop alignment preserves the approved gantry position and yaw.
+// An isometric road keeps a constant width instead of tapering in the distance.
+function desktopRoadSlope() {
+  return -.16216167937808215;
 }
 
-function distantRoadScale(x: number) {
-  const distance = Math.max(0, x - roadStraightStart);
-  const transition = 180;
-  // Ease into a linear taper, leaving both distant edges straight and proportional.
-  const taperedDistance = distance < transition
-    ? distance * distance / (2 * transition)
-    : distance - transition / 2;
-  return Math.max(.35, 1 - 0.00016 * taperedDistance);
+function desktopRoadCurve(x: number) {
+  return 28.196284809554115 + desktopRoadSlope() * (x + 20);
 }
 
 function createDrawing(ctx: CanvasRenderingContext2D, project: Project,
-  deckCurve: (x: number) => number, depthScale: (x: number) => number, roadEnd: number) {
+  deckCurve: (x: number) => number, depthScale: (x: number) => number, roadEnd: number,
+  normalOffsets: boolean, curveSlope?: (x: number) => number) {
+  const slope = curveSlope ?? ((x: number) => (deckCurve(x + .01) - deckCurve(x - .01)) / .02);
+  function roadPoint(x: number, across: number, height = 0): Point3 {
+    const size = depthScale(x);
+    const tangent = normalOffsets ? slope(x) : 0;
+    const normalLength = Math.hypot(1, tangent);
+    return [
+      x - tangent / normalLength * across * size,
+      deckCurve(x) + across * size / normalLength,
+      height * size,
+    ];
+  }
+  const alongScale = (x: number) => normalOffsets ? Math.hypot(1, slope(x)) : 1;
   function face(points: readonly Point[], color: string | CanvasGradient) {
     ctx.beginPath();
     ctx.moveTo(...project(points[0]));
@@ -56,26 +61,58 @@ function createDrawing(ctx: CanvasRenderingContext2D, project: Project,
 
   function roadBand(left: number, right: number, color: string | CanvasGradient, start = roadStart, end = roadEnd,
     leftHeight = 0, rightHeight = leftHeight) {
+    if (normalOffsets) {
+      const count = Math.max(1, Math.ceil((end - start) / 16));
+      const edge = (across: number, height: number, from: number, to: number, first: boolean) => {
+        const sample = (x: number) => project(roadPoint(x, across, height));
+        const tangent = (x: number): Screen => {
+          const before = sample(x - .01), after = sample(x + .01);
+          return [(after[0] - before[0]) / .02, (after[1] - before[1]) / .02];
+        };
+        let point = sample(from), direction = tangent(from);
+        if (first) ctx.moveTo(...point);
+        else ctx.lineTo(...point);
+        const step = (to - from) / count;
+        for (let i = 1; i <= count; i++) {
+          const x = from + (to - from) * i / count;
+          const next = sample(x), nextDirection = tangent(x);
+          // Shared endpoint tangents give every adjacent segment the same angle.
+          ctx.bezierCurveTo(
+            point[0] + direction[0] * step / 3, point[1] + direction[1] * step / 3,
+            next[0] - nextDirection[0] * step / 3, next[1] - nextDirection[1] * step / 3,
+            ...next,
+          );
+          point = next;
+          direction = nextDirection;
+        }
+      };
+      ctx.beginPath();
+      edge(left, leftHeight, start, end, true);
+      edge(right, rightHeight, end, start, false);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      return;
+    }
     const near: Point[] = [];
     const far: Point[] = [];
     const count = Math.ceil((end - start) / 32);
     for (let i = 0; i <= count; i++) {
       const x = start + i / count * (end - start);
-      const curve = deckCurve(x);
-      const size = depthScale(x);
-      near.push([x, curve + left * size, leftHeight * size]);
-      far.push([x, curve + right * size, rightHeight * size]);
+      near.push(roadPoint(x, left, leftHeight));
+      far.push(roadPoint(x, right, rightHeight));
     }
     face([...near, ...far.reverse()], color);
   }
 
-  return { project, face, roadBand, depthScale, roadEnd };
+  return { project, face, roadBand, depthScale, roadEnd, roadPoint, alongScale, slope };
 }
 
 type Drawing = ReturnType<typeof createDrawing>;
 
-function drawRoad(ctx: CanvasRenderingContext2D, d: Drawing, width: number, height: number, modelOpacity: number) {
-  const { roadBand, face, depthScale, roadEnd } = d;
+function drawRoad(ctx: CanvasRenderingContext2D, d: Drawing, width: number, height: number,
+  modelOpacity: number, gantryPose: (point: Point3) => Point3) {
+  const { roadBand, face, depthScale, roadEnd, alongScale } = d;
   const asphalt = ctx.createLinearGradient(width * .18, height * .82, width * .88, height * .18);
   asphalt.addColorStop(0, '#2c3c50');
   asphalt.addColorStop(.52, '#35485e');
@@ -89,8 +126,8 @@ function drawRoad(ctx: CanvasRenderingContext2D, d: Drawing, width: number, heig
   roadBand(-5.7, -3.7, '#9ebacc');
   roadBand(3.7, 5.7, '#9ebacc');
 
-  for (let x = roadStart + 30; x < roadEnd - 30; x += 84 * depthScale(x)) {
-    const end = x + 36 * depthScale(x);
+  for (let x = roadStart + 30; x < roadEnd - 30; x += 84 * depthScale(x) / alongScale(x)) {
+    const end = x + 36 * depthScale(x) / alongScale(x);
     roadBand(-79, -76, '#d7e5ee', x, end);
     roadBand(76, 79, '#d7e5ee', x, end);
   }
@@ -99,8 +136,9 @@ function drawRoad(ctx: CanvasRenderingContext2D, d: Drawing, width: number, heig
   if (modelOpacity > 0) {
     ctx.save();
     ctx.globalAlpha *= modelOpacity;
-    face([[12, -roadLimit], [41, -roadLimit], [75, roadLimit], [49, roadLimit]], '#1224382d');
-    face([[29, -roadLimit], [37, -roadLimit], [68, roadLimit], [62, roadLimit]], '#12243824');
+    const shadow = (points: readonly Point[]) => points.map(([x, y, z = 0]) => gantryPose([x, y, z]));
+    face(shadow([[12, -roadLimit], [41, -roadLimit], [75, roadLimit], [49, roadLimit]]), '#1224382d');
+    face(shadow([[29, -roadLimit], [37, -roadLimit], [68, roadLimit], [62, roadLimit]]), '#12243824');
     ctx.restore();
   }
 
@@ -154,7 +192,7 @@ export function drawScene(
   width: number,
   height: number,
   progress: number,
-  { renderer, models, modelOpacity = 1, layout }: SceneOptions = {},
+  { renderer, models, modelOpacity = 1, layout, onGantryOffset }: SceneOptions = {},
 ) {
   const narrow = width <= 650;
   const layoutScale = layout ? layout.width / desktopView.contentWidth : 1;
@@ -172,37 +210,51 @@ export function drawScene(
     originX + scale * (.71 * x + .71 * y),
     originY + scale * (-.45 * x + .45 * y - .83 * z),
   ];
-  const deckCurve = width >= 1280 ? distantRoadCurve : roadCurve;
-  const depthScale = width >= 1280 ? distantRoadScale : () => 1;
+  const curvedDesktop = width >= 1280;
+  const deckCurve = curvedDesktop ? desktopRoadCurve : roadCurve;
+  const depthScale = () => 1;
   const roadEnd = Math.max(standardRoadEnd, Math.ceil((width - originX) / (.71 * scale) + 2 * roadLimit));
-  const d = createDrawing(ctx, project, deckCurve, depthScale, roadEnd);
+  const d = createDrawing(ctx, project, deckCurve, depthScale, roadEnd, curvedDesktop, curvedDesktop ? desktopRoadSlope : undefined);
+  const heading = (x: number) => Math.atan(d.slope(x));
+  const gantryStation = curvedDesktop ? -20 : 0;
+  const gantryCenter = d.roadPoint(gantryStation, 0);
+  const gantryAngle = curvedDesktop ? heading(gantryStation) : 0;
+  const gantryCos = Math.cos(gantryAngle), gantrySin = Math.sin(gantryAngle);
+  const gantryPose = ([x, y, z]: Point3): Point3 => [
+    gantryCenter[0] + gantryCos * x - gantrySin * y,
+    gantryCenter[1] + gantrySin * x + gantryCos * y,
+    z,
+  ];
+  const originalFoot = project([0, 200, 0]);
+  const turnedFoot = project(gantryPose([0, 200, 0]));
+  onGantryOffset?.([turnedFoot[0] - originalFoot[0], turnedFoot[1] - originalFoot[1]]);
   ctx.clearRect(0, 0, width, height);
-  drawRoad(ctx, d, width, height, renderer && models ? modelOpacity : 0);
+  drawRoad(ctx, d, width, height, renderer && models ? modelOpacity : 0, gantryPose);
   if (!renderer || !models) return true;
 
   const { frame, snow, car, truck, truckTexture } = models;
   const distance = narrow ? 345 : 490;
-  const truckX = distance * (1 - 2 * progress);
-  const carX = distance * (-.87 + 1.91 * progress);
+  // Keep both vehicles fully on screen at the start of the tighter desktop bend.
+  const truckX = distance * ((curvedDesktop ? .79 : 1) - 2 * progress);
+  const carX = distance * ((curvedDesktop ? -.75 : -.87) + 1.91 * progress);
   const truckScale = depthScale(truckX);
   const carScale = depthScale(carX);
-  const truckY = deckCurve(truckX) - 115 * truckScale;
-  const carY = deckCurve(carX) + 41 * carScale;
-  const heading = (x: number) => Math.atan((deckCurve(x + 1) - deckCurve(x - 1)) / 2);
+  const [truckWorldX, truckY] = d.roadPoint(truckX, -115);
+  const [carWorldX, carY] = d.roadPoint(carX, 41);
   const truckHeading = heading(truckX) + Math.PI;
   const carHeading = heading(carX);
   const rendered = renderer.draw(ctx.canvas.width, ctx.canvas.height, width, height, project, [-.5893, .5893, .639], [
-    { parts: frame },
-    { parts: snow, unlit: true },
-    ...vehicleMeshes(truck, truckX, truckY, truckHeading, distance * 2 * progress, truckTexture, truckScale),
-    ...vehicleMeshes(car, carX, carY, carHeading, distance * 1.91 * progress, undefined, carScale),
+    { parts: frame, pose: gantryPose },
+    { parts: snow, pose: gantryPose, unlit: true },
+    ...vehicleMeshes(truck, truckWorldX, truckY, truckHeading, distance * 2 * progress, truckTexture, truckScale),
+    ...vehicleMeshes(car, carWorldX, carY, carHeading, distance * 1.91 * progress, undefined, carScale),
   ]);
   if (!rendered) return false;
   ctx.save();
   ctx.globalAlpha *= modelOpacity;
-  drawVehicleShadow(ctx, d, carX, carY, carHeading, 85 * carScale, 42 * carScale);
+  drawVehicleShadow(ctx, d, carWorldX, carY, carHeading, 85 * carScale, 42 * carScale);
   ctx.drawImage(renderer.canvas, 0, 0, width, height);
-  drawGantryLabel(ctx,project);
+  drawGantryLabel(ctx, ([x, y, z = 0]) => project(gantryPose([x, y, z])));
   ctx.restore();
   return true;
 }

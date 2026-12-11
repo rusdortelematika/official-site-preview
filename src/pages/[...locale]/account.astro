@@ -1,0 +1,18 @@
+---
+import AccountLogin from "../../components/account/AccountLogin.astro";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+
+export function getStaticPaths() {
+  return [{ params: { locale: undefined } }, { params: { locale: "en" } }];
+}
+const locale = Astro.params.locale === "en" ? "en" : "ru";
+---
+
+<SiteLayout page="account" locale={locale}
+  title={locale === "ru" ? "Личный кабинет — РусДор Телематика" : "Personal account — RusDor Telematika"}
+  headerLinks={{
+    russian: `${import.meta.env.BASE_URL}account/`,
+    english: `${import.meta.env.BASE_URL}en/account/`,
+  }}>
+  <AccountLogin locale={locale} />
+</SiteLayout>

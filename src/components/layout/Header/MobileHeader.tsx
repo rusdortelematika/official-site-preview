@@ -15,18 +15,19 @@ interface MobileHeaderProps {
   locale: "ru" | "en";
   homeHref: string;
   paymentHref: string;
+  accountHref: string;
   items: MenuItem[];
   languages: { code: "ru" | "en"; label: string; href: string }[];
 }
 
-export function MobileHeader({ locale, homeHref, paymentHref, items, languages }: MobileHeaderProps) {
+export function MobileHeader({ locale, homeHref, paymentHref, accountHref, items, languages }: MobileHeaderProps) {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const text = locale === "ru"
-    ? { open: "Открыть меню", close: "Закрыть меню", navigation: "Основная навигация", language: "Язык сайта", home: "Русдор Телематика — главная", pay: "Оплатить", account: "Личный кабинет — в разработке", phones: "Телефоны" }
-    : { open: "Open menu", close: "Close menu", navigation: "Main navigation", language: "Site language", home: "Rusdor Telematika — home", pay: "Pay", account: "Personal account — coming soon", phones: "Phone numbers" };
+    ? { open: "Открыть меню", close: "Закрыть меню", navigation: "Основная навигация", language: "Язык сайта", home: "Русдор Телематика — главная", pay: "Оплатить", account: "Личный кабинет", phones: "Телефоны" }
+    : { open: "Open menu", close: "Close menu", navigation: "Main navigation", language: "Site language", home: "Rusdor Telematika — home", pay: "Pay", account: "Personal account", phones: "Phone numbers" };
 
   const close = () => { setOpen(false); setExpanded(null); };
 
@@ -109,9 +110,9 @@ export function MobileHeader({ locale, homeHref, paymentHref, items, languages }
           </a>
           <div class={styles.end}>
             <a class={styles.payment} href={paymentHref} onClick={close}>{text.pay}</a>
-            <button class={styles.account} type="button" disabled aria-label={text.account} title={text.account}>
+            <a class={styles.account} href={accountHref} aria-label={text.account} title={text.account} onClick={close}>
               <picture><source media="(max-width: 375px)" srcSet={accountIconSmall} /><img src={accountIcon} width="32" height="32" alt="" /></picture>
-            </button>
+            </a>
           </div>
         </div>
         <nav id="mobile-header-navigation" class={styles.menu} aria-label={text.navigation} hidden={!open}

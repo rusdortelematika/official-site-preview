@@ -1,0 +1,45 @@
+---
+import styles from "../pay/PaymentSearch/PaymentSearch.module.css";
+
+interface Props { locale?: "ru" | "en"; }
+const { locale = "ru" } = Astro.props;
+const copy = {
+  ru: {
+    title: "Вход или регистрация",
+    phone: "Укажите номер телефона",
+    consentStart: "Нажимая «Получить код», я даю согласие на ",
+    consentSubject: "обработку персональных данных",
+    getCode: "Получить код",
+    status: "Вход в личный кабинет скоро станет доступен.",
+  },
+  en: {
+    title: "Log in or register",
+    phone: "Enter your phone number",
+    consentStart: "By clicking ‘Get code’, I consent to the ",
+    consentSubject: "processing of my personal data",
+    getCode: "Get code",
+    status: "Personal account access is coming soon.",
+  },
+};
+const text = copy[locale];
+---
+
+<section class={styles.section} aria-labelledby="account-login-title" data-account-login>
+  <div class={styles.card}>
+    <h1 class={styles.title} id="account-login-title">{text.title}</h1>
+    <div class={styles.form}>
+      <div class={styles.field}>
+        <label for="account-phone">{text.phone}</label>
+        <input class={styles.input} id="account-phone" name="phone" type="tel" inputmode="tel"
+          autocomplete="tel" placeholder="+7 (___) ___-__-__" aria-describedby="account-status" />
+      </div>
+      <div class={styles.action}>
+        <p class={styles.consent}>
+          {text.consentStart}<span class={styles.consentSubject}>{text.consentSubject}</span>.
+        </p>
+        <button class={styles.submit} type="button" disabled aria-describedby="account-status">{text.getCode}</button>
+        <p class={styles.hint} id="account-status">{text.status}</p>
+      </div>
+    </div>
+  </div>
+</section>
